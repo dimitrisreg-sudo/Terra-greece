@@ -1,20 +1,19 @@
 import { discoverSpecies, loadSpeciesOccurrences, OCCURRENCE_LIMIT } from '../../services/gbif.js';
 import { occurrenceGrid } from './occurrence-grid.js';
 
+import { kingdomCategory } from './category-catalog.js';
+import { createCategorySelector } from './category-selector.js';
+
 const format = value => Number(value).toLocaleString('el-GR');
 const alphabetical = new Intl.Collator('el', { sensitivity: 'base', numeric: true });
 const displayName = species => species.name || `GBIF ${species.key}`;
+const RATE_LIMIT = 'Το GBIF έθεσε προσωρινό όριο αιτημάτων. Δοκίμασε ξανά αργότερα.';
 
 export function createSpeciesPanel(layers, location) {
+  let backoffUntil = 0;
   return function renderPanel(content, options) {
     content.innerHTML = `
-      <p class="muted">Διάλεξε ομάδα και εμφάνισε είδη που έχουν καταγραφεί στη γεωγραφική περιοχή που επιλέγεις.</p>
-      <label class="field">Ομάδα ειδών
-      <select id="group">
-        <option value="1" selected>🐾 Ζώα</option>
-        <option value="6">🌱 Φυτά</option>
-        <option value="5">🍄 Μύκητες</option>
-      </select></label>
+      <div id="speciesCategories"></div>
       <label class="field">Γεωγραφική περιοχή
       <select id="radius">
         <option value="0">Ολόκληρη η Ελλάδα</option>
@@ -41,13 +40,14 @@ export function createSpeciesPanel(layers, location) {
     const status = content.querySelector('#speciesStatus');
     const mapStatus = content.querySelector('#speciesMapStatus');
     const filter = content.querySelector('#speciesSearch');
-    const group = content.querySelector('#group');
     const radius = content.querySelector('#radius');
     const month = content.querySelector('#month');
-    if (options) {
-      radius.value = String(options.radius);
-      group.value = options.taxonKey;
-    }
+    let category = kingdomCategory(options?.taxonKey);
+    if (options) radius.value = String(options.radius);
+    createCategorySelector(content.querySelector('#speciesCategories'), category, next => {
+      category = next;
+      resetSearch();
+    });
     let species = [];
     let activeFilters;
     let currentRequest;
@@ -76,7 +76,7 @@ export function createSpeciesPanel(layers, location) {
       if (!items.length) {
         const message = document.createElement('p');
         message.className = 'muted';
-        message.textContent = 'Δεν βρέθηκαν είδη για τα φίλτρα.';
+        message.textContent = 'Δεν εμφανίστηκαν είδη από τους υποψηφίους που ελέγχθηκαν.';
         list.append(message);
         return;
       }
@@ -96,31 +96,37 @@ export function createSpeciesPanel(layers, location) {
     }
 
     async function loadSpecies() {
+      if (Date.now() < backoffUntil) {
+        status.textContent = RATE_LIMIT;
+        return;
+      }
       const distance = Number(radius.value);
       const point = distance === 0 ? undefined : location.searchPoint();
       clearResults('Αναζήτηση ειδών στο GBIF…');
       const request = new AbortController();
       currentRequest = request;
-      const filters = { point, radius: distance, taxonKey: group.value, month: month.value };
+      const filters = { point, radius: distance, month: month.value, ...category.query };
       try {
         const data = await discoverSpecies(filters, request.signal, (checked, total) => {
-          if (request === currentRequest) status.textContent = `Επαλήθευση καταμετρήσεων GBIF: ${checked} / ${total} είδη…`;
-        }, location.discoveryCounts(filters));
+          if (request === currentRequest) status.textContent = `Έλεγχος υποψηφίων του GBIF: ${checked} / ${total} είδη…`;
+        }, filters.taxonKey ? location.discoveryCounts(filters) : undefined);
         if (request !== currentRequest) return;
         activeFilters = filters;
         species = data.species.sort((a, b) => b.count - a.count
           || alphabetical.compare(displayName(a), displayName(b))
           || alphabetical.compare(a.key, b.key));
-        const summary = data.limited
-          ? `Εμφανίζονται ${species.length} είδη από τη συγκεντρωτική κατάταξη του GBIF, ταξινομημένα με επαληθευμένες καταμετρήσεις ανά είδος. Ο κατάλογος έχει περιορισμένο εύρος.`
-          : `${species.length} είδη με γεωαναφερμένες εγγραφές GBIF για τα επιλεγμένα φίλτρα.`;
+        const summary = `Εμφανίζονται ${species.length} είδη από τη συγκεντρωτική κατάταξη του GBIF, με καταμετρήσεις εγγραφών ανά είδος. `
+          + 'Ο κατάλογος έχει περιορισμένο εύρος και δεν αποτελεί συνολική απογραφή ειδών.';
         const missing = species.some(item => !item.name) ? ' Όπου δεν ήταν διαθέσιμο το όνομα, εμφανίζεται ο κωδικός GBIF.' : '';
         const failed = data.failed ? ` Για ${data.failed} είδη δεν ήταν δυνατή η επαλήθευση και εξαιρέθηκαν.` : '';
-        status.textContent = summary + failed + missing;
+        if (data.retryAfter) backoffUntil = Date.now() + data.retryAfter * 1000;
+        status.textContent = summary + failed + missing + (data.retryAfter ? ' ' + RATE_LIMIT : '');
         filter.disabled = species.length === 0;
         renderResults();
-      } catch {
-        if (request === currentRequest) status.textContent = 'Η αναζήτηση στο GBIF απέτυχε. Δοκίμασε ξανά αργότερα.';
+      } catch (error) {
+        if (request !== currentRequest) return;
+        if (error.retryAfter) backoffUntil = Date.now() + error.retryAfter * 1000;
+        status.textContent = error.retryAfter ? RATE_LIMIT : 'Η αναζήτηση στο GBIF απέτυχε. Δοκίμασε ξανά αργότερα.';
       } finally {
         if (request === currentRequest) currentRequest = undefined;
       }
@@ -169,7 +175,7 @@ export function createSpeciesPanel(layers, location) {
     const unsubscribe = location.onPointChange(() => {
       if (radius.value !== '0') resetSearch();
     });
-    for (const select of [group, radius, month]) select.onchange = resetSearch;
+    for (const select of [radius, month]) select.onchange = resetSearch;
     content.querySelector('#loadSpecies').onclick = loadSpecies;
     filter.oninput = renderResults;
 

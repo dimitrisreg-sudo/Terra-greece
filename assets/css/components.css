@@ -309,3 +309,50 @@
 .biodiversity-summary .action + .action {
   margin-block-start: .4rem;
 }
+
+.species-categories {
+  min-inline-size: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.species-categories legend {
+  font-weight: 650;
+}
+
+.category-branch > summary, .category-choice, .category-unavailable {
+  min-height: 44px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.category-branch > summary {
+  padding-block: 12px;
+  color: var(--forest);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.category-children {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--line);
+}
+
+.category-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.category-choice input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--forest);
+}
+
+.category-choice small, .category-unavailable small {
+  display: block;
+  color: var(--muted);
+}
