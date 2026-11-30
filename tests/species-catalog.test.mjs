@@ -1,118 +1,72 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { discoverSpecies, loadSpeciesOccurrences, verifySpecies } from '../js/services/gbif.js';
+import { discoverSpecies, verifySpecies } from '../js/services/gbif.js';
 import { searchTaxonomy } from '../js/services/gbif-taxonomy.js';
+import { getGbifJson } from '../js/services/gbif-client.js';
 
 const signal = () => new AbortController().signal;
-const filters = { radius: 0, month: '3,4,5', taxonKey: '1' };
-const json = Response.json;
-const facet = keys => json({ facets: [{ field: 'SPECIES_KEY',
-  counts: keys.map(name => ({ name: String(name), count: 999 })) }] });
-const summary = (key, count = 8) => json({ count, results: [{ species: 'Species ' + key }] });
+const row = key => ({ key, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Species ' + key });
 
-function mock(t, handler) {
-  t.mock.method(globalThis, 'fetch', (url, options) => handler(new URL(url), options.signal));
-}
-
-test('widening the facet prefix deduplicates shuffled candidates and verifies record counts', async t => {
-  const ids = Array.from({ length: 15 }, (_, i) => 1000 + i);
-  const sizes = [];
-  const checked = [];
-  mock(t, url => {
-    assert.equal(url.searchParams.get('country'), 'GR');
-    assert.equal(url.searchParams.get('occurrenceStatus'), 'PRESENT');
-    const count = Number(url.searchParams.get('facetLimit'));
-    if (count) {
-      sizes.push(count);
-      return facet(count === 13 ? ids.slice(0, 13) : [...ids.slice(12), ...ids.slice(0, 12)]);
-    }
-    const key = url.searchParams.get('speciesKey');
-    checked.push(key);
-    return summary(key);
+test('bounded taxonomy pagination deduplicates accepted names and exposes no counts', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    const query = new URL(url).searchParams;
+    const offset = Number(query.get('offset'));
+    const limit = Number(query.get('limit'));
+    return Response.json({ results: Array.from({ length: limit }, (_, i) => row(1000 + offset + i)) });
   });
-  const first = await discoverSpecies(filters, signal(), () => {});
-  const second = await discoverSpecies(filters, signal(), () => {}, undefined, first.cursor);
-  assert.deepEqual(sizes, [13, 25]);
-  assert.equal(new Set(checked).size, 15);
-  assert.equal(checked.length, 15);
-  assert.equal(first.species.length, 12);
-  assert.equal(second.species.length, 3);
-  assert.equal(second.cursor, null);
-  assert.ok(first.species.every(species => species.count === 8));
+  const ids = new Set();
+  let cursor;
+  for (let i = 0; i < 10; i++) {
+    const result = await discoverSpecies({ taxonKey: '1' }, signal(), cursor);
+    cursor = result.cursor;
+    for (const species of result.species) {
+      assert.deepEqual(Object.keys(species), ['key', 'name']);
+      ids.add(species.key);
+    }
+  }
+  assert.equal(ids.size, 120);
+  assert.equal(cursor, null);
 });
 
-test('residual categories look beyond the first window when its taxa are excluded', async t => {
-  const ids = Array.from({ length: 18 }, (_, i) => 2000 + i);
-  mock(t, url => {
-    if (url.pathname.endsWith('/parents')) {
-      const key = Number(url.pathname.split('/').at(-2));
-      return json(key < 2015 ? [{ key: 1 }, { key: 729 }] : [{ key: 1 }, { key: 212 }]);
-    }
-    if (url.searchParams.has('facet')) return facet(ids.slice(0, Number(url.searchParams.get('facetLimit'))));
-    return summary(url.searchParams.get('speciesKey'));
-  });
-  const result = await discoverSpecies({ ...filters, excludedTaxonKeys: [729] }, signal(), () => {});
-  assert.deepEqual(result.species.map(x => x.key), ['2015', '2016', '2017']);
-  assert.equal(result.inspected, 18);
-});
-
-test('direct search resolves scientific synonyms and Greek names and validates the active category and filters', async t => {
-  const calls = [];
-  mock(t, url => {
-    calls.push(url);
-    if (url.pathname.endsWith('species/search')) {
-      assert.equal(url.searchParams.get('rank'), 'SPECIES');
-      return json({ results: [
-        { key: 7001, rank: 'SPECIES', canonicalName: 'Canis vulpes', taxonomicStatus: 'SYNONYM',
-          acceptedKey: 5219243, accepted: 'Vulpes vulpes' },
-        { key: 5219243, rank: 'SPECIES', canonicalName: 'Vulpes vulpes', taxonomicStatus: 'ACCEPTED',
-          vernacularNames: [{ language: 'ell', vernacularName: 'Κόκκινη αλεπού' }] },
-        { key: 7002, rank: 'GENUS', canonicalName: 'Canis vulpes', taxonomicStatus: 'ACCEPTED' },
-      ] });
-    }
-    if (url.pathname.endsWith('/parents')) return json([{ key: 1 }, { key: 359 }]);
-    if (url.pathname.endsWith('/5219243')) return json({ key: 5219243, rank: 'SPECIES',
-      canonicalName: 'Vulpes vulpes', taxonomicStatus: 'ACCEPTED' });
-    assert.deepEqual(url.searchParams.getAll('month'), ['3', '4', '5']);
-    assert.equal(url.searchParams.get('speciesKey'), '5219243');
-    assert.equal(url.searchParams.get('occurrenceStatus'), 'PRESENT');
-    return summary('5219243', 3);
+test('synonyms and Greek names resolve through taxonomy with no occurrence fetch', async t => {
+  const paths = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    const path = new URL(url).pathname;
+    paths.push(path);
+    if (path.endsWith('/search')) return Response.json({ results: [
+      { ...row(7001), canonicalName: 'Canis vulpes', taxonomicStatus: 'SYNONYM', acceptedKey: 5219243, accepted: 'Vulpes vulpes' },
+      { ...row(5219243), canonicalName: 'Vulpes vulpes', vernacularNames: [{ language: 'ell', vernacularName: 'Κόκκινη αλεπού' }] },
+    ] });
+    if (path.endsWith('/parents')) return Response.json([{ key: 1 }, { key: 359 }]);
+    return Response.json({ ...row(5219243), canonicalName: 'Vulpes vulpes' });
   });
   assert.equal((await searchTaxonomy('Canis vulpes', signal()))[0].synonym, 'Canis vulpes');
-  assert.equal((await searchTaxonomy('κοκκινη αλεπου', signal()))[0].key, 5219243);
-  const match = await verifySpecies(filters, 5219243, signal());
-  assert.deepEqual(match, { key: '5219243', name: 'Vulpes vulpes', count: 3, commonName: 'Κόκκινη αλεπού' });
-  const before = calls.length;
-  assert.equal((await verifySpecies({ ...filters, taxonKeys: [212] }, 5219243, signal())).outsideCategory, true);
-  assert.equal(calls.length, before);
+  assert.equal((await searchTaxonomy('κόκκινη αλεπού', signal()))[0].key, 5219243);
+  const match = await verifySpecies({ taxonKey: '1' }, 5219243, signal());
+  assert.equal(match.outsideCategory, false);
+  assert.equal(match.name, 'Vulpes vulpes');
+  assert.equal(Object.hasOwn(match, 'count'), false);
+  assert.ok(paths.every(path => path.startsWith('/v1/species/')));
 });
 
-test('the catalog stops at the application cap even if GBIF supplies more candidates', async t => {
-  const ids = Array.from({ length: 130 }, (_, i) => 13000 + i);
-  mock(t, url => url.searchParams.has('facet')
-    ? facet(ids.slice(0, Number(url.searchParams.get('facetLimit'))))
-    : summary(url.searchParams.get('speciesKey')));
-  let cursor;
-  let result;
-  let size = 0;
-  for (let page = 0; page < 10; page++) {
-    result = await discoverSpecies(filters, signal(), () => {}, undefined, cursor);
-    cursor = result.cursor;
-    size += result.species.length;
-  }
-  assert.equal(size, 120);
-  assert.equal(cursor, null);
-  assert.equal(result.capped, true);
+test('cancelled taxonomy lookup cannot admit stale results', async t => {
+  let complete;
+  t.mock.method(globalThis, 'fetch', () => new Promise(resolve => { complete = resolve; }));
+  const controller = new AbortController();
+  const request = discoverSpecies({ taxonKey: '1' }, controller.signal);
+  controller.abort();
+  complete(Response.json({ results: [row(999)] }));
+  await assert.rejects(request, { name: 'AbortError' });
 });
 
-test('taxonomy rate limiting is respected by discovery and occurrence loading before any further fetch', async t => {
-  let requests = 0;
-  mock(t, () => {
-    requests++;
+test('shared 429 suspends taxonomy without admitting spatial endpoints', async t => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
     return new Response(null, { status: 429, headers: { 'Retry-After': '45' } });
   });
-  await assert.rejects(searchTaxonomy('unknown name', signal()), { status: 429, retryAfter: 45 });
-  await assert.rejects(discoverSpecies(filters, signal(), () => {}), { status: 429 });
-  await assert.rejects(loadSpeciesOccurrences(filters, '900', signal(), () => {}), { status: 429 });
-  assert.equal(requests, 1);
+  await assert.rejects(searchTaxonomy('unavailable name', signal()), { status: 429, retryAfter: 45 });
+  await assert.rejects(discoverSpecies({ taxonKey: 1 }, signal()), { status: 429 });
+  await assert.rejects(getGbifJson('/occurrence/search?limit=0&country=GR', signal()), /taxonomy endpoints only/);
+  assert.equal(calls, 1);
 });

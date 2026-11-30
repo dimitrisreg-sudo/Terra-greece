@@ -11,11 +11,21 @@ function limited(seconds) {
 }
 
 export async function getGbifJson(path, signal) {
+  const endpoint = new URL(API + path);
+  const allowedParams = {
+    q: true, rank: true, datasetKey: true, limit: true, offset: true, higherTaxonKey: true, status: true,
+  };
+  const search = endpoint.pathname === '/v1/species/search';
+  const profile = /^\/v1\/species\/\d+(?:\/parents)?$/.test(endpoint.pathname);
+  if ((!search && !profile) || endpoint.hash || (profile && endpoint.search)
+    || [...endpoint.searchParams.keys()].some(key => !Object.hasOwn(allowedParams, key))) {
+    throw new Error('GBIF publication policy permits taxonomy endpoints only');
+  }
   if (signal?.aborted) throw signal.reason;
   const wait = Math.ceil((blockedUntil - Date.now()) / 1000);
   if (wait > 0) throw limited(wait);
   return withRequestDeadline(async requestSignal => {
-    const response = await fetch(API + path, { signal: requestSignal });
+    const response = await fetch(endpoint.href, { signal: requestSignal, redirect: 'error' });
     if (response.status === 429) {
       const retry = response.headers.get('retry-after');
       const seconds = /^\d+$/.test(retry ?? '') ? Number(retry) : (Date.parse(retry) - Date.now()) / 1000;

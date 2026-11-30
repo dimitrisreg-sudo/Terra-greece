@@ -1,3 +1,4 @@
+import { publicationDecision } from '../features/species/publication-policy.js';
 import { CELL_ZOOM, createOccurrenceClusterIndex } from './occurrence-clusters.js';
 
 import { createOccurrenceHeatLayer, HEAT_COLORS, occurrenceHeatmap } from './occurrence-heatmap.js';
@@ -12,7 +13,7 @@ function element(tag, text, className) {
   return node;
 }
 
-export function createOccurrenceLayer(leaflet, map) {
+export function createOccurrenceLayer(leaflet, map, decide = publicationDecision) {
   const layer = leaflet.layerGroup();
   const markerLayer = leaflet.layerGroup().addTo(layer);
   const heatLayer = createOccurrenceHeatLayer(leaflet, map);
@@ -59,6 +60,12 @@ export function createOccurrenceLayer(leaflet, map) {
   let heatPaths;
   let heatData;
 
+  function canDisplay(result) {
+    const decision = decide(result.speciesKey, result.release);
+    return decision.mode === 'aggregated' && Array.isArray(result.cells)
+      && result.cells.every(cell => Number.isSafeInteger(cell.count) && cell.count >= decision.minCellCount);
+  }
+
   function removeHeatmap() {
     if (heatPaths && layer.hasLayer(heatPaths)) layer.removeLayer(heatPaths);
     heatLayer.detach();
@@ -66,6 +73,10 @@ export function createOccurrenceLayer(leaflet, map) {
   }
 
   function renderMode() {
+    if (data && decide(data.speciesKey, data.release).mode !== 'aggregated') {
+      clear();
+      return;
+    }
     const density = mode === 'heatmap';
     const hasCells = Boolean(data?.cells.length);
     empty.hidden = hasCells;
@@ -142,6 +153,10 @@ export function createOccurrenceLayer(leaflet, map) {
   }
 
   function render() {
+    if (data && decide(data.speciesKey, data.release).mode !== 'aggregated') {
+      clear();
+      return;
+    }
     legend.hidden = !data || !map.hasLayer(layer);
     if (legend.hidden || mode === 'heatmap') return;
     const zoom = Math.min(CELL_ZOOM, Math.floor(map.getZoom()));
@@ -192,6 +207,7 @@ export function createOccurrenceLayer(leaflet, map) {
     },
     show(result) {
       clear();
+      if (!canDisplay(result)) return;
       data = result;
       groupsAt = createOccurrenceClusterIndex(result.cells);
       filters.textContent = result.filters;

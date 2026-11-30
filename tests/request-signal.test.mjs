@@ -30,7 +30,7 @@ test('elevation, geology and Explorer use cancellable request signals', async t 
   const requests = [
     getElevations([point], controller.signal),
     getGeologicUnit(point, controller.signal),
-    discoverSpecies({ radius: 0, taxonKey: '1', month: '' }, controller.signal, () => {}),
+    discoverSpecies({ taxonKey: '1' }, controller.signal),
   ];
   assert.equal(captured.length, 3);
   assert.ok(captured.every(signal => signal !== controller.signal));

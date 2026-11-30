@@ -1,6 +1,6 @@
 import { getGbifJson } from './gbif-client.js';
 
-const BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c';
+export const GBIF_BACKBONE = 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c';
 // Exact ell-language names verified in GBIF Backbone search results on 2026-11-30.
 const verifiedNames = new Map([
   [5219243, ['Vulpes vulpes', 'Κόκκινη αλεπού']],
@@ -45,7 +45,7 @@ export async function searchTaxonomy(input, signal) {
   const query = normalizeName(input);
   if (query.length < 3) return [];
   if (suggestions.has(query)) return suggestions.get(query);
-  const params = new URLSearchParams({ q: input.trim(), rank: 'SPECIES', datasetKey: BACKBONE, limit: '20' });
+  const params = new URLSearchParams({ q: input.trim(), rank: 'SPECIES', datasetKey: GBIF_BACKBONE, limit: '20' });
   const page = await getGbifJson('/species/search?' + params, signal);
   if (!Array.isArray(page.results)) throw new Error('Invalid GBIF species search response');
   const candidates = new Map();
