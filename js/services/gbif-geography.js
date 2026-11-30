@@ -25,9 +25,33 @@ export function distanceKm(point, lat, lng) {
 }
 
 export function usableCoordinates(record) {
+  if (!record || (record.issues != null && !Array.isArray(record.issues))) return false;
   const { decimalLatitude: lat, decimalLongitude: lng } = record;
   return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
     && !record.informationWithheld && !record.dataGeneralizations && !record.hasGeospatialIssues
     && !record.issues?.some(issue => ['COORDINATE_INVALID', 'COORDINATE_OUT_OF_RANGE',
       'COUNTRY_COORDINATE_MISMATCH', 'ZERO_COORDINATE'].includes(issue));
+}
+
+export function occurrenceAccuracy(record) {
+  const value = record.coordinateUncertaintyInMeters;
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+export function passesOccurrenceGeography(record, { point, radius }) {
+  if (!usableCoordinates(record) || (record.occurrenceStatus && !['PRESENT', 'DETECTED'].includes(record.occurrenceStatus))) {
+    return false;
+  }
+  if (radius === 0) return true;
+  const distance = distanceKm(point, record.decimalLatitude, record.decimalLongitude);
+  return distance + (occurrenceAccuracy(record) ?? 0) / 1000 <= radius;
+}
+
+export function occurrenceIdentifier(record) {
+  if (!record) return null;
+  if (record.key != null) return 'gbif:' + String(record.key);
+  if (record.datasetKey && record.occurrenceID) {
+    return JSON.stringify([record.datasetKey, record.occurrenceID]);
+  }
+  return null;
 }

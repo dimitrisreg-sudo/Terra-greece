@@ -1,4 +1,3 @@
-import { BIODIVERSITY_RADIUS, createBiodiversityData } from './biodiversity-data.js';
 import { createLandCoverData } from './land-cover-data.js';
 import { createClimateData } from './climate-data.js';
 import { createLocationData } from './location-data.js';
@@ -24,7 +23,6 @@ export function bindLocation(leaflet, map, openSpecies) {
     landCoverValues = values;
     render();
   });
-  const biodiversity = createBiodiversityData(states => view.updateBiodiversity(states));
   const view = createLocationPanel(document.getElementById('locationTabs'), document.getElementById('infoContent'), {
     onTabChange(tab) {
       soil.setVisible(tab === 'soil');
@@ -32,10 +30,9 @@ export function bindLocation(leaflet, map, openSpecies) {
       landCover.setVisible(tab === 'vegetation');
     },
     onSoilDepthChange: soil.setDepth,
-    loadBiodiversity: biodiversity.load,
     exploreBiodiversity(taxonKey, trigger) {
       if (!selectedPoint) return;
-      openSpecies({ radius: BIODIVERSITY_RADIUS, taxonKey, trigger });
+      openSpecies({ taxonKey, trigger });
     },
   });
   const selectData = createLocationData(values => {
@@ -45,14 +42,12 @@ export function bindLocation(leaflet, map, openSpecies) {
   const title = document.getElementById('infoTitle');
   const locateButton = document.getElementById('btnLocate');
   const gpsStatus = document.getElementById('gpsStatus');
-  const listeners = new Set();
   let marker;
   let accuracyCircle;
   let focusReturn;
   let selectedPoint = null;
 
   function showInfo(point, { accuracy, trigger } = {}) {
-    const changed = selectedPoint?.lat !== point.lat || selectedPoint?.lng !== point.lng;
     selectedPoint = point;
     accuracyCircle?.remove();
     accuracyCircle = undefined;
@@ -76,10 +71,8 @@ export function bindLocation(leaflet, map, openSpecies) {
     soil.selectPoint(point);
     climate.selectPoint(point);
     landCover.selectPoint(point);
-    biodiversity.selectPoint(point);
     selectData(point, accuracy);
     if (trigger) title.focus({ preventScroll: true });
-    if (changed) for (const notify of listeners) notify();
     return point;
   }
 
@@ -114,7 +107,6 @@ export function bindLocation(leaflet, map, openSpecies) {
     soil.setVisible(false);
     climate.setVisible(false);
     landCover.setVisible(false);
-    biodiversity.cancelPending();
     if (focusReturn?.getClientRects().length && !focusReturn.disabled) focusReturn.focus();
     else document.getElementById('menuToggle').focus();
   }
@@ -130,12 +122,4 @@ export function bindLocation(leaflet, map, openSpecies) {
   pin.onclick = () => showInfo(map.getCenter(), { trigger: pin });
   locateButton.onclick = locate;
 
-  return {
-    discoveryCounts: biodiversity.discoveryCounts,
-    searchPoint: () => selectedPoint ?? showInfo(map.getCenter()),
-    onPointChange(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
 }

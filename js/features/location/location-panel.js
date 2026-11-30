@@ -119,9 +119,8 @@ function soilDepthField(onChange) {
   return label;
 }
 
-export function createLocationPanel(tablist, content, { onTabChange, onSoilDepthChange, loadBiodiversity, exploreBiodiversity }) {
+export function createLocationPanel(tablist, content, { onTabChange, onSoilDepthChange, exploreBiodiversity }) {
   const fields = [];
-  const biodiversity = [];
   const tabs = [];
   const panels = [];
   let currentIndex = -1;
@@ -187,11 +186,10 @@ export function createLocationPanel(tablist, content, { onTabChange, onSoilDepth
       if (fieldId === 'accuracy') pane.append(warning);
       if (fieldId === 'biodiversity' || fieldId === 'flora') {
         const summary = createBiodiversityView({
-          floraOnly: fieldId === 'flora', load: loadBiodiversity, explore: exploreBiodiversity,
+          floraOnly: fieldId === 'flora', explore: exploreBiodiversity,
         });
-        biodiversity.push(summary);
         view.row.querySelector('.science-value').hidden = true;
-        view.row.append(summary.node);
+        view.row.append(summary);
       }
     }
     if (id === 'climate') pane.append(climatogram.figure);
@@ -211,9 +209,6 @@ export function createLocationPanel(tablist, content, { onTabChange, onSoilDepth
       warning.hidden = !(Number.isFinite(accuracy) && accuracy >= 100);
       for (const field of fields) field.details.open = false;
       sources.open = false;
-    },
-    updateBiodiversity(states) {
-      for (const view of biodiversity) view.update(states);
     },
     update(values) {
       for (const view of fields) view.update(values[view.id]);

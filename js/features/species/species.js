@@ -1,181 +1,208 @@
-import { discoverSpecies, loadSpeciesOccurrences, OCCURRENCE_LIMIT } from '../../services/gbif.js';
-import { occurrenceGrid } from './occurrence-grid.js';
+import { discoverSpecies, verifySpecies } from '../../services/gbif.js';
+import { greekName, normalizeName } from '../../services/gbif-taxonomy.js';
+import { publicationDecision, RESTRICTED_SENSITIVITY, UNKNOWN_SENSITIVITY } from './publication-policy.js';
+import { kingdomCategory } from './category-catalog.js';
+import { createCategorySelector } from './category-selector.js';
+import { bindTaxonomySearch, GBIF_RATE_LIMIT } from './taxonomy-search.js';
 
 const format = value => Number(value).toLocaleString('el-GR');
 const alphabetical = new Intl.Collator('el', { sensitivity: 'base', numeric: true });
-const displayName = species => species.name || `GBIF ${species.key}`;
+const scientificName = item => item.name || `GBIF ${item.key}`;
+const commonName = item => item.commonName || greekName(item.key);
+const displayName = item => commonName(item) || scientificName(item);
 
-export function createSpeciesPanel(layers, location) {
+export function createSpeciesPanel(layers) {
   return function renderPanel(content, options) {
     content.innerHTML = `
-      <p class="muted">Διάλεξε ομάδα και εμφάνισε είδη που έχουν καταγραφεί στη γεωγραφική περιοχή που επιλέγεις.</p>
-      <label class="field">Ομάδα ειδών
-      <select id="group">
-        <option value="1" selected>🐾 Ζώα</option>
-        <option value="6">🌱 Φυτά</option>
-        <option value="5">🍄 Μύκητες</option>
-      </select></label>
-      <label class="field">Γεωγραφική περιοχή
-      <select id="radius">
-        <option value="0">Ολόκληρη η Ελλάδα</option>
-        <option value="5">Ακτίνα 5 χλμ.</option>
-        <option value="10" selected>Ακτίνα 10 χλμ.</option>
-        <option value="20">Ακτίνα 20 χλμ.</option>
-      </select></label>
-      <label class="field">Εποχή
-      <select id="month">
-        <option value="">Όλες οι εποχές</option>
-        <option value="3,4,5">Άνοιξη</option>
-        <option value="6,7,8">Καλοκαίρι</option>
-        <option value="9,10,11">Φθινόπωρο</option>
-        <option value="12,1,2">Χειμώνας</option>
-      </select></label>
-      <button class="action" id="loadSpecies">Αναζήτηση ειδών</button>
-      <label class="field">Φίλτρο στα εμφανιζόμενα είδη<input type="search" id="speciesSearch" disabled></label>
+      <div id="speciesCategories"></div>
+      <p class="notice">Ο κατάλογος αφορά ονόματα ειδών στο GBIF, χωρίς γεωγραφικό ή εποχικό φίλτρο. Οι θέσεις και οι καταμετρήσεις απαιτούν ελεγμένη δημοσίευση.</p>
+      <section class="species-taxonomy" aria-labelledby="taxonomyTitle">
+        <h3 id="taxonomyTitle">Απευθείας αναζήτηση στο GBIF</h3>
+        <label class="field">Επιστημονικό ή ελληνικό όνομα
+          <input type="search" id="taxonomyQuery" role="combobox" aria-controls="taxonomyOptions"
+            aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="Τουλάχιστον 3 χαρακτήρες">
+        </label>
+        <ul id="taxonomyOptions" role="listbox" aria-label="Προτάσεις ονομάτων GBIF" hidden></ul>
+        <div id="taxonomyStatus" class="muted" role="status"></div>
+        <div id="taxonomyResult" class="muted" role="status"></div>
+      </section>
+      <button class="action" id="loadSpecies">Φόρτωση καταλόγου ειδών</button>
+      <label class="field">Φίλτρο στον φορτωμένο κατάλογο<input type="search" id="speciesSearch" disabled></label>
       <div id="speciesStatus" class="muted" role="status"></div>
       <div id="speciesMapStatus" class="muted" role="status"></div>
       <div id="speciesList"></div>
-      <p class="muted">Οι καταμετρήσεις GBIF αφορούν γεωαναφερμένες εγγραφές που αντιστοιχούν στα φίλτρα. Δεν δείχνουν αφθονία ή βέβαιη σημερινή παρουσία. Στον χάρτη εμφανίζονται μόνο κέντρα κελιών 0,1° και παραλείπονται εγγραφές με δηλωμένη απόκρυψη ή γενίκευση.</p>
+      <button class="action" id="loadMoreSpecies" hidden>Φόρτωση περισσότερων ειδών</button>
+      <p class="muted">Το GBIF μπορεί να διαθέτει δημόσιες καταγραφές. Η Εξερεύνηση εμφανίζει ταξινομικά ονόματα. Οι συγκεντρωτικοί χάρτες χρειάζονται χωρικό έλεγχο πριν από τη δημοσίευση.</p>
     `;
-    const list = content.querySelector('#speciesList');
-    const status = content.querySelector('#speciesStatus');
-    const mapStatus = content.querySelector('#speciesMapStatus');
-    const filter = content.querySelector('#speciesSearch');
-    const group = content.querySelector('#group');
-    const radius = content.querySelector('#radius');
-    const month = content.querySelector('#month');
-    if (options) {
-      radius.value = String(options.radius);
-      group.value = options.taxonKey;
-    }
-    let species = [];
-    let activeFilters;
-    let currentRequest;
+    const select = id => content.querySelector('#' + id);
+    const list = select('speciesList');
+    const status = select('speciesStatus');
+    const mapStatus = select('speciesMapStatus');
+    const taxonomyResult = select('taxonomyResult');
+    const filter = select('speciesSearch');
+    const load = select('loadSpecies');
+    const more = select('loadMoreSpecies');
+    let category = kingdomCategory(options?.taxonKey);
+    createCategorySelector(select('speciesCategories'), category, next => {
+      category = next;
+      resetSearch();
+    });
+    const resetTaxonomy = bindTaxonomySearch(content, chooseTaxon);
+    const species = new Map();
+    let cursor;
+    let inspected = 0;
+    let failed = 0;
+    let catalogRequest;
+    let selectionRequest;
+    let selectedKey;
 
-    function stopRequest() {
-      currentRequest?.abort();
-      currentRequest = undefined;
+    function cancelSelection() {
+      selectionRequest?.abort();
+      selectionRequest = undefined;
     }
 
-    function clearResults(message) {
-      stopRequest();
-      activeFilters = undefined;
-      species = [];
+    function resetSearch() {
+      catalogRequest?.abort();
+      catalogRequest = undefined;
+      cancelSelection();
+      resetTaxonomy();
+      species.clear();
+      cursor = undefined;
+      inspected = 0;
+      failed = 0;
+      selectedKey = undefined;
       list.replaceChildren();
       filter.value = '';
       filter.disabled = true;
-      status.textContent = message;
+      more.hidden = true;
+      load.disabled = false;
+      more.disabled = false;
+      status.textContent = 'Άλλαξαν τα κριτήρια. Εκτέλεσε νέα αναζήτηση.';
+      taxonomyResult.replaceChildren();
       mapStatus.textContent = '';
       layers.clearObservations();
     }
 
+    function renderRow(item) {
+      const button = document.createElement('button');
+      const name = document.createElement('strong');
+      const action = document.createElement('small');
+      button.type = 'button';
+      button.className = 'entry';
+      button.dataset.speciesKey = item.key;
+      button.setAttribute('aria-pressed', String(item.key === selectedKey));
+      name.textContent = displayName(item);
+      if (commonName(item)) {
+        const scientific = document.createElement('i');
+        scientific.textContent = scientificName(item);
+        name.append(document.createTextNode(' · '), scientific);
+      }
+      action.textContent = 'Επιλογή είδους';
+      button.append(name, action);
+      button.onclick = () => selectSpecies(item);
+      return button;
+    }
+
     function renderResults() {
-      const query = filter.value.trim().toLocaleLowerCase('el');
-      const items = species.filter(item => displayName(item).toLocaleLowerCase('el').includes(query));
-      list.replaceChildren();
-      if (!items.length) {
-        const message = document.createElement('p');
-        message.className = 'muted';
-        message.textContent = 'Δεν βρέθηκαν είδη για τα φίλτρα.';
-        list.append(message);
-        return;
-      }
-
-      for (const item of items) {
-        const button = document.createElement('button');
-        const name = document.createElement('strong');
-        const count = document.createElement('small');
-        button.type = 'button';
-        button.className = 'entry';
-        name.textContent = displayName(item);
-        count.textContent = `${format(item.count)} εγγραφές GBIF με τα φίλτρα`;
-        button.append(name, count);
-        button.onclick = () => showSpecies(item);
-        list.append(button);
-      }
+      const term = normalizeName(filter.value);
+      const items = [...species.values()].filter(item => [displayName(item), scientificName(item)]
+        .some(name => normalizeName(name).includes(term)));
+      const byName = (a, b) => alphabetical.compare(displayName(a), displayName(b))
+        || alphabetical.compare(scientificName(a), scientificName(b)) || alphabetical.compare(a.key, b.key);
+      items.sort(byName);
+      list.replaceChildren(...items.map(item => renderRow(item)));
+      if (term && !items.length) list.textContent = 'Κανένα φορτωμένο είδος δεν ταιριάζει στο φίλτρο.';
     }
 
-    async function loadSpecies() {
-      const distance = Number(radius.value);
-      const point = distance === 0 ? undefined : location.searchPoint();
-      clearResults('Αναζήτηση ειδών στο GBIF…');
+    async function loadCatalog(incremental) {
+      if (catalogRequest) return;
       const request = new AbortController();
-      currentRequest = request;
-      const filters = { point, radius: distance, taxonKey: group.value, month: month.value };
+      catalogRequest = request;
+      load.disabled = more.disabled = true;
+      status.textContent = 'Έλεγχος υποψηφίων στο GBIF…';
       try {
-        const data = await discoverSpecies(filters, request.signal, (checked, total) => {
-          if (request === currentRequest) status.textContent = `Επαλήθευση καταμετρήσεων GBIF: ${checked} / ${total} είδη…`;
-        }, location.discoveryCounts(filters));
-        if (request !== currentRequest) return;
-        activeFilters = filters;
-        species = data.species.sort((a, b) => b.count - a.count
-          || alphabetical.compare(displayName(a), displayName(b))
-          || alphabetical.compare(a.key, b.key));
-        const summary = data.limited
-          ? `Εμφανίζονται ${species.length} είδη από τη συγκεντρωτική κατάταξη του GBIF, ταξινομημένα με επαληθευμένες καταμετρήσεις ανά είδος. Ο κατάλογος έχει περιορισμένο εύρος.`
-          : `${species.length} είδη με γεωαναφερμένες εγγραφές GBIF για τα επιλεγμένα φίλτρα.`;
-        const missing = species.some(item => !item.name) ? ' Όπου δεν ήταν διαθέσιμο το όνομα, εμφανίζεται ο κωδικός GBIF.' : '';
-        const failed = data.failed ? ` Για ${data.failed} είδη δεν ήταν δυνατή η επαλήθευση και εξαιρέθηκαν.` : '';
-        status.textContent = summary + failed + missing;
-        filter.disabled = species.length === 0;
+        const data = await discoverSpecies(category.query, request.signal, incremental ? cursor : undefined);
+        if (request !== catalogRequest) return;
+        if (!incremental) {
+          species.clear();
+          inspected = 0;
+          failed = 0;
+        }
+        cursor = data.cursor;
+        for (const item of data.species) species.set(item.key, item);
+        inspected = data.inspected;
+        failed = data.failed;
+        const remainder = data.retryAfter ? GBIF_RATE_LIMIT
+          : cursor ? 'Μπορούν να ελεγχθούν και άλλοι υποψήφιοι.'
+          : data.capped ? 'Έφτασες στο όριο των 120 υποψηφίων.'
+          : 'Η φόρτωση του διαθέσιμου δείγματος ονομάτων ολοκληρώθηκε.';
+        const empty = species.size ? '' : ' Δεν βρέθηκαν είδη στους υποψηφίους που επαληθεύτηκαν.';
+        status.textContent = `Έλεγχοι υποψηφίων: ${format(inspected)}. Εμφανιζόμενα είδη: ${format(species.size)}. ${remainder}`
+          + ' Ο κατάλογος έχει περιορισμένο εύρος.' + empty
+          + (failed ? ` Ανεπιτυχείς έλεγχοι ταξινομίας: ${format(failed)}.` : '');
+        filter.disabled = !species.size;
+        more.hidden = !cursor;
+        more.textContent = data.retryAfter ? 'Συνέχιση ελέγχου' : 'Φόρτωση περισσότερων ειδών';
         renderResults();
-      } catch {
-        if (request === currentRequest) status.textContent = 'Η αναζήτηση στο GBIF απέτυχε. Δοκίμασε ξανά αργότερα.';
+      } catch (error) {
+        if (request === catalogRequest) status.textContent = (error.retryAfter
+          ? GBIF_RATE_LIMIT : 'Η φόρτωση του καταλόγου απέτυχε. Δοκίμασε ξανά.')
+          + (species.size ? ` Διατηρούνται ${format(species.size)} είδη από προηγούμενες φορτώσεις.` : '');
       } finally {
-        if (request === currentRequest) currentRequest = undefined;
+        if (request === catalogRequest) {
+          catalogRequest = undefined;
+          load.disabled = more.disabled = false;
+        }
       }
     }
 
-    async function showSpecies(item) {
-      if (!activeFilters) return;
-      stopRequest();
-      const request = new AbortController();
-      currentRequest = request;
-      const name = displayName(item);
+    async function chooseTaxon(candidate) {
+      cancelSelection();
+      selectedKey = undefined;
+      renderResults();
       layers.clearObservations();
-      mapStatus.textContent = `${name}: φόρτωση γεωαναφερμένων εγγραφών…`;
+      mapStatus.textContent = '';
+      const request = new AbortController();
+      selectionRequest = request;
+      taxonomyResult.textContent = 'Έλεγχος αποδεκτού ονόματος…';
       try {
-        const data = await loadSpeciesOccurrences(activeFilters, item.key, request.signal, (loaded, total) => {
-          if (request !== currentRequest) return;
-          mapStatus.textContent = `${name}: έλεγχος ${format(loaded)} από έως ${format(Math.min(total, OCCURRENCE_LIMIT))} εγγραφές για τον χάρτη…`;
-        });
-        if (request !== currentRequest) return;
-        const cells = occurrenceGrid(data.records);
-        const points = cells.map(({ position, count }) => {
-          const popup = document.createElement('div');
-          const label = document.createElement('strong');
-          label.textContent = name;
-          popup.append(label, document.createElement('br'), `${format(count)} εγγραφές στο κελί 0,1° (ενδεικτική θέση)`);
-          return { position, popup };
-        });
-        layers.showObservations(points);
-        const shown = cells.reduce((sum, cell) => sum + cell.count, 0);
-        const checked = data.limited
-          ? `Δείγμα χάρτη: ελέγχθηκαν ${format(data.records.length)} από ${format(data.total)} εγγραφές GBIF.`
-          : `Ελέγχθηκαν ${format(data.records.length)} εγγραφές GBIF.`;
-        const interrupted = data.interrupted ? ' Η φόρτωση διακόπηκε από σφάλμα GBIF. Επίλεξε ξανά το είδος για επανάληψη.' : '';
-        mapStatus.textContent = `${name}: ${checked} ${format(shown)} εγγραφές σε ${cells.length} κελιά. Εξαιρέθηκαν μη κατάλληλες θέσεις.${interrupted}`;
-      } catch {
-        if (request === currentRequest) mapStatus.textContent = `${name}: η φόρτωση σημείων απέτυχε. Επίλεξε ξανά το είδος.`;
+        const item = await verifySpecies(category.query, candidate.key, request.signal);
+        if (request !== selectionRequest) return;
+        if (item.outsideCategory) {
+          taxonomyResult.textContent = `${scientificName(item)} · Εκτός της επιλεγμένης κατηγορίας «${category.label}».`;
+        } else {
+          taxonomyResult.replaceChildren(renderRow(item));
+          selectSpecies(item);
+        }
+      } catch (error) {
+        if (request === selectionRequest) taxonomyResult.textContent = error.retryAfter
+          ? GBIF_RATE_LIMIT : 'Η επαλήθευση του είδους απέτυχε. Δοκίμασε ξανά.';
       } finally {
-        if (request === currentRequest) currentRequest = undefined;
+        if (request === selectionRequest) selectionRequest = undefined;
       }
     }
 
-    function resetSearch() {
-      if (currentRequest || status.textContent) clearResults('Άλλαξαν τα κριτήρια. Εκτέλεσε νέα αναζήτηση.');
+    function selectSpecies(item) {
+      cancelSelection();
+      layers.clearObservations();
+      selectedKey = item.key;
+      for (const button of content.querySelectorAll('[data-species-key]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.speciesKey === selectedKey));
+      }
+      const policy = publicationDecision(item.key);
+      const message = policy.reason === 'restricted' ? RESTRICTED_SENSITIVITY : UNKNOWN_SENSITIVITY;
+      mapStatus.textContent = `${displayName(item)} · ${message}`;
     }
 
-    const unsubscribe = location.onPointChange(() => {
-      if (radius.value !== '0') resetSearch();
-    });
-    for (const select of [group, radius, month]) select.onchange = resetSearch;
-    content.querySelector('#loadSpecies').onclick = loadSpecies;
+    load.onclick = () => loadCatalog(false);
+    more.onclick = () => loadCatalog(true);
     filter.oninput = renderResults;
 
     return () => {
-      unsubscribe();
-      stopRequest();
+      catalogRequest?.abort();
+      catalogRequest = undefined;
+      cancelSelection();
+      resetTaxonomy();
     };
   };
 }
