@@ -1,4 +1,4 @@
-import { distanceKm, radiusPolygon, usableCoordinates } from './gbif-geography.js';
+import { occurrenceAccuracy, occurrenceIdentifier, passesOccurrenceGeography, radiusPolygon } from './gbif-geography.js';
 import { getGbifJson as getJson } from './gbif-client.js';
 import { acceptedSpecies } from './gbif-taxonomy.js';
 
@@ -66,7 +66,6 @@ function speciesFacets(page) {
 export const RECORDED_PAGE_LIMIT = 2;
 
 export async function sampleRecordedSpecies(filters, signal) {
-  const { point, radius } = filters;
   const params = discoveryParams(filters, PAGE_SIZE);
   const species = new Set();
   const checked = new Set();
@@ -104,16 +103,12 @@ export async function sampleRecordedSpecies(filters, signal) {
     }
     inspected += page.results.length;
     for (const record of page.results) {
-      if (record.key != null && checked.has(record.key)) continue;
-      if (record.key != null) checked.add(record.key);
-      if (!usableCoordinates(record)
-        || (record.occurrenceStatus && !['PRESENT', 'DETECTED'].includes(record.occurrenceStatus))) continue;
-      const distance = distanceKm(point, record.decimalLatitude, record.decimalLongitude);
-      const uncertainty = record.coordinateUncertaintyInMeters;
-      const knownAccuracy = Number.isFinite(uncertainty) && uncertainty > 0;
-      if (distance + (knownAccuracy ? uncertainty / 1000 : 0) > radius) continue;
+      const id = occurrenceIdentifier(record);
+      if (id && checked.has(id)) continue;
+      if (id) checked.add(id);
+      if (!passesOccurrenceGeography(record, filters)) continue;
       retained++;
-      if (!knownAccuracy) unknownAccuracy++;
+      if (occurrenceAccuracy(record) === null) unknownAccuracy++;
       const year = record.year;
       if (Number.isInteger(year) && year > 0) {
         firstYear = Math.min(firstYear ?? year, year);
@@ -268,17 +263,17 @@ export async function loadSpeciesOccurrences(filters, speciesKey, signal, onProg
     }
     if (signal.aborted) throw signal.reason;
     total = page.count;
-    fetched += page.results.length;
-    for (const record of page.results) {
-      if (record.key != null) {
-        if (seen.has(record.key)) continue;
-        seen.add(record.key);
-      }
+    const pageRecords = page.results.slice(0, Math.min(PAGE_SIZE, OCCURRENCE_LIMIT - fetched));
+    fetched += pageRecords.length;
+    for (const record of pageRecords) {
+      const id = occurrenceIdentifier(record);
+      if (id && seen.has(id)) continue;
+      if (id) seen.add(id);
       records.push(record);
     }
     onProgress(fetched, total);
-    complete = offset + page.results.length >= total;
+    complete = offset + pageRecords.length >= total;
     if (complete || page.endOfRecords === true || page.results.length < PAGE_SIZE) break;
   }
-  return { records, total, limited: !complete, interrupted, retryAfter };
+  return { records, total, retrieved: fetched, limited: !complete, interrupted, retryAfter };
 }

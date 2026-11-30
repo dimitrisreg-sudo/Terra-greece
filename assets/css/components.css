@@ -386,3 +386,70 @@
 #speciesList + .action {
   margin-block-start: 12px;
 }
+
+.occurrence-marker {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  box-shadow: 0 1px 5px #102a25a6;
+  font-size: .76rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.occurrence-cluster { background: var(--forest); color: var(--white); }
+.occurrence-cell { background: #efb34e; color: #1b3128; border-color: var(--forest); }
+.occurrence-marker:focus-visible { outline: 3px solid #f9d87f; outline-offset: 2px; }
+
+.occurrence-legend {
+  position: absolute;
+  z-index: 500;
+  left: calc(63px + env(safe-area-inset-left));
+  bottom: 26px;
+  width: min(19rem, calc(100% - 74px - env(safe-area-inset-left)));
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-size: .78rem;
+}
+
+.occurrence-legend summary {
+  min-height: 36px;
+  padding: 8px 10px;
+  color: var(--forest);
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.occurrence-legend-body {
+  max-height: min(16rem, 30dvh);
+  overflow: auto;
+  padding: 0 10px 8px;
+}
+
+.occurrence-legend-body p { margin: 0 0 6px; }
+.occurrence-legend-body button {
+  min-height: 36px;
+  border: 1px solid var(--olive);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--forest);
+  background: var(--white);
+  font-weight: 650;
+}
+
+.occurrence-legend-scope {
+  display: block;
+  font-weight: 500;
+}
+
+.occurrence-cell-info:not(:empty) {
+  margin-block-end: 6px;
+  padding: 6px;
+  border-inline-start: 3px solid #efb34e;
+  background: var(--white);
+}

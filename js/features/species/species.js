@@ -1,6 +1,6 @@
-import { discoverSpecies, loadSpeciesOccurrences, OCCURRENCE_LIMIT, verifySpecies } from '../../services/gbif.js';
+import { discoverSpecies, OCCURRENCE_LIMIT, verifySpecies } from '../../services/gbif.js';
 import { greekName, normalizeName } from '../../services/gbif-taxonomy.js';
-import { occurrenceGrid } from './occurrence-grid.js';
+import { createOccurrenceData } from './occurrence-data.js';
 import { kingdomCategory } from './category-catalog.js';
 import { createCategorySelector } from './category-selector.js';
 import { bindTaxonomySearch, GBIF_RATE_LIMIT } from './taxonomy-search.js';
@@ -12,6 +12,17 @@ const commonName = item => item.commonName || greekName(item.key);
 const displayName = item => commonName(item) || scientificName(item);
 
 export function createSpeciesPanel(layers, location) {
+  const getOccurrences = createOccurrenceData();
+  let displayedFilters;
+
+  function clearMap() {
+    displayedFilters = undefined;
+    layers.clearObservations();
+  }
+
+  location.onPointChange(() => {
+    if (displayedFilters?.radius > 0) clearMap();
+  });
   return function renderPanel(content, options) {
     content.innerHTML = `
       <div id="speciesCategories"></div>
@@ -109,7 +120,7 @@ export function createSpeciesPanel(layers, location) {
       status.textContent = 'Άλλαξαν τα κριτήρια. Εκτέλεσε νέα αναζήτηση.';
       taxonomyResult.replaceChildren();
       mapStatus.textContent = '';
-      layers.clearObservations();
+      clearMap();
     }
 
     function renderRow(item, filters) {
@@ -195,7 +206,7 @@ export function createSpeciesPanel(layers, location) {
       cancelSelection();
       selectedKey = undefined;
       renderResults();
-      layers.clearObservations();
+      clearMap();
       mapStatus.textContent = '';
       const request = new AbortController();
       selectionRequest = request;
@@ -229,29 +240,23 @@ export function createSpeciesPanel(layers, location) {
         button.setAttribute('aria-pressed', String(button.dataset.speciesKey === selectedKey));
       }
       const name = displayName(item);
-      layers.clearObservations();
+      const scientific = commonName(item) ? ` · ${scientificName(item)}` : '';
+      const describe = `${radius.selectedOptions[0].textContent} · ${month.selectedOptions[0].textContent}`;
+      clearMap();
       mapStatus.textContent = `${name}: φόρτωση γεωαναφερμένων εγγραφών…`;
       try {
-        const data = await loadSpeciesOccurrences(filters, item.key, request.signal, (loaded, total) => {
+        const data = await getOccurrences(filters, item.key, request.signal, (loaded, total) => {
           if (request === selectionRequest) mapStatus.textContent = `${name}: έλεγχος ${format(loaded)} από έως ${format(Math.min(total, OCCURRENCE_LIMIT))} εγγραφές για τον χάρτη…`;
         });
         if (request !== selectionRequest) return;
-        const cells = occurrenceGrid(data.records);
-        const points = cells.map(({ position, count }) => {
-          const popup = document.createElement('div');
-          const label = document.createElement('strong');
-          label.textContent = name;
-          popup.append(label, document.createElement('br'), `${format(count)} εγγραφές στο κελί 0,1° (ενδεικτική θέση)`);
-          return { position, popup };
-        });
-        layers.showObservations(points);
-        const shown = cells.reduce((sum, cell) => sum + cell.count, 0);
-        const checked = data.limited
-          ? `Δείγμα χάρτη: ελέγχθηκαν ${format(data.records.length)} από ${format(data.total)} εγγραφές GBIF.`
-          : `Ελέγχθηκαν ${format(data.records.length)} εγγραφές GBIF.`;
+        displayedFilters = filters;
+        layers.showObservations({ ...data, name: name + scientific, filters: describe });
+        const incomplete = data.limited ? ' Μερικό δείγμα (όριο 1.200 εγγραφές).' : '';
         const interrupted = data.retryAfter ? ' ' + GBIF_RATE_LIMIT
-          : data.interrupted ? ' Η φόρτωση των κελιών διακόπηκε. Επίλεξε ξανά το είδος για επανάληψη.' : '';
-        mapStatus.textContent = `${name}: ${checked} ${format(shown)} εγγραφές σε ${cells.length} κελιά. Εξαιρέθηκαν μη κατάλληλες θέσεις.${interrupted}`;
+          : data.interrupted ? ' Η ανάκτηση διακόπηκε. Επίλεξε ξανά το είδος για επανάληψη.' : '';
+        mapStatus.textContent = `${name} · ${describe}. Σύνολο GBIF: ${format(data.total)}. `
+          + `Ανακτήθηκαν: ${format(data.retrieved)}. Διατηρήθηκαν: ${format(data.retained)} εγγραφές σε ${format(data.cells.length)} κελιά.`
+          + incomplete + interrupted;
       } catch (error) {
         if (request === selectionRequest) mapStatus.textContent = error.retryAfter ? GBIF_RATE_LIMIT
           : `${name}: η φόρτωση κελιών απέτυχε. Επίλεξε ξανά το είδος.`;
