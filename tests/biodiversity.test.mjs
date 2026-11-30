@@ -94,13 +94,13 @@ test('bounded pagination combines pages, deduplicates repeated records and suppl
   assert.equal(calls.length, 3);
 });
 
-test('empty, malformed, rate-limited and interrupted GBIF responses', async t => {
+test('empty, malformed, failed and interrupted GBIF responses', async t => {
   let mode = 'empty';
   mock(t, query => {
     if (mode === 'empty') return json({ count: 0, endOfRecords: true, results: [] });
     if (mode === 'short') return json({ count: 42, endOfRecords: true, results: [record(1, 15)] });
     if (mode === 'malformed') return json({ results: [] });
-    if (mode === 'blocked' || query.get('offset') === '300') return new Response(null, { status: 429 });
+    if (mode === 'blocked' || query.get('offset') === '300') return new Response(null, { status: 503 });
     return json({ count: 600, endOfRecords: false, results: Array(300).fill(record(1, 15)) });
   });
   assert.equal((await sampleRecordedSpecies(filters, signal())).total, 0);
@@ -109,7 +109,7 @@ test('empty, malformed, rate-limited and interrupted GBIF responses', async t =>
   mode = 'malformed';
   await assert.rejects(sampleRecordedSpecies(filters, signal()), /Invalid GBIF page/);
   mode = 'blocked';
-  await assert.rejects(sampleRecordedSpecies(filters, signal()), { status: 429 });
+  await assert.rejects(sampleRecordedSpecies(filters, signal()), { status: 503 });
   mode = 'partial';
   const result = await sampleRecordedSpecies(filters, signal());
   assert.equal(result.interrupted, true);

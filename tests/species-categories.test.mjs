@@ -79,7 +79,7 @@ test('exclusions check ancestor lineage and skip missing lineage instead of admi
   assert.deepEqual(result.species.map(x => x.key), ['810011']);
   assert.equal(result.failed, 2);
   assert.deepEqual(queries.filter(url => url.searchParams.has('speciesKey')).map(url => url.searchParams.get('speciesKey')), ['810011']);
-  assert.deepEqual(progress, [[3, 4], [4, 4]]);
+  assert.deepEqual(progress, [[3, 24], [4, 24]]);
 });
 
 test('overlapping categories can both return the same species for the same filters', async t => {

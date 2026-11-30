@@ -1,41 +1,31 @@
 import { distanceKm, radiusPolygon, usableCoordinates } from './gbif-geography.js';
-import { withRequestDeadline } from './request-signal.js';
+import { getGbifJson as getJson } from './gbif-client.js';
+import { acceptedSpecies } from './gbif-taxonomy.js';
 
-const API = 'https://api.gbif.org/v1';
 const SPECIES_LIMIT = 12;
+const CANDIDATE_CAP = 120;
 const SUMMARY_CONCURRENCY = 3;
 const PAGE_SIZE = 300;
-const LINEAGE_CACHE_LIMIT = 128;
 const lineageCache = new Map();
+const summaries = new Map();
 export const OCCURRENCE_LIMIT = 1200;
 
-async function getJson(path, signal) {
-  return withRequestDeadline(async requestSignal => {
-    const response = await fetch(API + path, { signal: requestSignal });
-    if (!response.ok) {
-      const error = new Error('GBIF ' + response.status);
-      error.status = response.status;
-      if (response.status === 429) {
-        const retry = response.headers.get('retry-after');
-        const seconds = /^\d+$/.test(retry ?? '') ? Number(retry) : (Date.parse(retry) - Date.now()) / 1000;
-        error.retryAfter = Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60;
-      }
-      throw error;
-    }
-    return response.json();
-  }, signal);
+function cacheValue(cache, key, value) {
+  if (cache.size >= 128) cache.delete(cache.keys().next().value);
+  cache.set(key, value);
+  return value;
 }
 
 function occurrenceFilters({ point, radius, month }) {
   const params = new URLSearchParams({
     hasCoordinate: 'true',
     hasGeospatialIssue: 'false',
+    occurrenceStatus: 'PRESENT',
   });
   if (radius === 0) {
     params.set('country', 'GR');
   } else {
     params.set('geometry', radiusPolygon(point, radius));
-    params.set('occurrenceStatus', 'PRESENT');
   }
   for (const value of month.split(',').filter(Boolean)) params.append('month', value);
   return params;
@@ -45,16 +35,26 @@ async function getSpeciesSummary(filters, key, signal) {
   const params = occurrenceFilters(filters);
   params.set('speciesKey', key);
   params.set('limit', '1');
+  const cacheKey = params.toString();
+  const cached = summaries.get(cacheKey);
+  if (cached && Date.now() - cached.time < 15 * 60 * 1000) return cached.result;
   const page = await getJson('/occurrence/search?' + params, signal);
-  return { key, count: page.count, name: page.results[0]?.species };
+  if (!Number.isSafeInteger(page.count) || page.count < 0 || !Array.isArray(page.results)) {
+    throw new Error('Invalid GBIF occurrence count');
+  }
+  const name = page.results[0]?.species
+    || (page.count > 0 ? (await acceptedSpecies(Number(key), signal)).name : undefined);
+  const result = { key, count: page.count, name };
+  cacheValue(summaries, cacheKey, { time: Date.now(), result });
+  return result;
 }
 
-function discoveryParams(filters, limit) {
+function discoveryParams(filters, limit, facetLimit = SPECIES_LIMIT + 1) {
   const params = occurrenceFilters(filters);
   for (const key of filters.taxonKeys ?? [filters.taxonKey]) params.append('taxonKey', key);
   params.set('limit', String(limit));
   params.set('facet', 'speciesKey');
-  params.set('facetLimit', String(SPECIES_LIMIT + 1));
+  params.set('facetLimit', String(facetLimit));
   return params;
 }
 
@@ -147,16 +147,21 @@ async function getSpeciesLineage(key, signal) {
     throw new Error('GBIF species lineage unavailable');
   }
   const lineage = new Set([Number(key), ...parents.map(parent => parent.key)]);
-  if (lineageCache.size >= LINEAGE_CACHE_LIMIT) lineageCache.delete(lineageCache.keys().next().value);
-  lineageCache.set(key, lineage);
-  return lineage;
+  return cacheValue(lineageCache, key, lineage);
+}
+
+async function matchesCategory(filters, key, signal) {
+  const lineage = await getSpeciesLineage(key, signal);
+  const included = filters.taxonKeys ?? [filters.taxonKey];
+  return included.some(taxon => lineage.has(Number(taxon)))
+    && !filters.excludedTaxonKeys?.some(taxon => lineage.has(taxon));
 }
 
 async function checkCandidate(filters, key, signal) {
   if (!/^\d+$/.test(key)) throw new Error('Invalid GBIF species key');
   if (filters.excludedTaxonKeys?.length) {
     const lineage = await getSpeciesLineage(key, signal);
-    if (!filters.taxonKeys.some(taxon => lineage.has(taxon))) {
+    if (!(filters.taxonKeys ?? [filters.taxonKey]).some(taxon => lineage.has(Number(taxon)))) {
       throw new Error('GBIF species lineage does not match the category');
     }
     if (filters.excludedTaxonKeys.some(taxon => lineage.has(taxon))) return null;
@@ -164,36 +169,76 @@ async function checkCandidate(filters, key, signal) {
   return getSpeciesSummary(filters, key, signal);
 }
 
-export async function discoverSpecies(filters, signal, onProgress, cachedCounts) {
-  const counts = cachedCounts ?? speciesFacets(await getJson('/occurrence/search?' + discoveryParams(filters, 0), signal)) ?? [];
+export async function verifySpecies(filters, key, signal) {
+  const profile = await acceptedSpecies(key, signal);
+  if (!await matchesCategory(filters, profile.key, signal)) return { ...profile, outsideCategory: true };
+  const occurrence = await getSpeciesSummary(filters, profile.key, signal);
+  return { ...occurrence, ...profile };
+}
+
+export async function discoverSpecies(filters, signal, onProgress, cachedCounts, cursor) {
+  const seen = new Set(cursor?.seen);
   const species = [];
+  let depth = cursor?.depth ?? SPECIES_LIMIT;
   let failed = 0;
-  let excluded = 0;
+  let inspected = 0;
+  let hasMore = false;
+  let capped = false;
   let rateLimit;
-  const buckets = counts.slice(0, SPECIES_LIMIT);
-  for (let start = 0; start < buckets.length; start += SUMMARY_CONCURRENCY) {
-    if (signal.aborted) throw signal.reason;
-    const batch = await Promise.allSettled(buckets.slice(start, start + SUMMARY_CONCURRENCY)
-      .map(({ name: key }) => checkCandidate(filters, key, signal)));
-    if (signal.aborted) throw signal.reason;
-    for (const result of batch) {
-      if (result.status === 'rejected') failed++;
-      else if (result.value) species.push(result.value);
-      else excluded++;
+  const windows = filters.excludedTaxonKeys?.length ? 2 : 1;
+
+  for (let window = 0; window < windows; window++) {
+    const params = discoveryParams(filters, 0, depth + 1);
+    let counts;
+    try {
+      if (!cursor && window === 0 && cachedCounts) counts = cachedCounts;
+      else {
+        const page = await getJson('/occurrence/search?' + params, signal);
+        if (!Array.isArray(page.facets) && page.count !== 0) throw new Error('GBIF species facets unavailable');
+        counts = speciesFacets(page) ?? [];
+      }
+    } catch (error) {
+      if (signal.aborted || inspected === 0) throw error;
+      return { species, inspected, failed, limited: true, interrupted: true,
+        retryAfter: error.retryAfter, cursor: { depth, seen: [...seen] } };
     }
-    const checked = Math.min(start + batch.length, buckets.length);
-    onProgress(checked, buckets.length);
-    rateLimit = batch.find(result => result.status === 'rejected' && result.reason?.status === 429)?.reason;
-    if (rateLimit) {
-      failed += buckets.length - checked;
-      break;
+    const buckets = counts.slice(0, depth).filter(({ name }) => !seen.has(String(name)));
+    const budget = Math.min(windows * SPECIES_LIMIT, inspected + CANDIDATE_CAP - seen.size);
+    for (let start = 0; start < buckets.length && inspected < budget; start += SUMMARY_CONCURRENCY) {
+      signal.throwIfAborted();
+      const keys = [...new Set(buckets.slice(start, start + Math.min(SUMMARY_CONCURRENCY, budget - inspected))
+        .map(({ name }) => String(name)))].filter(key => !seen.has(key));
+      const batch = await Promise.allSettled(keys.map(key => checkCandidate(filters, key, signal)));
+      signal.throwIfAborted();
+      inspected += keys.length;
+      batch.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          seen.add(keys[index]);
+          if (result.value?.count > 0) species.push(result.value);
+        } else {
+          failed++;
+          if (result.reason?.status === 429) rateLimit = result.reason;
+          else seen.add(keys[index]);
+        }
+      });
+      onProgress(inspected, budget);
+      if (rateLimit) {
+        failed += buckets.length - start - keys.length;
+        break;
+      }
     }
+    const unfinished = buckets.some(({ name }) => !seen.has(String(name)));
+    const nextWindow = counts.length > depth && depth < CANDIDATE_CAP && seen.size < CANDIDATE_CAP;
+    capped = (counts.length > depth && depth >= CANDIDATE_CAP)
+      || (seen.size >= CANDIDATE_CAP && (unfinished || counts.length > depth));
+    hasMore = Boolean(rateLimit || (unfinished && seen.size < CANDIDATE_CAP) || nextWindow);
+    if (nextWindow && !unfinished && !rateLimit) depth += SPECIES_LIMIT;
+    if (!nextWindow || unfinished || rateLimit || species.length >= SPECIES_LIMIT || inspected >= budget) break;
   }
-  if (failed && !species.length && !excluded) throw rateLimit ?? new Error('GBIF species counts unavailable');
-  return {
-    species: species.filter(item => item.count > 0), limited: counts.length > SPECIES_LIMIT, failed,
-    retryAfter: rateLimit?.retryAfter,
-  };
+
+  if (rateLimit && !seen.size) throw rateLimit;
+  return { species, inspected, failed, limited: hasMore || capped, capped, retryAfter: rateLimit?.retryAfter,
+    cursor: hasMore ? { depth, seen: [...seen] } : null };
 }
 
 export async function loadSpeciesOccurrences(filters, speciesKey, signal, onProgress) {
@@ -206,14 +251,19 @@ export async function loadSpeciesOccurrences(filters, speciesKey, signal, onProg
   let fetched = 0;
   let complete = false;
   let interrupted = false;
+  let retryAfter;
   for (let offset = 0; offset < OCCURRENCE_LIMIT; offset += PAGE_SIZE) {
     params.set('offset', String(offset));
     let page;
     try {
       page = await getJson('/occurrence/search?' + params, signal);
+      if (!Number.isSafeInteger(page.count) || page.count < 0 || !Array.isArray(page.results)) {
+        throw new Error('Invalid GBIF occurrence page');
+      }
     } catch (error) {
       if (signal.aborted || offset === 0) throw error;
       interrupted = true;
+      retryAfter = error.retryAfter;
       break;
     }
     if (signal.aborted) throw signal.reason;
@@ -227,8 +277,8 @@ export async function loadSpeciesOccurrences(filters, speciesKey, signal, onProg
       records.push(record);
     }
     onProgress(fetched, total);
-    complete = Boolean(page.endOfRecords) || offset + page.results.length >= total;
-    if (complete || page.results.length < PAGE_SIZE) break;
+    complete = offset + page.results.length >= total;
+    if (complete || page.endOfRecords === true || page.results.length < PAGE_SIZE) break;
   }
-  return { records, total, limited: !complete, interrupted };
+  return { records, total, limited: !complete, interrupted, retryAfter };
 }

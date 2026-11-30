@@ -356,3 +356,33 @@
   display: block;
   color: var(--muted);
 }
+
+.species-taxonomy {
+  margin-block-end: 12px;
+}
+
+#taxonomyOptions {
+  max-block-size: 15rem;
+  overflow-y: auto;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--olive);
+  border-radius: 8px;
+}
+
+#taxonomyOptions [role="option"] {
+  min-block-size: 44px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+#taxonomyOptions [aria-selected="true"], .entry[aria-pressed="true"] {
+  background: var(--paper);
+  border-color: var(--forest);
+}
+
+#speciesList + .action {
+  margin-block-start: 12px;
+}
