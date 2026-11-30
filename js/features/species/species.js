@@ -131,8 +131,10 @@ export function createSpeciesPanel(layers) {
         cursor = data.cursor;
         for (const item of data.species) species.set(item.key, item);
         inspected = data.inspected;
-        failed += data.failed;
-        const remainder = cursor ? 'Μπορούν να ελεγχθούν και άλλοι υποψήφιοι.'
+        failed = data.failed;
+        const remainder = data.retryAfter ? GBIF_RATE_LIMIT
+          : cursor ? 'Μπορούν να ελεγχθούν και άλλοι υποψήφιοι.'
+          : data.capped ? 'Έφτασες στο όριο των 120 υποψηφίων.'
           : 'Η φόρτωση του διαθέσιμου δείγματος ονομάτων ολοκληρώθηκε.';
         const empty = species.size ? '' : ' Δεν βρέθηκαν είδη στους υποψηφίους που επαληθεύτηκαν.';
         status.textContent = `Έλεγχοι υποψηφίων: ${format(inspected)}. Εμφανιζόμενα είδη: ${format(species.size)}. ${remainder}`
@@ -140,6 +142,7 @@ export function createSpeciesPanel(layers) {
           + (failed ? ` Ανεπιτυχείς έλεγχοι ταξινομίας: ${format(failed)}.` : '');
         filter.disabled = !species.size;
         more.hidden = !cursor;
+        more.textContent = data.retryAfter ? 'Συνέχιση ελέγχου' : 'Φόρτωση περισσότερων ειδών';
         renderResults();
       } catch (error) {
         if (request === catalogRequest) status.textContent = (error.retryAfter

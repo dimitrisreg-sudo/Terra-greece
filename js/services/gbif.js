@@ -30,47 +30,72 @@ export async function verifySpecies(category, key, signal) {
   return { ...profile, outsideCategory: !await matchesCategory(category, profile.key, signal) };
 }
 
-export async function discoverSpecies(category, signal, cursor) {
-  const taxa = category.taxonKeys ?? [Number(category.taxonKey)];
-  const index = cursor?.index ?? 0;
-  const offset = cursor?.offset ?? 0;
-  const inspected = cursor?.inspected ?? 0;
-  const seen = new Set(cursor?.seen ?? []);
+function candidate(row) {
+  if (row?.rank !== 'SPECIES' || row.taxonomicStatus !== 'ACCEPTED' || !keyIsValid(row.key)
+    || typeof row.canonicalName !== 'string' || !row.canonicalName.trim()) return null;
+  return { key: String(row.key), name: row.canonicalName };
+}
+
+async function fetchCatalogPage(taxon, offset, limit, signal) {
   const params = new URLSearchParams({
-    datasetKey: GBIF_BACKBONE, higherTaxonKey: taxa[index], rank: 'SPECIES', status: 'ACCEPTED',
-    limit: PAGE_SIZE, offset,
+    datasetKey: GBIF_BACKBONE, higherTaxonKey: taxon, rank: 'SPECIES', status: 'ACCEPTED', limit, offset,
   });
   const page = await getGbifJson('/species/search?' + params, signal);
-  if (!Array.isArray(page.results)) throw new Error('Invalid taxonomy catalog');
-  const candidates = page.results.slice(0, Math.min(PAGE_SIZE, LIMIT - inspected));
+  signal.throwIfAborted();
+  if (!Array.isArray(page.results) || page.results.length > limit) throw new Error('Invalid taxonomy catalog');
+  const length = page.results.length;
+  const end = typeof page.endOfRecords === 'boolean' ? page.endOfRecords
+    : Number.isSafeInteger(page.count) ? offset + length >= page.count : length < limit;
+  if (!length && !end) throw new Error('Taxonomy catalog did not advance');
+  return { candidates: page.results.map(candidate).filter(Boolean), length, end };
+}
+
+export async function discoverSpecies(category, signal, cursor) {
+  signal.throwIfAborted();
+  const taxa = category.taxonKeys ?? [Number(category.taxonKey)];
+  let index = cursor?.index ?? 0;
+  let offset = cursor?.offset ?? 0;
+  let inspected = cursor?.inspected ?? 0;
+  const settled = new Set(cursor?.settled);
+  const failures = new Set(cursor?.failures);
+  let pending = cursor?.pending;
+  if (!pending) {
+    const limit = Math.min(PAGE_SIZE, LIMIT - inspected);
+    const page = await fetchCatalogPage(taxa[index], offset, limit, signal);
+    inspected += page.length;
+    index += Number(page.end);
+    offset = page.end ? 0 : offset + page.length;
+    pending = [...new Map(page.candidates.map(item => [item.key, item])).values()]
+      .filter(item => !settled.has(item.key));
+  }
   const species = [];
-  let failed = 0;
-  for (let i = 0; i < candidates.length; i += 3) {
+  let retryAfter;
+  let remaining = [];
+  for (let i = 0; i < pending.length; i += 3) {
     signal.throwIfAborted();
-    const batch = await Promise.allSettled(candidates.slice(i, i + 3).map(async row => {
-      if (row.rank !== 'SPECIES' || row.taxonomicStatus !== 'ACCEPTED' || !keyIsValid(row.key)
-        || typeof row.canonicalName !== 'string' || !row.canonicalName.trim()) return null;
-      const key = String(row.key);
-      if (seen.has(key)) return null;
-      if (category.excludedTaxonKeys?.length && !await matchesCategory(category, key, signal)) return null;
-      return { key, name: row.canonicalName };
-    }));
+    const items = pending.slice(i, i + 3);
+    const results = await Promise.allSettled(items.map(async item =>
+      !category.excludedTaxonKeys?.length || await matchesCategory(category, item.key, signal)));
     signal.throwIfAborted();
-    for (const result of batch) {
-      if (result.status === 'rejected') {
-        if (result.reason?.status === 429) throw result.reason;
-        failed++;
-      } else if (result.value && !seen.has(result.value.key)) {
-        seen.add(result.value.key);
-        species.push(result.value);
-      }
+    for (const [position, result] of results.entries()) {
+      const item = items[position];
+      if (result.status === 'fulfilled') {
+        settled.add(item.key);
+        failures.delete(item.key);
+        if (result.value) species.push(item);
+      } else if (result.reason?.status === 429) {
+        retryAfter = Math.max(retryAfter ?? 0, result.reason.retryAfter);
+        remaining.push(item);
+      } else failures.add(item.key);
+    }
+    if (retryAfter) {
+      remaining = remaining.concat(pending.slice(i + items.length));
+      break;
     }
   }
-  const nextInspected = inspected + candidates.length;
-  const finishedTaxon = page.endOfRecords === true || page.results.length < PAGE_SIZE;
-  const nextIndex = finishedTaxon ? index + 1 : index;
-  const more = nextIndex < taxa.length && nextInspected < LIMIT;
-  return { species, inspected: nextInspected, failed, cursor: more
-    ? { index: nextIndex, offset: finishedTaxon ? 0 : offset + candidates.length, inspected: nextInspected, seen: [...seen] }
+  const more = remaining.length || (index < taxa.length && inspected < LIMIT);
+  return { species, inspected, failed: failures.size, retryAfter, capped: inspected >= LIMIT, cursor: more
+    ? { index, offset, inspected, settled: [...settled], failures: [...failures],
+      ...(remaining.length ? { pending: remaining } : {}) }
     : null };
 }
