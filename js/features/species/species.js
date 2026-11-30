@@ -57,6 +57,12 @@ export function createSpeciesPanel(layers, location) {
         <select id="speciesSort"><option value="count">Πλήθος εγγραφών</option><option value="name">Αλφαβητικά</option></select>
       </label>
       <div id="speciesStatus" class="muted" role="status"></div>
+      <label class="field">Απεικόνιση καταγραφών
+        <select id="occurrenceMode">
+          <option value="clusters">Ομάδες / κελιά</option>
+          <option value="heatmap">Χάρτης πυκνότητας (Heatmap)</option>
+        </select>
+      </label>
       <div id="speciesMapStatus" class="muted" role="status"></div>
       <div id="speciesList"></div>
       <button class="action" id="loadMoreSpecies" hidden>Φόρτωση περισσότερων ειδών</button>
@@ -71,6 +77,9 @@ export function createSpeciesPanel(layers, location) {
     const sort = select('speciesSort');
     const radius = select('radius');
     const month = select('month');
+    const mode = select('occurrenceMode');
+    mode.value = layers.occurrenceMode;
+    mode.onchange = () => layers.setOccurrenceMode(mode.value);
     const load = select('loadSpecies');
     const more = select('loadMoreSpecies');
     let category = kingdomCategory(options?.taxonKey);
@@ -256,6 +265,7 @@ export function createSpeciesPanel(layers, location) {
           : data.interrupted ? ' Η ανάκτηση διακόπηκε. Επίλεξε ξανά το είδος για επανάληψη.' : '';
         mapStatus.textContent = `${name} · ${describe}. Σύνολο GBIF: ${format(data.total)}. `
           + `Ανακτήθηκαν: ${format(data.retrieved)}. Διατηρήθηκαν: ${format(data.retained)} εγγραφές σε ${format(data.cells.length)} κελιά.`
+          + (data.cells.length ? '' : ' Δεν υπάρχουν έγκυρα κελιά καταγραφών.')
           + incomplete + interrupted;
       } catch (error) {
         if (request === selectionRequest) mapStatus.textContent = error.retryAfter ? GBIF_RATE_LIMIT

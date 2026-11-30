@@ -31,6 +31,8 @@ export function createLayerController(leaflet, map) {
     setBasemap,
     hasOverlay: key => map.hasLayer(overlays[key]),
     setOverlay,
+    get occurrenceMode() { return observations.mode; },
+    setOccurrenceMode: observations.setMode,
     clearObservations: observations.clear,
     showObservations: observations.show,
   };

@@ -453,3 +453,29 @@
   border-inline-start: 3px solid #efb34e;
   background: var(--white);
 }
+
+.occurrence-density-pane {
+  z-index: 420;
+  pointer-events: none;
+}
+
+.occurrence-density-scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block: 4px 8px;
+  font-weight: 650;
+}
+
+.occurrence-density-ramp {
+  display: flex;
+  flex: 1;
+  min-width: 2rem;
+  height: .8rem;
+  overflow: hidden;
+  border: 1px solid #314b3c;
+  border-radius: 3px;
+}
+
+.occurrence-density-ramp span { flex: 1; }
+.occurrence-density-ramp.uniform span:not(:nth-child(3)) { display: none; }

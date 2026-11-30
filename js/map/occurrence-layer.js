@@ -1,5 +1,7 @@
 import { CELL_ZOOM, createOccurrenceClusterIndex } from './occurrence-clusters.js';
 
+import { createOccurrenceHeatLayer, HEAT_COLORS, occurrenceHeatmap } from './occurrence-heatmap.js';
+
 const format = new Intl.NumberFormat('el-GR');
 const number = value => format.format(value);
 
@@ -11,7 +13,9 @@ function element(tag, text, className) {
 }
 
 export function createOccurrenceLayer(leaflet, map) {
-  const layer = leaflet.layerGroup().addTo(map);
+  const layer = leaflet.layerGroup();
+  const markerLayer = leaflet.layerGroup().addTo(layer);
+  const heatLayer = createOccurrenceHeatLayer(leaflet, map);
   const legend = element('details', '', 'occurrence-legend');
   const heading = element('summary');
   const speciesName = element('strong');
@@ -22,10 +26,25 @@ export function createOccurrenceLayer(leaflet, map) {
   cellInfo.setAttribute('role', 'status');
   const sample = element('p');
   const explanation = element('p', 'Πράσινο: ομάδα κελιών. Ώχρα: κελί 0,1°. Ο αριθμός δείχνει διατηρημένες εγγραφές GBIF. Οι θέσεις είναι ενδεικτικές και οι αριθμοί δεν μετρούν άτομα ή σημερινή παρουσία.');
+  const densityLegend = element('div', '', 'occurrence-density-legend');
+  const densityScale = element('div', '', 'occurrence-density-scale');
+  densityScale.setAttribute('role', 'img');
+  const minLabel = element('span');
+  const maxLabel = element('span');
+  const ramp = element('span', '', 'occurrence-density-ramp');
+  ramp.setAttribute('aria-hidden', 'true');
+  for (const color of HEAT_COLORS) {
+    const swatch = element('span');
+    swatch.style.backgroundColor = color;
+    ramp.append(swatch);
+  }
+  densityScale.append(minLabel, ramp, maxLabel);
+  densityLegend.append(densityScale, element('p', 'Σχετική ένταση στο τρέχον δείγμα, σε λογαριθμικές κλάσεις. Το χρώμα δείχνει πυκνότητα καταγεγραμμένων παρατηρήσεων ανά κελί 0,1°. Δεν εκτιμά αφθονία, καταλληλότητα ενδιαιτήματος ή σημερινή παρουσία.'));
+  const empty = element('p', 'Δεν υπάρχουν έγκυρα κελιά καταγραφών για τα επιλεγμένα φίλτρα.');
   const fit = element('button', 'Προσαρμογή χάρτη στα κελιά');
   fit.type = 'button';
   const legendBody = element('div', '', 'occurrence-legend-body');
-  legendBody.append(cellInfo, counts, sample, explanation, fit);
+  legendBody.append(cellInfo, counts, sample, empty, explanation, densityLegend, fit);
   legend.append(heading, legendBody);
   legend.hidden = true;
   leaflet.DomEvent.disableClickPropagation(legend);
@@ -36,6 +55,44 @@ export function createOccurrenceLayer(leaflet, map) {
   let data;
   let groupsAt;
   let activeZoom;
+  let mode = 'clusters';
+  let heatPaths;
+  let heatData;
+
+  function removeHeatmap() {
+    if (heatPaths && layer.hasLayer(heatPaths)) layer.removeLayer(heatPaths);
+    heatLayer.detach();
+    heatPaths = undefined;
+  }
+
+  function renderMode() {
+    const density = mode === 'heatmap';
+    const hasCells = Boolean(data?.cells.length);
+    empty.hidden = hasCells;
+    explanation.hidden = density || !hasCells;
+    densityLegend.hidden = !density || !hasCells;
+    cellInfo.hidden = density;
+    if (data) speciesName.textContent = data.name + (density ? ' · Πυκνότητα GBIF' : ' · Καταγραφές GBIF');
+    if (density) {
+      if (layer.hasLayer(markerLayer)) layer.removeLayer(markerLayer);
+      if (hasCells && map.hasLayer(layer) && !heatPaths) {
+        const result = heatData ??= occurrenceHeatmap(data.cells);
+        heatPaths = heatLayer.build(result.cells);
+        const equal = result.min === result.max;
+        ramp.classList.toggle('uniform', equal);
+        minLabel.textContent = equal ? 'Ίση ένταση · ' + number(result.min) : number(result.min);
+        maxLabel.textContent = equal ? '' : number(result.max);
+        densityScale.setAttribute('aria-label', equal
+          ? `Ίση ένταση, ${number(result.min)} εγγραφές ανά κελί`
+          : `Από ${number(result.min)} έως ${number(result.max)} εγγραφές ανά κελί`);
+      }
+      if (hasCells && heatPaths && !layer.hasLayer(heatPaths)) layer.addLayer(heatPaths);
+    } else {
+      removeHeatmap();
+      if (!layer.hasLayer(markerLayer)) layer.addLayer(markerLayer);
+    }
+    render();
+  }
 
   function fitBounds(bounds, maxZoom) {
     const padding = Math.min(28, Math.floor(Math.min(map.getSize().x, map.getSize().y) / 8));
@@ -80,13 +137,13 @@ export function createOccurrenceLayer(leaflet, map) {
   }
 
   function clearMarkers() {
-    layer.clearLayers();
+    markerLayer.clearLayers();
     markers.clear();
   }
 
   function render() {
     legend.hidden = !data || !map.hasLayer(layer);
-    if (legend.hidden) return;
+    if (legend.hidden || mode === 'heatmap') return;
     const zoom = Math.min(CELL_ZOOM, Math.floor(map.getZoom()));
     if (zoom !== activeZoom) {
       clearMarkers();
@@ -97,23 +154,29 @@ export function createOccurrenceLayer(leaflet, map) {
     const keys = new Set(visible.map(group => group.key));
     for (const [key, marker] of markers) {
       if (keys.has(key)) continue;
-      layer.removeLayer(marker);
+      markerLayer.removeLayer(marker);
       markers.delete(key);
     }
     for (const group of visible) {
-      if (!markers.has(group.key)) markers.set(group.key, createMarker(group).addTo(layer));
+      if (!markers.has(group.key)) markers.set(group.key, createMarker(group).addTo(markerLayer));
     }
   }
 
   map.on('zoomend moveend', render);
-  layer.on('add', render);
-  layer.on('remove', () => { legend.hidden = true; });
+  layer.on('add', renderMode);
+  layer.on('remove', () => {
+    legend.hidden = true;
+    removeHeatmap();
+  });
+  layer.addTo(map);
 
   function clear() {
     data = undefined;
     groupsAt = undefined;
     activeZoom = undefined;
     clearMarkers();
+    removeHeatmap();
+    heatData = undefined;
     legend.hidden = true;
     legend.open = false;
     cellInfo.replaceChildren();
@@ -121,11 +184,16 @@ export function createOccurrenceLayer(leaflet, map) {
 
   return {
     layer, clear,
+    get mode() { return mode; },
+    setMode(next) {
+      if (next === mode || !['clusters', 'heatmap'].includes(next)) return;
+      mode = next;
+      renderMode();
+    },
     show(result) {
       clear();
       data = result;
       groupsAt = createOccurrenceClusterIndex(result.cells);
-      speciesName.textContent = result.name + ' · Καταγραφές GBIF';
       filters.textContent = result.filters;
       counts.textContent = `GBIF: ${number(result.total)} · Ανακτήθηκαν: ${number(result.retrieved)} · Διατηρήθηκαν: ${number(result.retained)} · Κελιά: ${number(result.cells.length)}`;
       sample.textContent = result.interrupted
@@ -134,7 +202,7 @@ export function createOccurrenceLayer(leaflet, map) {
       sample.hidden = !sample.textContent;
       fit.disabled = !result.cells.length;
       if (!map.hasLayer(layer)) layer.addTo(map);
-      else render();
+      renderMode();
     },
   };
 }
