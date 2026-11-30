@@ -74,7 +74,8 @@ export async function searchTaxonomy(input, signal) {
   return save(suggestions, query, [...candidates.values()].sort((a, b) => b.score - a.score).slice(0, 8));
 }
 
-export async function acceptedSpecies(key, signal) {
+export async function acceptedTaxonomy(key, signal) {
+  signal?.throwIfAborted();
   if (!validKey(key)) throw new Error('Invalid GBIF taxon key');
   if (profiles.has(key)) return profiles.get(key);
   const row = await getGbifJson(`/species/${key}`, signal);
@@ -82,5 +83,16 @@ export async function acceptedSpecies(key, signal) {
     || typeof row.canonicalName !== 'string' || !row.canonicalName.trim()) {
     throw new Error('GBIF accepted species could not be verified');
   }
-  return save(profiles, key, { key: String(key), name: row.canonicalName, commonName: greekName(key) });
+  signal?.throwIfAborted();
+  const ranks = ['kingdom', 'phylum', 'class', 'order', 'family', 'genus'];
+  const taxonomy = Object.fromEntries(ranks.filter(rank => typeof row[rank] === 'string' && row[rank].trim())
+    .map(rank => [rank, row[rank]]));
+  return save(profiles, key, { key: String(key), name: row.canonicalName,
+    taxonomy, authorship: typeof row.authorship === 'string' ? row.authorship : undefined });
+}
+
+
+export async function acceptedSpecies(key, signal) {
+  const profile = await acceptedTaxonomy(key, signal);
+  return { key: profile.key, name: profile.name, commonName: greekName(key) };
 }

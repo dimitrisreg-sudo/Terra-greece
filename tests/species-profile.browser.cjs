@@ -1,0 +1,114 @@
+const assert = require('node:assert/strict');
+const { chromium, devices } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const url = process.env.TERRA_TEST_URL || 'http://127.0.0.1:8798/Terra-greece/';
+const vendor = path.join(__dirname, '../vendor/leaflet');
+const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
+const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
+const fox = { key: 5219243, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Vulpes vulpes', kingdom: 'Animalia' };
+const fictional = { key: 990001, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED',
+  canonicalName: 'Synthetic fixture', kingdom: 'Animalia' };
+
+async function checkViewport(browser, width, height) {
+  const mobile = width < 800;
+  const context = await browser.newContext({ ...(mobile ? devices['iPhone 13'] : {}), viewport: { width, height } });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    const requests = [];
+    const errors = [];
+    let delay = true;
+    page.on('pageerror', error => errors.push(error.message));
+    const find = selector => page.locator(selector);
+    const view = () => page.evaluate(() => [testMap.getZoom(), testMap.getCenter().lat, testMap.getCenter().lng]);
+    await page.route('**/vendor/leaflet/leaflet.js', route => route.fulfill({
+      body: leaf + '\nL.Map.addInitHook(function () { window.testMap = this; });', contentType: 'text/javascript',
+    }));
+    await page.route(/^https:\/\//, async route => {
+      const target = new URL(route.request().url());
+      if (target.hostname !== 'api.gbif.org') return route.fulfill({ contentType: 'image/png', body: tile });
+      requests.push(target.pathname);
+      if (target.pathname.endsWith('/parents')) return route.fulfill({ json: [{ key: 1 }] });
+      if (target.pathname.endsWith('/990001')) {
+        if (delay) await new Promise(resolve => setTimeout(resolve, 500));
+        return route.fulfill({ json: fictional }).catch(() => {});
+      }
+      if (target.pathname.endsWith('/5219243')) return route.fulfill({ json: fox });
+      if (target.searchParams.has('q')) {
+        return route.fulfill({ json: { results: [
+          { ...fox, key: 8141224, canonicalName: 'Canis vulpes', accepted: 'Vulpes vulpes',
+            acceptedKey: 5219243, taxonomicStatus: 'SYNONYM' },
+        ] } });
+      }
+      return route.fulfill({ json: { results: [fox, fictional], endOfRecords: true } });
+    });
+    await page.goto(url);
+    if (mobile) await find('#menuToggle').click();
+    await find('#btnSpecies').click();
+    await find('#loadSpecies').click();
+    await find('[data-profile-key="990001"]').waitFor();
+    await find('#speciesSearch').fill('Synthetic');
+    const start = await view();
+    const triggering = find('[data-profile-key="990001"]');
+    const started = page.waitForRequest(request => request.url().endsWith('/species/990001'));
+    await triggering.click();
+    await started;
+    await find('.profile-back').click();
+    assert.equal(await find('#speciesSearch').inputValue(), 'Synthetic');
+    await find('[data-profile-key="990001"]:focus').waitFor();
+    await page.waitForTimeout(540);
+    assert.equal(await find('.species-profile').isVisible(), false);
+    assert.equal(await find('.profile-content').innerText(), '');
+    delay = false;
+    await triggering.click();
+    await find('.profile-header h4').getByText('Synthetic fixture').waitFor();
+    await find('.species-profile').getByText('Δεν υπάρχει επαληθευμένη ελληνική ονομασία.').waitFor();
+    await find('.species-profile').getByText('Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.').waitFor();
+    await find('.profile-sections').getByRole('link', { name: 'Μορφολογία' }).click();
+    await find('#species-profile-morphology:focus').waitFor();
+    assert.match(await find('#species-profile-morphology').innerText(), /Χαρακτηριστικά σώματος/);
+    assert.match(await find('#species-profile-morphology').innerText(), /Δεν υπάρχουν ακόμη διαθέσιμα/);
+    assert.match(await find('#species-profile-distribution').innerText(), /δεν αποτελεί ένδειξη απουσίας/);
+    await page.keyboard.press('Escape');
+    assert.equal(await find('#sheet').isVisible(), true);
+    assert.equal(await find('.species-profile').isVisible(), false);
+    assert.equal(await find('#speciesSearch').inputValue(), 'Synthetic');
+    assert.equal(await find('[data-species-key="990001"]').getAttribute('aria-pressed'), 'true');
+
+    await find('#taxonomyQuery').fill('Canis vulpes');
+    await find('#taxonomyOptions [role=option]').waitFor();
+    await find('#taxonomyQuery').press('ArrowDown');
+    await find('#taxonomyQuery').press('Enter');
+    await find('#taxonomyResult [data-profile-key="5219243"]').click();
+    await find('.profile-header h4').getByText('Κόκκινη αλεπού').waitFor();
+    await find('.profile-header').getByText('Vulpes vulpes').waitFor();
+    const citation = find('#species-profile-sources').getByRole('link', { name: 'GBIF Backbone · Ταξινομικό προφίλ' });
+    assert.equal(await citation.getAttribute('href'), 'https://www.gbif.org/species/5219243');
+    await find('.profile-back').click();
+    await find('#taxonomyResult [data-profile-key="5219243"]:focus').waitFor();
+    assert.deepEqual(await view(), start);
+    assert.ok(requests.every(request => request.startsWith('/v1/species/')));
+    assert.deepEqual(errors, []);
+    assert.equal(await find('.atlas').evaluate(element => element.clientWidth === element.scrollWidth), true);
+    console.log(`${width}×${height} PASS`);
+  } finally {
+    await context.close();
+  }
+}
+
+(async () => {
+  const binary = process.env.TERRA_CHROMIUM;
+  const browser = await chromium.launch(binary ? { executablePath: binary, args: ['--no-sandbox'] } : {});
+  try {
+    for (const [width, height] of [[1440, 900], [800, 600], [390, 844], [320, 568], [740, 390]]) {
+      await checkViewport(browser, width, height);
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
