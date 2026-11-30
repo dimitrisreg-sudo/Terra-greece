@@ -112,7 +112,7 @@ export function createSpeciesPanel(layers) {
       details.dataset.profileKey = item.key;
       details.onclick = () => {
         selectSpecies(item);
-        profile.open(item.key, details);
+        profile.open(item.key, details, item.synonym);
       };
       const row = document.createElement('div');
       row.className = 'species-catalog-row';
@@ -188,7 +188,9 @@ export function createSpeciesPanel(layers) {
         if (item.outsideCategory) {
           taxonomyResult.textContent = `${scientificName(item)} · Εκτός της επιλεγμένης κατηγορίας «${category.label}».`;
         } else {
-          taxonomyResult.replaceChildren(renderRow(item));
+          const synonym = candidate.synonym && candidate.synonymKey
+            ? { value: candidate.synonym, key: candidate.synonymKey, acceptedKey: item.key } : undefined;
+          taxonomyResult.replaceChildren(renderRow({ ...item, synonym }));
           selectSpecies(item);
         }
       } catch (error) {

@@ -1,36 +1,47 @@
-import { acceptedTaxonomy, GBIF_BACKBONE, greekName } from '../../../services/gbif-taxonomy.js';
+import { acceptedTaxonomy, greekNames } from '../../../services/gbif-taxonomy.js';
 import { createProfile } from './schema.js';
+import { commonsPhotograph } from './commons-photographs.js';
 
-const backbone = 'https://www.gbif.org/dataset/' + GBIF_BACKBONE;
-const namesSource = { name: 'GBIF Backbone · Ελληνικές κοινές ονομασίες', url: backbone };
+const permittedLicences = new Map([
+  ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
+  ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
+  ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+]);
 
-function approvedPhoto(photo) {
-  return photo?.verified === 'verified' && /^https:\/\//i.test(photo.url)
-    && photo.alt && photo.creator && photo.license && /^https:\/\//i.test(photo.licenseUrl)
+function approvedPhoto(photo, subject) {
+  return photo?.verified === 'verified' && photo.speciesKey === subject.key && photo.scientificName === subject.name
+    && /^https:\/\//i.test(photo.url) && photo.alt && photo.creator
+    && permittedLicences.get(photo.license) === photo.licenseUrl && photo.licenseUrl
     && photo.source?.name && /^https:\/\//i.test(photo.source.url) ? photo : undefined;
 }
 
-export function createProfileService({ taxonomy = acceptedTaxonomy, photographs, references, conservation, literature } = {}) {
-  return async function loadProfile(key, signal) {
+export function createProfileService({ taxonomy = acceptedTaxonomy, photographs = commonsPhotograph, references, conservation, literature } = {}) {
+  return async function loadProfile(key, signal, synonym) {
     const identity = await taxonomy(Number(key), signal);
     signal.throwIfAborted();
     if (identity.key !== String(key)) throw new Error('Unexpected accepted species');
-    const subject = { ...identity, commonName: greekName(key) };
-    const [image, ...results] = await Promise.all([
-      photographs?.(subject, signal), references?.(subject, signal), conservation?.(subject, signal),
-      literature?.(subject, signal),
-    ]);
+    const names = greekNames(key);
+    const subject = { ...identity, commonName: names[0]?.value };
+    const [image, ...results] = await Promise.allSettled(
+      [photographs, references, conservation, literature].map(async provider => provider?.(subject, signal)));
     signal.throwIfAborted();
     const contributions = {};
     for (const result of results) {
-      for (const [field, claims] of Object.entries(result ?? {})) {
+      for (const [field, claims] of Object.entries(result.status === 'fulfilled' ? result.value ?? {} : {})) {
         (contributions[field] ??= []).push(...claims);
       }
+    }
+    if (synonym?.acceptedKey === identity.key && Number.isSafeInteger(synonym.key) && synonym.key > 0
+      && synonym.key !== Number(identity.key) && typeof synonym.value === 'string' && synonym.value.trim()) {
+      contributions.synonym = [{ value: synonym.value,
+        source: { name: 'GBIF Backbone · Συνώνυμο αναζήτησης', url: 'https://www.gbif.org/species/' + synonym.key },
+        verified: 'verified', limitations: 'Το GBIF Backbone συσχετίζει αυτό το συνώνυμο με το αποδεκτό είδος.' }];
     }
     return createProfile({
       identity: subject,
       taxonomySource: { name: 'GBIF Backbone · Ταξινομικό προφίλ', url: 'https://www.gbif.org/species/' + identity.key },
-      namesSource, contributions, photo: approvedPhoto(image),
+      names, contributions, photo: approvedPhoto(image.value, subject),
+      photoStatus: image.status === 'rejected' ? 'error' : 'unavailable',
     });
   };
 }

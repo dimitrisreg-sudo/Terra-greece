@@ -8,6 +8,8 @@ const vendor = path.join(__dirname, '../vendor/leaflet');
 const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
 const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
 const fox = { key: 5219243, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Vulpes vulpes', kingdom: 'Animalia' };
+const bird = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
+const oak = { key: 2878688, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Quercus robur', kingdom: 'Plantae' };
 const fictional = { key: 990001, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED',
   canonicalName: 'Synthetic fixture', kingdom: 'Animalia' };
 
@@ -28,6 +30,7 @@ async function checkViewport(browser, width, height) {
     }));
     await page.route(/^https:\/\//, async route => {
       const target = new URL(route.request().url());
+      if (target.hostname === 'thumb.wikimedia.org' && target.pathname.includes('Quercus')) return route.fulfill({ status: 503 });
       if (target.hostname !== 'api.gbif.org') return route.fulfill({ contentType: 'image/png', body: tile });
       requests.push(target.pathname);
       if (target.pathname.endsWith('/parents')) return route.fulfill({ json: [{ key: 1 }] });
@@ -35,6 +38,8 @@ async function checkViewport(browser, width, height) {
         if (delay) await new Promise(resolve => setTimeout(resolve, 500));
         return route.fulfill({ json: fictional }).catch(() => {});
       }
+      if (target.pathname.endsWith('/5231190')) return route.fulfill({ json: bird });
+      if (target.pathname.endsWith('/2878688')) return route.fulfill({ json: oak });
       if (target.pathname.endsWith('/5219243')) return route.fulfill({ json: fox });
       if (target.searchParams.has('q')) {
         return route.fulfill({ json: { results: [
@@ -42,7 +47,7 @@ async function checkViewport(browser, width, height) {
             acceptedKey: 5219243, taxonomicStatus: 'SYNONYM' },
         ] } });
       }
-      return route.fulfill({ json: { results: [fox, fictional], endOfRecords: true } });
+      return route.fulfill({ json: { results: [fox, fictional, bird, oak], endOfRecords: true } });
     });
     await page.goto(url);
     if (mobile) await find('#menuToggle').click();
@@ -84,10 +89,21 @@ async function checkViewport(browser, width, height) {
     await find('#taxonomyResult [data-profile-key="5219243"]').click();
     await find('.profile-header h4').getByText('Κόκκινη αλεπού').waitFor();
     await find('.profile-header').getByText('Vulpes vulpes').waitFor();
+    await find('#species-profile-taxonomy').getByText('Canis vulpes', { exact: false }).waitFor();
     const citation = find('#species-profile-sources').getByRole('link', { name: 'GBIF Backbone · Ταξινομικό προφίλ' });
     assert.equal(await citation.getAttribute('href'), 'https://www.gbif.org/species/5219243');
     await find('.profile-back').click();
     await find('#taxonomyResult [data-profile-key="5219243"]:focus').waitFor();
+    await find('#speciesSearch').fill('');
+    await find('#speciesList [data-profile-key="5231190"]').click();
+    await find('.profile-header img:visible').waitFor();
+    assert.match(await find('.profile-header figcaption').innerText(), /Tony Alter.*CC BY 2.0/);
+    await find('.profile-header').getByText(/Εναλλακτική ονομασία: Σπιτοσπουργίτι/).waitFor();
+    await find('.profile-back').click();
+    await find('#speciesList [data-profile-key="2878688"]').click();
+    await find('.profile-header').getByText(/Η φωτογραφία δεν ήταν διαθέσιμη/).waitFor();
+    await find('.profile-header h4').getByText('Quercus robur').waitFor();
+    await find('.profile-back').click();
     assert.deepEqual(await view(), start);
     assert.ok(requests.every(request => request.startsWith('/v1/species/')));
     assert.deepEqual(errors, []);

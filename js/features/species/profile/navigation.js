@@ -47,7 +47,7 @@ export function bindSpeciesProfile(content, explorer) {
   });
 
   return {
-    async open(key, trigger) {
+    async open(key, trigger, synonym) {
       cancel();
       scrollTop = content.scrollTop;
       origin = trigger;
@@ -60,15 +60,13 @@ export function bindSpeciesProfile(content, explorer) {
       const active = new AbortController();
       request = active;
       try {
-        const profile = await loadProfile(key, active.signal);
+        const profile = await loadProfile(key, active.signal, synonym);
         if (request !== active) return;
-        renderSpeciesProfile(body, profile);
+        renderSpeciesProfile(body, profile, active.signal);
         status.textContent = 'Το ταξινομικό προφίλ φορτώθηκε.';
       } catch (error) {
         if (request !== active) return;
         status.textContent = error.retryAfter ? GBIF_RATE_LIMIT : 'Το προφίλ δεν ήταν διαθέσιμο. Επίστρεψε για νέα δοκιμή.';
-      } finally {
-        if (request === active) request = undefined;
       }
     },
     dispose: cancel,

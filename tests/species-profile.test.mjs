@@ -16,13 +16,13 @@ test('taxonomic profiles are bound to accepted identity and expose verified attr
       canonicalName: 'Passer domesticus', kingdom: 'Animalia', family: 'Passeridae' });
   });
   const result = await createProfileService()('5231190', signal());
-  assert.equal(result.identity.commonName, 'Σπιτοσπουργίτι');
+  assert.equal(result.identity.commonName, 'Σπιτοσπουργίτης');
   assert.equal(result.identity.name, 'Passer domesticus');
   assert.equal(result.group, 'Ζώα');
   assert.equal(field(result, 'family').claims[0].source.url, 'https://www.gbif.org/species/5231190');
   assert.equal(field(result, 'body').status, 'unavailable');
   assert.equal(field(result, 'conservation').status, 'unavailable');
-  assert.equal(result.photo, undefined);
+  assert.equal(result.photo.creator, 'Tony Alter');
   await assert.rejects(getGbifJson('/occurrence/search?taxonKey=5231190', signal()), /taxonomy endpoints only/);
 });
 
@@ -59,9 +59,9 @@ test('late results are rejected after cancellation and mismatched identities can
 });
 
 test('a synthetic photograph is carried only with explicit attribution and licence metadata', async () => {
-  const synthetic = { verified: 'verified', url: 'https://example.invalid/fixture.jpg',
+  const synthetic = { speciesKey: '990000', scientificName: 'Synthetic fixture', verified: 'verified', url: 'https://example.invalid/fixture.jpg',
     alt: 'Συνθετικό παράδειγμα δοκιμής', creator: 'Συνθετικός δημιουργός',
-    license: 'Ετικέτα δοκιμής', licenseUrl: 'https://example.invalid/fixture-license', source: fixture };
+    license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/', source: fixture };
   const service = createProfileService({
     taxonomy: async key => ({ key: String(key), name: 'Synthetic fixture', taxonomy: {} }),
     photographs: async () => synthetic,
@@ -70,4 +70,46 @@ test('a synthetic photograph is carried only with explicit attribution and licen
   assert.equal(profile.photo.creator, synthetic.creator);
   assert.equal(profile.photo.licenseUrl, synthetic.licenseUrl);
   assert.ok(profile.sources.includes(fixture));
+});
+
+test('Commons selects only the reviewed exact species with the verified licence and preferred-name provenance', async () => {
+  const names = new Map([[5231190, 'Passer domesticus'], [2878688, 'Quercus robur'], [5954958, 'Boletus edulis'],
+    [900001, 'Synthetic fixture']]);
+  const service = createProfileService({ taxonomy: async key => ({ key: String(key), name: names.get(key), taxonomy: {} }) });
+  for (const [key, creator, licence] of [
+    [5231190, 'Tony Alter', 'CC BY 2.0'], [2878688, 'MPF', 'CC BY-SA 3.0'], [5954958, 'Dezidor', 'CC BY 3.0'],
+  ]) {
+    const result = await service(key, signal());
+    assert.equal(result.photo.creator, creator);
+    assert.equal(result.photo.license, licence);
+    assert.match(result.photo.url, /^https:\/\/thumb\.wikimedia\.org\//);
+  }
+  assert.equal((await service(2878688, signal())).identity.commonName, undefined);
+  assert.equal((await service(900001, signal())).photo, undefined);
+  const bird = await service(5231190, signal());
+  assert.equal(bird.names[0].value, 'Σπιτοσπουργίτης');
+  assert.match(bird.names[0].source.url, /ornithologiki/);
+  assert.equal(bird.names[1].preferred, false);
+});
+
+test('bad attribution or identity and a provider error leave a valid taxonomy profile', async () => {
+  const taxonomy = async key => ({ key: String(key), name: 'Synthetic fixture', taxonomy: {} });
+  const photo = { speciesKey: '10', scientificName: 'Synthetic fixture', verified: 'verified',
+    url: 'https://example.invalid/image.jpg', alt: 'Synthetic', creator: 'Fixture',
+    license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/', source: fixture };
+  for (const defect of [{ creator: '' }, { licenseUrl: '' }, { speciesKey: '11' }, { scientificName: 'Other species' }]) {
+    const result = await createProfileService({ taxonomy, photographs: async () => ({ ...photo, ...defect }) })(10, signal());
+    assert.equal(result.photo, undefined);
+  }
+  const profile = await createProfileService({ taxonomy, photographs: async () => { throw Error('Unavailable'); } })(10, signal());
+  assert.equal(profile.photoStatus, 'error');
+  assert.equal(field(profile, 'acceptedKey').claims[0].value, '10');
+});
+
+test('a search synonym gets its own provenance only for the resolved accepted identity', async () => {
+  const service = createProfileService({ taxonomy: async key => ({ key: String(key), name: 'Synthetic fixture', taxonomy: {} }) });
+  const cited = await service(10, signal(), { acceptedKey: '10', key: 20, value: 'Synthetic synonym' });
+  assert.equal(field(cited, 'synonym').claims[0].source.url, 'https://www.gbif.org/species/20');
+  const unrelated = await service(10, signal(), { acceptedKey: '11', key: 20, value: 'Synthetic synonym' });
+  assert.equal(field(unrelated, 'synonym').status, 'unavailable');
 });

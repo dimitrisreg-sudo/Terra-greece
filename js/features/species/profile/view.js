@@ -35,7 +35,59 @@ function renderField(field) {
   return pair;
 }
 
-export function renderSpeciesProfile(target, profile) {
+const photoFailures = new Map();
+
+function renderPhotograph(photo, signal) {
+  const figure = node('figure');
+  const status = node('p', 'Φόρτωση φωτογραφίας…', 'muted');
+  status.setAttribute('role', 'status');
+  const unavailable = 'Η φωτογραφία δεν ήταν διαθέσιμη. Η ταξινομία παραμένει διαθέσιμη.';
+  if ((photoFailures.get(photo.url) ?? 0) > Date.now()) {
+    status.textContent = unavailable;
+    figure.append(status);
+    return figure;
+  }
+  const img = node('img');
+  img.alt = photo.alt;
+  img.width = photo.width ?? 500;
+  img.height = photo.height ?? 500;
+  img.referrerPolicy = 'no-referrer';
+  img.decoding = 'async';
+  img.hidden = true;
+  const caption = node('figcaption', photo.creator + ' · ');
+  caption.append(sourceLink({ name: photo.license, url: photo.licenseUrl }), ' · ', sourceLink(photo.source),
+    ' · Μικρογραφία χωρίς περικοπή από την εφαρμογή');
+  caption.hidden = true;
+  figure.append(status, img, caption);
+
+  function cleanup() {
+    clearTimeout(timer);
+    img.onload = img.onerror = null;
+    signal.removeEventListener('abort', cancel);
+  }
+  function cancel() {
+    cleanup();
+    img.removeAttribute('src');
+  }
+  function failed() {
+    cancel();
+    if (photoFailures.size >= 16) photoFailures.delete(photoFailures.keys().next().value);
+    photoFailures.set(photo.url, Date.now() + 60_000);
+    status.textContent = unavailable;
+  }
+  const timer = setTimeout(failed, 12_000);
+  signal.addEventListener('abort', cancel, { once: true });
+  img.onload = () => {
+    cleanup();
+    status.hidden = true;
+    img.hidden = caption.hidden = false;
+  };
+  img.onerror = failed;
+  img.src = photo.url;
+  return figure;
+}
+
+export function renderSpeciesProfile(target, profile, signal) {
   const header = node('header', '', 'profile-header');
   const name = node('h4', profile.identity.commonName ?? profile.identity.name);
   header.append(name);
@@ -43,18 +95,14 @@ export function renderSpeciesProfile(target, profile) {
   header.append(node('p', [profile.group, `GBIF ${profile.identity.key}`].filter(Boolean).join(' · ')),
     node('p', 'Ταξινομία επαληθευμένη · Περιορισμένη κάλυψη άλλων πεδίων', 'muted'));
   if (!profile.identity.commonName) header.append(node('p', 'Δεν υπάρχει επαληθευμένη ελληνική ονομασία.', 'muted'));
-  if (profile.photo) {
-    const figure = node('figure');
-    const img = node('img');
-    img.src = profile.photo.url;
-    img.alt = profile.photo.alt;
-    img.referrerPolicy = 'no-referrer';
-    const caption = node('figcaption', profile.photo.creator + ' · ');
-    caption.append(sourceLink({ name: profile.photo.license, url: profile.photo.licenseUrl }),
-      ' · ', sourceLink(profile.photo.source));
-    figure.append(img, caption);
-    header.append(figure);
-  } else header.append(node('p', 'Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.', 'muted'));
+  for (const entry of profile.names) {
+    const line = node('p', `${entry.preferred ? 'Προτιμώμενη ονομασία' : 'Εναλλακτική ονομασία'}: ${entry.value} · `, 'muted');
+    line.append(sourceLink(entry.source));
+    header.append(line);
+  }
+  if (profile.photo) header.append(renderPhotograph(profile.photo, signal));
+  else header.append(node('p', profile.photoStatus === 'error' ? 'Η υπηρεσία φωτογραφιών δεν ήταν διαθέσιμη.'
+    : 'Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.', 'muted'));
 
   const navigation = node('nav', '', 'profile-sections');
   navigation.setAttribute('aria-label', 'Ενότητες προφίλ είδους');

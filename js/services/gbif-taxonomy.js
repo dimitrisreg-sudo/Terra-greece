@@ -32,8 +32,28 @@ function save(cache, key, value) {
   return value;
 }
 
+const greekBirdCatalog = {
+  name: 'Ελληνική Ορνιθολογική Εταιρεία · Κατάλογος πουλιών',
+  url: 'https://ornithologiki.gr/el/ta-poulia-ths-elladas/katalogos-ton-poulion-tis-elladas',
+};
+
+export function greekNames(key) {
+  const id = Number(key);
+  const gbif = { name: 'GBIF Backbone · Ελληνική κοινή ονομασία', url: `https://www.gbif.org/species/${id}` };
+  const entries = id === 5231190 ? [{ value: 'Σπιτοσπουργίτης', source: greekBirdCatalog, preferred: true }] : [];
+  const namesFromGbif = [verifiedNames.get(id)?.[1], ...(names.get(id) ?? [])].filter(Boolean);
+  const seen = new Set(entries.map(entry => normalizeName(entry.value)));
+  for (const value of namesFromGbif) {
+    const normalized = normalizeName(value);
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    entries.push({ value, source: gbif, preferred: entries.length === 0 });
+  }
+  return entries;
+}
+
 export function greekName(key) {
-  return verifiedNames.get(Number(key))?.[1] ?? names.get(Number(key));
+  return greekNames(key)[0]?.value;
 }
 
 function matchName(query, name) {
@@ -53,7 +73,9 @@ export async function searchTaxonomy(input, signal) {
     if (score && score > (candidates.get(candidate.key)?.score ?? 0)) candidates.set(candidate.key, { ...candidate, score });
   }
   for (const [key, [name, commonName]] of verifiedNames) {
-    add({ key, name, commonName }, Math.max(matchName(query, name), matchName(query, commonName)));
+    add({ key, name, commonName: greekName(key) },
+      Math.max(matchName(query, name), matchName(query, commonName),
+        ...greekNames(key).map(entry => matchName(query, entry.value))));
   }
   for (const row of page.results) {
     if (row.rank !== 'SPECIES' || typeof row.canonicalName !== 'string') continue;
@@ -64,12 +86,12 @@ export async function searchTaxonomy(input, signal) {
       && typeof item.vernacularName === 'string' && /\p{Script=Greek}/u.test(item.vernacularName))
       .map(item => item.vernacularName.trim())
       .sort((a, b) => matchName(query, b) - matchName(query, a));
-    if (accepted && greek[0]) save(names, key, greek[0]);
+    if (accepted && greek.length) save(names, key, [...new Set(greek)].slice(0, 8));
     const scientific = row.canonicalName;
     const acceptedName = accepted ? scientific : row.accepted;
     const score = Math.max(matchName(query, scientific), ...greek.map(name => matchName(query, name)));
     add({ key, name: acceptedName || scientific, commonName: greekName(key),
-      synonym: accepted ? undefined : scientific }, score);
+      synonym: accepted ? undefined : scientific, synonymKey: !accepted && validKey(row.key) ? row.key : undefined }, score);
   }
   return save(suggestions, query, [...candidates.values()].sort((a, b) => b.score - a.score).slice(0, 8));
 }
