@@ -25,7 +25,7 @@ function renderField(field) {
     const evidence = node('p', '', 'profile-evidence muted');
     if (claim.source) evidence.append(sourceLink(claim.source));
     const metadata = [
-      claim.scope, claim.version ?? claim.publicationDate,
+      claim.source?.author, claim.scope, claim.version ?? claim.publicationDate,
       claim.verified === 'verified' ? 'Επαληθευμένο' : 'Εκκρεμεί επαλήθευση', claim.limitations,
     ].filter(Boolean);
     evidence.append((claim.source ? ' · ' : '') + metadata.join(' · '));

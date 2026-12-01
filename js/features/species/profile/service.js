@@ -2,6 +2,8 @@ import { acceptedTaxonomy, greekNames } from '../../../services/gbif-taxonomy.js
 import { createProfile } from './schema.js';
 import { commonsPhotograph } from './commons-photographs.js';
 
+import { scientificReferences } from './scientific-references.js';
+
 const permittedLicences = new Map([
   ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
   ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
@@ -15,7 +17,7 @@ function approvedPhoto(photo, subject) {
     && photo.source?.name && /^https:\/\//i.test(photo.source.url) ? photo : undefined;
 }
 
-export function createProfileService({ taxonomy = acceptedTaxonomy, photographs = commonsPhotograph, references, conservation, literature } = {}) {
+export function createProfileService({ taxonomy = acceptedTaxonomy, photographs = commonsPhotograph, references = scientificReferences, conservation, literature } = {}) {
   return async function loadProfile(key, signal, synonym) {
     const identity = await taxonomy(Number(key), signal);
     signal.throwIfAborted();
@@ -25,10 +27,16 @@ export function createProfileService({ taxonomy = acceptedTaxonomy, photographs 
     const [image, ...results] = await Promise.allSettled(
       [photographs, references, conservation, literature].map(async provider => provider?.(subject, signal)));
     signal.throwIfAborted();
-    const contributions = {};
+    const contributions = Object.create(null);
     for (const result of results) {
       for (const [field, claims] of Object.entries(result.status === 'fulfilled' ? result.value ?? {} : {})) {
-        (contributions[field] ??= []).push(...claims);
+        if (!Array.isArray(claims)) continue;
+        for (const claim of claims) {
+          if (claim?.verified !== 'verified' || !claim.value?.trim?.() || !claim.source?.name?.trim?.()
+            || !/^https:\/\//.test(claim.source.url) || !claim.scope?.trim?.()
+            || !(claim.version || claim.publicationDate) || !claim.limitations?.trim?.()) continue;
+          (contributions[field] ??= []).push(claim);
+        }
       }
     }
     if (synonym?.acceptedKey === identity.key && Number.isSafeInteger(synonym.key) && synonym.key > 0

@@ -7,7 +7,7 @@ const signal = () => new AbortController().signal;
 const field = (profile, key) => profile.sections.flatMap(section => section.fields).find(entry => entry.key === key);
 const fixture = { name: 'Συνθετική πηγή δοκιμής', url: 'https://example.invalid/fixture' };
 const claim = value => ({ value, source: fixture, scope: 'Συνθετική περιοχή', version: 'fixture-v1',
-  verified: 'unverified', limitations: 'Δοκιμαστική τιμή' });
+  verified: 'verified', limitations: 'Συνθετική τιμή για επαλήθευση της ροής' });
 
 test('taxonomic profiles are bound to accepted identity and expose verified attribution', async t => {
   t.mock.method(globalThis, 'fetch', async url => {
@@ -112,4 +112,58 @@ test('a search synonym gets its own provenance only for the resolved accepted id
   assert.equal(field(cited, 'synonym').claims[0].source.url, 'https://www.gbif.org/species/20');
   const unrelated = await service(10, signal(), { acceptedKey: '11', key: 20, value: 'Synthetic synonym' });
   assert.equal(field(unrelated, 'synonym').status, 'unavailable');
+});
+
+test('pilot scientific content keeps group fields, evidence, and photographs', async () => {
+  const cases = [
+    [5231190, 'Passer domesticus', 'Animalia', 'dimensions', /Βόρεια Αμερική/, 8],
+    [2878688, 'Quercus robur', 'Plantae', 'growthForm', /Ευρώπη/, 5],
+    [5954958, 'Boletus edulis', 'Fungi', 'fruitingSeason', /Βρετανία και Ιρλανδία/, 7],
+  ];
+  for (const [key, name, kingdom, sample, scope, count] of cases) {
+    const taxonomy = async () => ({ key: String(key), name, taxonomy: { kingdom } });
+    const profile = await createProfileService({ taxonomy })(key, signal());
+    const claims = profile.sections.filter(section => ['morphology', 'biology'].includes(section.id))
+      .flatMap(section => section.fields.flatMap(entry => entry.claims));
+    assert.equal(claims.length, count);
+    assert.match(field(profile, sample).claims[0].scope, scope);
+    assert.equal(profile.photo.scientificName, name);
+    for (const entry of claims) {
+      assert.equal(entry.verified, 'verified');
+      assert.ok(entry.source.author && entry.version && entry.limitations);
+      assert.match(entry.source.url, /^https:\/\//);
+      assert.ok(profile.sources.some(source => source.url === entry.source.url));
+    }
+    assert.equal(field(profile, 'conservation').status, 'unavailable');
+  }
+});
+
+test('wrong scientific identity and incomplete adapter claims remain unavailable', async () => {
+  const taxonomy = async () => ({ key: '5231190', name: 'Synthetic fixture', taxonomy: { kingdom: 'Animalia' } });
+  const result = await createProfileService({ taxonomy })(5231190, signal());
+  assert.equal(field(result, 'body').status, 'unavailable');
+  const malformed = await createProfileService({ taxonomy,
+    references: () => ({ body: [{ ...claim('Συνθετική τιμή'), scope: undefined }, { ...claim('Αβέβαιη τιμή'), verified: 'unverified' }], diet: {} }),
+  })(5231190, signal());
+  assert.equal(field(malformed, 'body').status, 'unavailable');
+  assert.equal(field(malformed, 'diet').status, 'unavailable');
+});
+
+test('reference adapter failures preserve taxonomy and late reference responses are cancelled', async () => {
+  const taxonomy = async () => ({ key: '10', name: 'Synthetic fixture', taxonomy: {} });
+  const profile = await createProfileService({ taxonomy, references: () => { throw Error('Unavailable'); } })(10, signal());
+  assert.equal(profile.identity.name, 'Synthetic fixture');
+  const controller = new AbortController();
+  let resolveReferences;
+  let entered;
+  const started = new Promise(resolve => { entered = resolve; });
+  const service = createProfileService({ taxonomy, references: () => new Promise(resolve => {
+    resolveReferences = resolve;
+    entered();
+  }) });
+  const pending = service(10, controller.signal);
+  await started;
+  controller.abort();
+  resolveReferences({});
+  await assert.rejects(pending, { name: 'AbortError' });
 });

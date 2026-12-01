@@ -98,6 +98,8 @@ async function checkViewport(browser, width, height) {
     await find('#speciesList [data-profile-key="5231190"]').click();
     await find('.profile-header img:visible').waitFor();
     assert.match(await find('.profile-header figcaption').innerText(), /Tony Alter.*CC BY 2.0/);
+    await find('.species-profile').getByText(/Μήκος 15–17 cm και μάζα 27–30 g/).waitFor();
+    await find('.species-profile').getByText(/Βόρεια Αμερική · οδηγός Cornell/).first().waitFor();
     await find('.profile-header').getByText(/Εναλλακτική ονομασία: Σπιτοσπουργίτι/).waitFor();
     await find('.profile-back').click();
     await find('#speciesList [data-profile-key="2878688"]').click();
