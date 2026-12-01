@@ -6,7 +6,7 @@ import { createTrailController } from '../js/features/trails/trail-controller.js
 
 const point = (lat, lon) => ({ lat, lon });
 const geometry = [point(40.09, 22.35), point(40.10, 22.36)];
-const path = { type: 'way', id: 21, tags: { highway: 'path', surface: 'ground' }, geometry };
+const path = { type: 'way', id: 21, tags: { highway: 'path', surface: 'ground', route: 'hiking' }, geometry };
 const route = { type: 'relation', id: 21, tags: { type: 'route', route: 'hiking', name: 'Δοκιμή', 'osmc:symbol': 'red:white:red_bar' },
   members: [{ type: 'way', geometry }] };
 const bounds = (south, west, north, east) => ({ getSouth: () => south, getWest: () => west, getNorth: () => north, getEast: () => east });
@@ -19,6 +19,8 @@ test('separates segments and hiking relations with missing tags and type-qualifi
   assert.equal(tracks.limited, false);
   assert.deepEqual(tracks.records.map(record => [record.key, record.route, record.name, record.surface, record.classification]),
     [['way/21', false, undefined, 'ground', undefined], ['relation/21', true, 'Δοκιμή', undefined, undefined]]);
+  assert.equal(tracks.records[0].mappedType, 'highway=path');
+  assert.equal(tracks.records[1].mappedType, 'route=hiking');
   assert.equal(tracks.records[1].markings, 'red:white:red_bar');
 });
 

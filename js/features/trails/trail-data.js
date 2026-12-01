@@ -56,7 +56,7 @@ export function normalizeTrails(payload) {
     if (!Number.isSafeInteger(id) || id < 1) continue;
     const route = type === 'relation' && tags?.type === 'route' && tags.route === 'hiking';
     const path = type === 'way' && (tags?.highway === 'path'
-      || (tags?.highway === 'footway' && (tags.sac_scale || tags.hiking === 'yes')));
+      || (tags?.highway === 'footway' && (osmText(tags.sac_scale) || tags.hiking === 'yes')));
     if (!route && !path) continue;
     const key = type + '/' + id;
     if (keys.has(key)) continue;
@@ -76,7 +76,7 @@ export function normalizeTrails(payload) {
     }
     if (!lines.length) continue;
     records.push({ key, id, type, route, lines, name: osmText(tags.name), ref: osmText(tags.ref),
-      mappedType: tags.route === 'hiking' ? 'route=hiking' : 'highway=' + tags.highway,
+      mappedType: route ? 'route=hiking' : 'highway=' + tags.highway,
       surface: osmText(tags.surface), classification: osmText(tags.sac_scale),
       markings: osmText(tags['osmc:symbol']) ?? osmText(tags.symbol) });
   }
