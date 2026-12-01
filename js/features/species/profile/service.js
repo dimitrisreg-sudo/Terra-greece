@@ -17,6 +17,17 @@ function approvedPhoto(photo, subject) {
     && photo.source?.name && /^https:\/\//i.test(photo.source.url) ? photo : undefined;
 }
 
+function nonBlankText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function validClaim(claim) {
+  return claim?.verified === 'verified' && nonBlankText(claim.value) && nonBlankText(claim.source?.name)
+    && typeof claim.source.url === 'string' && /^https:\/\/[^/\s]+/i.test(claim.source.url)
+    && nonBlankText(claim.scope) && (nonBlankText(claim.version) || nonBlankText(claim.publicationDate))
+    && nonBlankText(claim.limitations);
+}
+
 export function createProfileService({ taxonomy = acceptedTaxonomy, photographs = commonsPhotograph, references = scientificReferences, conservation, literature } = {}) {
   return async function loadProfile(key, signal, synonym) {
     const identity = await taxonomy(Number(key), signal);
@@ -32,9 +43,7 @@ export function createProfileService({ taxonomy = acceptedTaxonomy, photographs 
       for (const [field, claims] of Object.entries(result.status === 'fulfilled' ? result.value ?? {} : {})) {
         if (!Array.isArray(claims)) continue;
         for (const claim of claims) {
-          if (claim?.verified !== 'verified' || !claim.value?.trim?.() || !claim.source?.name?.trim?.()
-            || !/^https:\/\//.test(claim.source.url) || !claim.scope?.trim?.()
-            || !(claim.version || claim.publicationDate) || !claim.limitations?.trim?.()) continue;
+          if (!validClaim(claim)) continue;
           (contributions[field] ??= []).push(claim);
         }
       }

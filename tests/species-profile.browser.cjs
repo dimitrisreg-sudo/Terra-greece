@@ -10,6 +10,7 @@ const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
 const fox = { key: 5219243, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Vulpes vulpes', kingdom: 'Animalia' };
 const bird = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
 const oak = { key: 2878688, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Quercus robur', kingdom: 'Plantae' };
+const fungus = { key: 5954958, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Boletus edulis', kingdom: 'Fungi' };
 const fictional = { key: 990001, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED',
   canonicalName: 'Synthetic fixture', kingdom: 'Animalia' };
 
@@ -41,6 +42,10 @@ async function checkViewport(browser, width, height) {
       if (target.pathname.endsWith('/5231190')) return route.fulfill({ json: bird });
       if (target.pathname.endsWith('/2878688')) return route.fulfill({ json: oak });
       if (target.pathname.endsWith('/5219243')) return route.fulfill({ json: fox });
+      if (target.pathname.endsWith('/5954958')) return route.fulfill({ json: fungus });
+      if (target.searchParams.get('q') === 'Boletus edulis') {
+        return route.fulfill({ json: { results: [fungus] } });
+      }
       if (target.searchParams.has('q')) {
         return route.fulfill({ json: { results: [
           { ...fox, key: 8141224, canonicalName: 'Canis vulpes', accepted: 'Vulpes vulpes',
@@ -105,6 +110,17 @@ async function checkViewport(browser, width, height) {
     await find('#speciesList [data-profile-key="2878688"]').click();
     await find('.profile-header').getByText(/Η φωτογραφία δεν ήταν διαθέσιμη/).waitFor();
     await find('.profile-header h4').getByText('Quercus robur').waitFor();
+    await find('#species-profile-morphology').getByText('Μεγάλο, μακρόβιο φυλλοβόλο δέντρο.').waitFor();
+    await find('#species-profile-morphology').getByText(/Δεν υπάρχουν ακόμη διαθέσιμα/).first().waitFor();
+    await find('.profile-back').click();
+    await find('#taxonomyQuery').fill('Boletus edulis');
+    await find('#taxonomyOptions [role=option]').waitFor();
+    await find('#taxonomyQuery').press('ArrowDown');
+    await find('#taxonomyQuery').press('Enter');
+    await find('#taxonomyResult [data-profile-key="5954958"]').click();
+    await find('#species-profile-morphology').getByText(/Στην κάτω πλευρά του πίλου υπάρχουν σωλήνες/).waitFor();
+    await find('#species-profile-biology').getByText(/Ιούνιος–Οκτώβριος στη Βρετανία και την Ιρλανδία/).waitFor();
+    await find('#species-profile-sources').getByRole('link', { name: /Boletus edulis, Cep/ }).waitFor();
     await find('.profile-back').click();
     assert.deepEqual(await view(), start);
     assert.ok(requests.every(request => request.startsWith('/v1/species/')));

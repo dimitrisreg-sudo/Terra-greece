@@ -20,7 +20,7 @@ test('taxonomic profiles are bound to accepted identity and expose verified attr
   assert.equal(result.identity.name, 'Passer domesticus');
   assert.equal(result.group, 'Ζώα');
   assert.equal(field(result, 'family').claims[0].source.url, 'https://www.gbif.org/species/5231190');
-  assert.equal(field(result, 'body').status, 'unavailable');
+  assert.equal(field(result, 'body').status, 'available');
   assert.equal(field(result, 'conservation').status, 'unavailable');
   assert.equal(result.photo.creator, 'Tony Alter');
   await assert.rejects(getGbifJson('/occurrence/search?taxonKey=5231190', signal()), /taxonomy endpoints only/);
@@ -143,10 +143,17 @@ test('wrong scientific identity and incomplete adapter claims remain unavailable
   const result = await createProfileService({ taxonomy })(5231190, signal());
   assert.equal(field(result, 'body').status, 'unavailable');
   const malformed = await createProfileService({ taxonomy,
-    references: () => ({ body: [{ ...claim('Συνθετική τιμή'), scope: undefined }, { ...claim('Αβέβαιη τιμή'), verified: 'unverified' }], diet: {} }),
+    references: () => ({ body: [
+      { ...claim('Συνθετική τιμή'), scope: undefined },
+      { ...claim('Αβέβαιη τιμή'), verified: 'unverified' },
+      { ...claim('Εσφαλμένος τύπος'), value: { trim: true } },
+      { ...claim('Εσφαλμένη πηγή'), source: { ...fixture, url: ['https://example.invalid'] } },
+      { ...claim('Εσφαλμένη έκδοση'), version: {} },
+    ], diet: {} }),
   })(5231190, signal());
   assert.equal(field(malformed, 'body').status, 'unavailable');
   assert.equal(field(malformed, 'diet').status, 'unavailable');
+  assert.equal(field(malformed, 'acceptedKey').claims[0].value, '5231190');
 });
 
 test('reference adapter failures preserve taxonomy and late reference responses are cancelled', async () => {
