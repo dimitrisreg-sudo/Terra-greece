@@ -13,7 +13,7 @@ const commonName = item => item.commonName || greekName(item.key);
 const displayName = item => commonName(item) || scientificName(item);
 
 export function createSpeciesPanel(layers) {
-  return function renderPanel(content, options) {
+  return function renderPanel(content, options, scrollContainer = content) {
     const explorer = document.createElement('div');
     content.replaceChildren(explorer);
     explorer.innerHTML = `
@@ -37,7 +37,7 @@ export function createSpeciesPanel(layers) {
       <button class="action" id="loadMoreSpecies" hidden>Φόρτωση περισσότερων ειδών</button>
       <p class="muted">Το GBIF μπορεί να διαθέτει δημόσιες καταγραφές. Η Εξερεύνηση εμφανίζει ταξινομικά ονόματα. Οι συγκεντρωτικοί χάρτες χρειάζονται χωρικό έλεγχο πριν από τη δημοσίευση.</p>
     `;
-    const profile = bindSpeciesProfile(content, explorer);
+    const profile = bindSpeciesProfile(content, explorer, scrollContainer);
     const select = id => content.querySelector('#' + id);
     const list = select('speciesList');
     const status = select('speciesStatus');
