@@ -2,6 +2,7 @@ import { acceptedTaxonomy, greekNames } from '../../../services/gbif-taxonomy.js
 import { createProfile } from './schema.js';
 import { commonsPhotograph } from './commons-photographs.js';
 
+import { curatedConservation, verifiedConservation } from './conservation.js';
 import { scientificReferences } from './scientific-references.js';
 
 const permittedLicences = new Map([
@@ -28,15 +29,15 @@ function validClaim(claim) {
     && nonBlankText(claim.limitations);
 }
 
-export function createProfileService({ taxonomy = acceptedTaxonomy, photographs = commonsPhotograph, references = scientificReferences, conservation, literature } = {}) {
+export function createProfileService({ taxonomy = acceptedTaxonomy, photographs = commonsPhotograph, references = scientificReferences, conservation = curatedConservation, literature } = {}) {
   return async function loadProfile(key, signal, synonym) {
     const identity = await taxonomy(Number(key), signal);
     signal.throwIfAborted();
     if (identity.key !== String(key)) throw new Error('Unexpected accepted species');
     const names = greekNames(key);
     const subject = { ...identity, commonName: names[0]?.value };
-    const [image, ...results] = await Promise.allSettled(
-      [photographs, references, conservation, literature].map(async provider => provider?.(subject, signal)));
+    const [image, protection, ...results] = await Promise.allSettled(
+      [photographs, conservation, references, literature].map(async provider => provider?.(subject, signal)));
     signal.throwIfAborted();
     const contributions = Object.create(null);
     for (const result of results) {
@@ -57,7 +58,7 @@ export function createProfileService({ taxonomy = acceptedTaxonomy, photographs 
     return createProfile({
       identity: subject,
       taxonomySource: { name: 'GBIF Backbone · Ταξινομικό προφίλ', url: 'https://www.gbif.org/species/' + identity.key },
-      names, contributions, photo: approvedPhoto(image.value, subject),
+      names, contributions, protection: verifiedConservation(protection.value, subject), photo: approvedPhoto(image.value, subject),
       photoStatus: image.status === 'rejected' ? 'error' : 'unavailable',
     });
   };

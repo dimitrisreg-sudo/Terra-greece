@@ -35,6 +35,54 @@ function renderField(field) {
   return pair;
 }
 
+const assessmentLabels = {
+  global: 'Παγκόσμια κατάσταση διατήρησης',
+  europe: 'Ευρωπαϊκή αξιολόγηση',
+  greece: 'Ελληνική αξιολόγηση',
+  other: 'Αξιολόγηση άλλης περιοχής',
+};
+const categoryLabels = {
+  EX: 'Εξαφανισμένο', EW: 'Εξαφανισμένο στη φύση', RE: 'Περιφερειακά εξαφανισμένο',
+  CR: 'Κρισίμως κινδυνεύον', EN: 'Κινδυνεύον', VU: 'Τρωτό', NT: 'Σχεδόν απειλούμενο',
+  LC: 'Μειωμένου ενδιαφέροντος', DD: 'Ανεπαρκώς τεκμηριωμένο',
+  NE: 'Μη αξιολογημένο', NA: 'Μη εφαρμόσιμο',
+};
+const legalLabels = {
+  general: 'Γενικό καθεστώς', listing: 'Καταχώριση είδους', habitat: 'Καταχώριση τύπου οικοτόπου',
+};
+
+function protectionEvidence(record) {
+  const evidence = node('p', 'Πηγή και ημερομηνία ελέγχου · ', 'profile-evidence muted');
+  evidence.append(sourceLink(record.source), ' · ', [
+    record.source.author, record.version, record.reviewedOn, 'Επαληθευμένο', record.limitations,
+  ].join(' · '));
+  return evidence;
+}
+
+function renderProtection({ assessments, legal }) {
+  const result = document.createDocumentFragment();
+  result.append(node('p', 'Οι αξιολογήσεις μετρούν τον κίνδυνο εξαφάνισης. Η νομική προστασία προκύπτει από συγκεκριμένες πράξεις και έχει τη δική της εδαφική εφαρμογή.'));
+  const list = node('dl');
+  if (!assessments.length) list.append(node('dt', 'Αξιολογήσεις διατήρησης'), node('dd', unavailable, 'muted'));
+  for (const record of assessments) {
+    const value = node('dd', `${record.category} · ${categoryLabels[record.category]}`);
+    value.append(node('p', [record.scientificName, record.applicability, record.year, record.id].filter(Boolean).join(' · ')),
+      protectionEvidence(record));
+    list.append(node('dt', assessmentLabels[record.scope]), value);
+  }
+  list.append(node('dt', 'Νομικό καθεστώς προστασίας'));
+  if (!legal.length) list.append(node('dd', unavailable, 'muted'));
+  for (const record of legal) {
+    const value = node('dd');
+    value.append(node('strong', `${legalLabels[record.kind]} · ${record.jurisdiction}`), node('p', ['Νομοθετική πράξη / Παράρτημα', record.source.name, record.provision, record.annex].filter(Boolean).join(' · ')),
+      node('p', `Έναρξη ισχύος ${record.effectiveOn} · ${record.applicability}`), protectionEvidence(record));
+    list.append(value);
+  }
+  if (legal.length) result.append(list, node('p', 'Συνοπτική ενημέρωση. Για εφαρμογή σε συγκεκριμένη περίπτωση συμβουλευτείτε τα επίσημα κείμενα και την αρμόδια αρχή.', 'muted'));
+  else result.append(list);
+  return result;
+}
+
 const photoFailures = new Map();
 
 function renderPhotograph(photo, signal) {
@@ -122,7 +170,7 @@ export function renderSpeciesProfile(target, profile, signal) {
       section.scrollIntoView({ block: 'start' });
     };
     navigation.append(link);
-    if (id === 'distribution') section.append(node('p', distributionRestriction, 'notice'));
+    if (id === 'distribution') section.append(node('p', distributionRestriction, 'notice'), renderProtection(profile.protection));
     if (id === 'sources') {
       const sources = node('ul');
       for (const source of profile.sources) {

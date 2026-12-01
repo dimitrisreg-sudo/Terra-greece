@@ -106,11 +106,15 @@ async function checkViewport(browser, width, height) {
     await find('.species-profile').getByText(/Μήκος 15–17 cm και μάζα 27–30 g/).waitFor();
     await find('.species-profile').getByText(/Βόρεια Αμερική · οδηγός Cornell/).first().waitFor();
     await find('.profile-header').getByText(/Εναλλακτική ονομασία: Σπιτοσπουργίτι/).waitFor();
+    await find('#species-profile-distribution').getByText('Παγκόσμια κατάσταση διατήρησης').waitFor();
+    assert.equal(await find('#species-profile-distribution').getByText('Ευρωπαϊκή αξιολόγηση', { exact: true }).count(), 2);
+    await find('#species-profile-distribution').getByText('Γενικό καθεστώς · Ελλάδα', { exact: true }).waitFor();
     await find('.profile-back').click();
     await find('#speciesList [data-profile-key="2878688"]').click();
     await find('.profile-header').getByText(/Η φωτογραφία δεν ήταν διαθέσιμη/).waitFor();
     await find('.profile-header h4').getByText('Quercus robur').waitFor();
     await find('#species-profile-morphology').getByText('Μεγάλο, μακρόβιο φυλλοβόλο δέντρο.').waitFor();
+    await find('#species-profile-distribution').getByText(/Παράρτημα I · τύπος οικοτόπου 91F0/).waitFor();
     await find('#species-profile-morphology').getByText(/Δεν υπάρχουν ακόμη διαθέσιμα/).first().waitFor();
     await find('.profile-back').click();
     await find('#taxonomyQuery').fill('Boletus edulis');
@@ -121,6 +125,8 @@ async function checkViewport(browser, width, height) {
     await find('#species-profile-morphology').getByText(/Στην κάτω πλευρά του πίλου υπάρχουν σωλήνες/).waitFor();
     await find('#species-profile-biology').getByText(/Ιούνιος–Οκτώβριος στη Βρετανία και την Ιρλανδία/).waitFor();
     await find('#species-profile-sources').getByRole('link', { name: /Boletus edulis, Cep/ }).waitFor();
+    await find('#species-profile-distribution').getByText('Παγκόσμια κατάσταση διατήρησης').waitFor();
+    await find('#species-profile-distribution').getByText('Δεν υπάρχουν ακόμη διαθέσιμα τεκμηριωμένα δεδομένα.').waitFor();
     await find('.profile-back').click();
     assert.deepEqual(await view(), start);
     assert.ok(requests.every(request => request.startsWith('/v1/species/')));

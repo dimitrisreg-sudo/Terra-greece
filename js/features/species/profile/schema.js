@@ -17,7 +17,7 @@ const labels = {
 const ranks = [['kingdom', 'Βασίλειο'], ['phylum', 'Φύλο'], ['class', 'Κλάση'],
   ['order', 'Τάξη'], ['family', 'Οικογένεια'], ['genus', 'Γένος']];
 
-export function createProfile({ identity, taxonomySource, names, contributions, photo, photoStatus }) {
+export function createProfile({ identity, taxonomySource, names, contributions, protection = { assessments: [], legal: [] }, photo, photoStatus }) {
   const group = Object.hasOwn(labels, identity.taxonomy.kingdom) ? labels[identity.taxonomy.kingdom] : undefined;
   const sections = [
     ['overview', 'Επισκόπηση', [['description', 'Επιστημονική περιγραφή']]],
@@ -25,22 +25,23 @@ export function createProfile({ identity, taxonomySource, names, contributions, 
       ...ranks, ['authorship', 'Πατρότητα επιστημονικού ονόματος'], ['synonym', 'Συνώνυμο της αναζήτησης']]],
     ['morphology', 'Μορφολογία', group?.[1] ?? [['morphology', 'Μορφολογικά χαρακτηριστικά']]],
     ['biology', 'Βιολογία και οικολογία', group?.[2] ?? [['biology', 'Βιολογικά χαρακτηριστικά'], ['habitat', 'Ενδιαίτημα']]],
-    ['distribution', 'Κατανομή και προστασία', [['conservation', 'Καθεστώς διατήρησης']]],
+    ['distribution', 'Κατανομή και προστασία', []],
     ['sources', 'Πηγές', []],
   ];
   const fields = sections.map(([id, title, definitions]) => ({
     id, title, fields: definitions.map(([key, label]) => {
       const value = id === 'taxonomy' ? identity.taxonomy[key] ?? ({ authorship: identity.authorship, acceptedName: identity.name, acceptedKey: identity.key }[key]) : undefined;
-      const claims = id === 'distribution' ? [] : [...(contributions[key] ?? [])];
+      const claims = [...(contributions[key] ?? [])];
       if (value) claims.unshift({ value, source: taxonomySource, scope: 'Ταξινομική αναφορά χωρίς γεωγραφικό περιορισμό',
         verified: 'verified', limitations: 'Ταξινομική χρήση του GBIF Backbone. Άλλες ταξινομικές αρχές ή εκδόσεις μπορεί να διαφέρουν.' });
       return { key, label, claims, status: claims.length ? 'available' : 'unavailable' };
     }),
   }));
   return {
-    identity, group: group?.[0], names, photo, photoStatus, sections: fields,
+    identity, group: group?.[0], names, photo, photoStatus, protection, sections: fields,
     sources: [
       taxonomySource, ...names.map(name => name.source),
+      ...[...protection.assessments, ...protection.legal].map(record => record.source),
       ...fields.flatMap(section => section.fields.flatMap(field => field.claims.map(claim => claim.source))),
       ...(photo ? [photo.source] : []),
     ].filter((source, index, sources) => source && sources.findIndex(item => item?.url === source.url && item?.name === source.name) === index),

@@ -21,7 +21,7 @@ test('taxonomic profiles are bound to accepted identity and expose verified attr
   assert.equal(result.group, 'Ζώα');
   assert.equal(field(result, 'family').claims[0].source.url, 'https://www.gbif.org/species/5231190');
   assert.equal(field(result, 'body').status, 'available');
-  assert.equal(field(result, 'conservation').status, 'unavailable');
+  assert.equal(result.protection.assessments[0].category, 'LC');
   assert.equal(result.photo.creator, 'Tony Alter');
   await assert.rejects(getGbifJson('/occurrence/search?taxonKey=5231190', signal()), /taxonomy endpoints only/);
 });
@@ -134,7 +134,7 @@ test('pilot scientific content keeps group fields, evidence, and photographs', a
       assert.match(entry.source.url, /^https:\/\//);
       assert.ok(profile.sources.some(source => source.url === entry.source.url));
     }
-    assert.equal(field(profile, 'conservation').status, 'unavailable');
+    assert.equal(profile.protection.assessments[0].category, 'LC');
   }
 });
 
