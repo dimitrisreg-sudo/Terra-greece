@@ -10,7 +10,7 @@ export function horizontalDistance(start, end) {
   return 2 * earthRadius * Math.asin(Math.sqrt(Math.min(1, Math.max(0, hav))));
 }
 
-export function analyzeTrailGeometry(record) {
+export function analyzeTrailGeometry(record, { deduplicate = true } = {}) {
   const segments = [];
   const edges = new Set();
   let length = 0;
@@ -38,11 +38,11 @@ export function analyzeTrailGeometry(record) {
         const distance = horizontalDistance(previous, point);
         if (distance > 0) {
           const key = a < b ? a + ';' + b : b + ';' + a;
-          if (edges.has(key)) {
+          if (deduplicate && edges.has(key)) {
             duplicates++;
             segment = undefined;
           } else {
-            edges.add(key);
+            if (deduplicate) edges.add(key);
             if (!segment) {
               segment = [{ point: previous, distance: length }];
               segments.push(segment);

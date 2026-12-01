@@ -76,8 +76,11 @@ function sampleTable(segments) {
   return details;
 }
 
-export function renderTrailElevation(container, trail, load) {
-  const geometry = analyzeTrailGeometry(trail);
+export function renderTrailElevation(container, trail, load, {
+  geometry = analyzeTrailGeometry(trail),
+  lengthPrefix = trail.route ? 'Άθροισμα διαθέσιμων τμημάτων μελών: ' : 'Οριζόντιο μήκος χαρτογραφημένης γεωμετρίας: ',
+  requestNotice,
+} = {}) {
   const plan = planTrailSamples(geometry);
   const panel = node('section');
   panel.className = 'trail-elevation';
@@ -100,7 +103,8 @@ export function renderTrailElevation(container, trail, load) {
   source.href = ELEVATION_SOURCE.url;
   hint.append(source, ' · Εκτιμήσεις εδάφους, όχι μετρήσεις στο μονοπάτι. Μικρές υψομετρικές μεταβολές μπορεί να εξομαλύνονται.');
   panel.append(node('h4', 'Μήκος και υψόμετρο'),
-    node('p', (trail.route ? 'Άθροισμα διαθέσιμων τμημάτων μελών: ' : 'Οριζόντιο μήκος χαρτογραφημένης γεωμετρίας: ') + lengthLabel(geometry.length)));
+    node('p', lengthPrefix + lengthLabel(geometry.length)));
+  if (requestNotice) panel.append(node('p', requestNotice));
   if (geometry.incomplete) panel.append(node('p', 'Η γεωμετρία είναι τμηματική ή μη επαληθευμένη ως συνεχής. Η προβολή δεν τεκμηριώνει πλήρη διέλευση.'));
   if (geometry.duplicates) panel.append(node('p', 'Επαναλαμβανόμενες ακμές αφαιρέθηκαν από το άθροισμα μήκους.'));
   panel.append(button, status, metrics, output, hint, node('small', ELEVATION_SOURCE.citation));
