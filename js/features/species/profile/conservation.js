@@ -33,9 +33,13 @@ const records = new Map([
         { ...iucn, author: 'BirdLife International / IUCN', url: 'https://doi.org/10.2305/IUCN.UK.2017-1.RLTS.T103818789A129643357.en' },
         'Η αξιολόγηση έγινε το 2016. Δεν παρέχει εθνική κατάταξη για την Ελλάδα.', 'e.T103818789A129643357'),
       assessment('Passer domesticus', 'LC', 'europe', 'Ευρώπη, κατά την οριοθέτηση του BirdLife', 2021,
-        'European Red List of Birds 2021', birdLife, 'Περιφερειακή εκτίμηση κινδύνου εξαφάνισης.'),
+        'European Red List of Birds 2021', birdLife, 'Περιφερειακή εκτίμηση κινδύνου εξαφάνισης.', 'e.T103818789A199147773'),
       assessment('Passer domesticus', 'LC', 'europe', 'ΕΕ-27 και Ηνωμένο Βασίλειο', 2021,
         'European Red List of Birds 2021', birdLife, 'Χωριστή περιοχή αξιολόγησης από το σύνολο της Ευρώπης.'),
+      assessment('Passer domesticus', 'LC', 'greece', 'Ελλάδα', 2023, 'Ελληνικός Κόκκινος Κατάλογος · αξιολόγηση 17.04.2023',
+        { name: 'Ελληνικός Κόκκινος Κατάλογος · Passer domesticus', author: 'Δημήτρης Βαβύλης / ΟΦΥΠΕΚΑ',
+          url: 'https://redlist.necca.gov.gr/en/assessment/?id=224416682' },
+        'Εθνική εκτίμηση. Η πιθανότητα εξαφάνισης δεν υπολογίστηκε για το κριτήριο Ε.', '224416682'),
     ],
     legal: [
       {

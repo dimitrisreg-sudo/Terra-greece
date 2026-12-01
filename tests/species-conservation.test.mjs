@@ -9,7 +9,7 @@ const bird = { key: '5231190', name: 'Passer domesticus', taxonomy: { kingdom: '
 
 test('pilot records retain measured scope, legal jurisdiction, and type rather than inferring protection from LC', () => {
   const cases = [
-    [bird, ['global', 'europe', 'europe'], ['Ευρωπαϊκή Ένωση', 'Ελλάδα']],
+    [bird, ['global', 'europe', 'europe', 'greece'], ['Ευρωπαϊκή Ένωση', 'Ελλάδα']],
     [{ key: '2878688', name: 'Quercus robur' }, ['global', 'europe'], ['Ευρωπαϊκή Ένωση']],
     [{ key: '5954958', name: 'Boletus edulis' }, ['global'], []],
   ];

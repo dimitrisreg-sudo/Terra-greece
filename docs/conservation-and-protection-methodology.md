@@ -7,13 +7,14 @@
 | Είδος | Κατηγορία και εμβέλεια | Πηγή και έλεγχος |
 | --- | --- | --- |
 | *Passer domesticus*, 5231190 | LC, παγκόσμια | BirdLife International/IUCN, αξιολόγηση 2016, τροποποιημένη έκδοση 2018 της έκδοσης 2017, e.T103818789A129643357. [Καταχώριση και DOI](https://doi.org/10.2305/IUCN.UK.2017-1.RLTS.T103818789A129643357.en) |
-| *Passer domesticus* | LC, Ευρώπη | Η χωριστή εγγραφή «Europe» της European Red List of Birds 2021. [BirdLife DataZone, ιστορικό αξιολογήσεων](https://datazone.birdlife.org/species/factsheet/house-sparrow-passer-domesticus) |
+| *Passer domesticus* | LC, Ευρώπη | Η χωριστή εγγραφή «Europe» της European Red List of Birds 2021, e.T103818789A199147773. [BirdLife DataZone, ιστορικό αξιολογήσεων](https://datazone.birdlife.org/species/factsheet/house-sparrow-passer-domesticus) |
 | *Passer domesticus* | LC, ΕΕ-27 και Ηνωμένο Βασίλειο | Η χωριστή εγγραφή «EU27 + UK» της ίδιας έκδοσης 2021. Η περιοχή αξιολόγησης αποδίδεται όπως αναγράφεται στην πηγή. [BirdLife DataZone, ιστορικό αξιολογήσεων](https://datazone.birdlife.org/species/factsheet/house-sparrow-passer-domesticus) |
+| *Passer domesticus* | LC, Ελλάδα | Δ. Βαβύλης, αξιολόγηση 17.04.2023, εγγραφή 224416682. Το δελτίο αποδίδει ρητά την κατηγορία στην Ελλάδα. Η πιθανότητα εξαφάνισης για το κριτήριο Ε δεν υπολογίστηκε. [ΟΦΥΠΕΚΑ](https://redlist.necca.gov.gr/en/assessment/?id=224416682) |
 | *Quercus robur*, 2878688 | LC, παγκόσμια αξιολόγηση IUCN, έκδοση 2017 | Barstow και Khela, e.T63532A3126467. Η σελίδα IUCN επέστρεψε HTTP 403 στον έλεγχο. Η κατηγορία και η ταυτότητα της έκδοσης διασταυρώθηκαν από δύο βοτανικούς φορείς. [SANBI](https://pza.sanbi.org/quercus-robur) · [Kew](https://powo.science.kew.org/taxon/304293-2/general-information) |
 | *Quercus robur* | LC, Ευρώπη | Rivers κ.ά., 2019, *European Red List of Trees*, Παράρτημα 1, στήλη Europe. [IUCN](https://iucn.org/resources/publication/european-red-list-trees) · [Έκθεση](https://doi.org/10.2305/IUCN.CH.2019.ERL) |
 | *Boletus edulis*, 5954958 | LC, παγκόσμια | A. Dahlberg, αξιολόγηση 11.01.2019, IUCN 2019-3, διορθωμένη έκδοση 2022, e.T122090234A222968388. Περιλαμβάνει ταξινομική επιφύλαξη για τους αμερικανικούς πληθυσμούς. [Δημοσιευμένη εγγραφή της ομάδας ειδικών](https://redlist.info/iucn/species_view/356530) · [DOI](https://doi.org/10.2305/IUCN.UK.2019-3.RLTS.T122090234A222968388.en) |
 
-Ο Ελληνικός Κόκκινος Κατάλογος ΟΦΥΠΕΚΑ εξετάστηκε ως εθνική πηγή. Δεν επαληθεύτηκε εγγραφή με κατηγορία, έκδοση και εθνική εμβέλεια για τα τρία ακριβή taxa. Η εθνική αξιολόγηση παραμένει ανοικτό ερώτημα. Δεν εισάγονται εγγραφές υποειδών, άλλων χωρών ή νεότερων εκδόσεων με αδιευκρίνιστη προέλευση. [Ελληνικός Κόκκινος Κατάλογος](https://redlist.necca.gov.gr/)
+Ο δημόσιος κατάλογος ονομάτων του ΟΦΥΠΕΚΑ οδήγησε στο πλήρες δελτίο του *Passer domesticus*. Δεν εντοπίστηκε στο ίδιο ευρετήριο ακριβής καταχώριση για *Quercus robur* ή *Boletus edulis*. Η εθνική αξιολόγησή τους παραμένει ανοικτό ερώτημα. Δεν εισάγονται εγγραφές υποειδών, άλλων χωρών ή νεότερων εκδόσεων με αδιευκρίνιστη προέλευση. [Ελληνικός Κόκκινος Κατάλογος](https://redlist.necca.gov.gr/)
 
 ## Νομικές εγγραφές που εμφανίζονται
 

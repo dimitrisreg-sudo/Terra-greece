@@ -108,6 +108,8 @@ async function checkViewport(browser, width, height) {
     await find('.profile-header').getByText(/Εναλλακτική ονομασία: Σπιτοσπουργίτι/).waitFor();
     await find('#species-profile-distribution').getByText('Παγκόσμια κατάσταση διατήρησης').waitFor();
     assert.equal(await find('#species-profile-distribution').getByText('Ευρωπαϊκή αξιολόγηση', { exact: true }).count(), 2);
+    await find('#species-profile-distribution').getByText('Ελληνική αξιολόγηση', { exact: true }).waitFor();
+    await find('#species-profile-distribution').getByRole('link', { name: 'Ελληνικός Κόκκινος Κατάλογος · Passer domesticus' }).waitFor();
     await find('#species-profile-distribution').getByText('Γενικό καθεστώς · Ελλάδα', { exact: true }).waitFor();
     await find('.profile-back').click();
     await find('#speciesList [data-profile-key="2878688"]').click();
