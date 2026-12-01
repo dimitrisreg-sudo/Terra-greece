@@ -479,3 +479,40 @@
 
 .occurrence-density-ramp span { flex: 1; }
 .occurrence-density-ramp.uniform span:not(:nth-child(3)) { display: none; }
+
+.species-catalog-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .35rem;
+  margin-block: .3rem;
+}
+.species-catalog-row .entry { overflow-wrap: anywhere; }
+.species-profile-action, .profile-back, .profile-sections a {
+  min-height: 44px;
+  padding: .45rem .6rem;
+  color: #344c3d;
+  border: 1px solid #829477;
+  border-radius: .4rem;
+  background: #fff;
+}
+.species-profile-action { max-width: 8rem; }
+.profile-back { margin-block-end: .6rem; }
+.profile-header {
+  padding: .8rem;
+  background: #f5f4ef;
+  border-inline-start: 4px solid #b49a77;
+  border-radius: .4rem;
+}
+.profile-header :is(h4, p) { margin: .25rem 0; overflow-wrap: anywhere; }
+.profile-header img { max-width: 100%; height: auto; }
+.profile-header figure { margin: .75rem 0 0; }
+.profile-scientific { font-style: italic; }
+.profile-sections { display: flex; flex-wrap: wrap; gap: .35rem; margin: .75rem 0; }
+.profile-sections a { display: inline-flex; align-items: center; }
+.profile-section { padding: .65rem 0; border-block-start: 1px solid #829477; }
+.profile-section h4 { margin: 0 0 .5rem; }
+.profile-section dt { font-weight: 650; }
+.profile-section dd { margin: .2rem 0 .6rem; }
+.profile-evidence { margin: .25rem 0; overflow-wrap: anywhere; }
+.profile-content { overflow-wrap: anywhere; }

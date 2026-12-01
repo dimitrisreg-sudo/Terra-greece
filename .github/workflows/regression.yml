@@ -1,0 +1,74 @@
+name: Terra Greece regression
+
+on:
+  push:
+    branches: [feature/phase-5-species-profiles]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terra-regression-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  javascript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 omfiles==1.2.0 requests==2.34.2
+      - run: python -m unittest discover -s tests
+
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [species-profile, occurrence-modes]
+    env:
+      TERRA_TEST_URL: http://127.0.0.1:8798/Terra-greece/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and its Chromium build
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.58.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Run browser suite using the project-site path
+        env:
+          TERRA_BROWSER_SUITE: ${{ matrix.suite }}
+        run: |
+          webroot="$(mktemp -d)"
+          ln -s "$GITHUB_WORKSPACE" "$webroot/Terra-greece"
+          python -m http.server 8798 --bind 127.0.0.1 --directory "$webroot" > "$RUNNER_TEMP/terra-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 1 "$TERRA_TEST_URL" --output /dev/null
+          node "tests/${TERRA_BROWSER_SUITE}.browser.cjs"

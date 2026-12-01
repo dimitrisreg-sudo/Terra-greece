@@ -1,3 +1,4 @@
+import { bindSpeciesProfile } from './profile/navigation.js';
 import { discoverSpecies, verifySpecies } from '../../services/gbif.js';
 import { greekName, normalizeName } from '../../services/gbif-taxonomy.js';
 import { publicationDecision, RESTRICTED_SENSITIVITY, UNKNOWN_SENSITIVITY } from './publication-policy.js';
@@ -13,7 +14,9 @@ const displayName = item => commonName(item) || scientificName(item);
 
 export function createSpeciesPanel(layers) {
   return function renderPanel(content, options) {
-    content.innerHTML = `
+    const explorer = document.createElement('div');
+    content.replaceChildren(explorer);
+    explorer.innerHTML = `
       <div id="speciesCategories"></div>
       <p class="notice">Ο κατάλογος αφορά ονόματα ειδών στο GBIF, χωρίς γεωγραφικό ή εποχικό φίλτρο. Οι θέσεις και οι καταμετρήσεις απαιτούν ελεγμένη δημοσίευση.</p>
       <section class="species-taxonomy" aria-labelledby="taxonomyTitle">
@@ -34,6 +37,7 @@ export function createSpeciesPanel(layers) {
       <button class="action" id="loadMoreSpecies" hidden>Φόρτωση περισσότερων ειδών</button>
       <p class="muted">Το GBIF μπορεί να διαθέτει δημόσιες καταγραφές. Η Εξερεύνηση εμφανίζει ταξινομικά ονόματα. Οι συγκεντρωτικοί χάρτες χρειάζονται χωρικό έλεγχο πριν από τη δημοσίευση.</p>
     `;
+    const profile = bindSpeciesProfile(content, explorer);
     const select = id => content.querySelector('#' + id);
     const list = select('speciesList');
     const status = select('speciesStatus');
@@ -100,7 +104,20 @@ export function createSpeciesPanel(layers) {
       action.textContent = 'Επιλογή είδους';
       button.append(name, action);
       button.onclick = () => selectSpecies(item);
-      return button;
+      const details = document.createElement('button');
+      details.type = 'button';
+      details.className = 'species-profile-action';
+      details.textContent = 'Πληροφορίες είδους';
+      details.setAttribute('aria-label', `Πληροφορίες είδους · ${displayName(item)}`);
+      details.dataset.profileKey = item.key;
+      details.onclick = () => {
+        selectSpecies(item);
+        profile.open(item.key, details, item.synonym);
+      };
+      const row = document.createElement('div');
+      row.className = 'species-catalog-row';
+      row.append(button, details);
+      return row;
     }
 
     function renderResults() {
@@ -171,7 +188,9 @@ export function createSpeciesPanel(layers) {
         if (item.outsideCategory) {
           taxonomyResult.textContent = `${scientificName(item)} · Εκτός της επιλεγμένης κατηγορίας «${category.label}».`;
         } else {
-          taxonomyResult.replaceChildren(renderRow(item));
+          const synonym = candidate.synonym && candidate.synonymKey
+            ? { value: candidate.synonym, key: candidate.synonymKey, acceptedKey: item.key } : undefined;
+          taxonomyResult.replaceChildren(renderRow({ ...item, synonym }));
           selectSpecies(item);
         }
       } catch (error) {
@@ -202,6 +221,7 @@ export function createSpeciesPanel(layers) {
       catalogRequest?.abort();
       catalogRequest = undefined;
       cancelSelection();
+      profile.dispose();
       resetTaxonomy();
     };
   };
