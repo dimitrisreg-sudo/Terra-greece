@@ -4,7 +4,7 @@ import { createLocationData } from './location-data.js';
 import { createLocationPanel } from './location-panel.js';
 import { createSoilData } from './soil-data.js';
 
-export function bindLocation(leaflet, map, openSpecies) {
+export function bindLocation(leaflet, map, openSpecies, canSelectOnMap = () => true) {
   const panel = document.getElementById('info');
   let locationValues = {};
   let soilValues = {};
@@ -111,7 +111,9 @@ export function bindLocation(leaflet, map, openSpecies) {
     else document.getElementById('menuToggle').focus();
   }
 
-  map.on('click', event => showInfo(event.latlng));
+  map.on('click', event => {
+    if (canSelectOnMap()) showInfo(event.latlng);
+  });
   document.getElementById('closeInfo').onclick = closeInfo;
   panel.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;

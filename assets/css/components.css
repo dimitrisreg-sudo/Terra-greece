@@ -531,3 +531,14 @@
 .trail-elevation svg { display: block; width: 100%; background: #f5f4ef; border: 1px solid #829477; }
 .trail-elevation table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .trail-elevation :is(th, td) { text-align: start; padding: .2rem; border-bottom: 1px solid #829477; }
+
+.route-planner { overflow-wrap: anywhere; }
+.route-controls { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .5rem; }
+.route-controls button, .route-planner > button { min-height: 44px; max-width: 100%; }
+.route-controls button[aria-pressed="true"] { border-color: #67416a; background: #f0e5f1; color: #303630; }
+.route-planner fieldset { min-width: 0; border: 1px solid #829477; margin: .5rem 0; }
+.route-planner :is(input, select) { min-width: 0; max-width: 100%; }
+.route-planner input[type="file"] { width: 100%; }
+#map.route-editing { cursor: crosshair; }
+#map.route-editing .leaflet-hiking-trails-pane,
+#map.route-editing .leaflet-hiking-trails-pane canvas { pointer-events: none; }
