@@ -2,7 +2,7 @@ name: Terra Greece regression
 
 on:
   push:
-    branches: [feature/phase-5-species-profiles, feature/phase-6-trails]
+    branches: [feature/phase-5-species-profiles, feature/phase-6-trails, feature/phase-6-elevation]
   pull_request:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [species-profile, occurrence-modes, trails]
+        suite: [species-profile, occurrence-modes, trails, trail-elevation]
     env:
       TERRA_TEST_URL: http://127.0.0.1:8798/Terra-greece/
     steps:

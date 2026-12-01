@@ -73,7 +73,7 @@ async function checkViewport(browser, width, height) {
     await page.keyboard.press('Enter');
     assert.equal(await relation.getAttribute('aria-pressed'), 'true');
     await find('#trailDetails').getByText('route=hiking', { exact: true }).waitFor();
-    assert.equal(await find('#trailDetails a').getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
+    assert.equal(await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
     assert.equal(await selectedCount(), 1);
     assert.deepEqual(await view(), currentView);
     await find('#trailVisibility').uncheck();
@@ -100,8 +100,8 @@ async function checkViewport(browser, width, height) {
     });
     if (mobile) await page.touchscreen.tap(...clickPoint);
     else await page.mouse.click(...clickPoint);
-    await find('#trailDetails a').waitFor();
-    assert.equal(await find('#trailDetails a').getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
+    await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).waitFor();
+    assert.equal(await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
     assert.equal(overpass.length, 1);
     assert.ok(gbif.length > 0 && gbif.every(endpoint => endpoint.startsWith('/v1/species/')));
     assert.deepEqual(errors, []);

@@ -7,7 +7,11 @@ export async function getElevations(points, signal) {
   });
   return withRequestDeadline(async requestSignal => {
     const response = await fetch('https://api.open-meteo.com/v1/elevation?' + params, { signal: requestSignal });
-    if (!response.ok) throw new Error('Open-Meteo ' + response.status);
+    if (!response.ok) {
+      throw Object.assign(new Error('Open-Meteo ' + response.status), {
+        status: response.status, retryAfter: response.headers.get('Retry-After'),
+      });
+    }
     const data = await response.json();
     return Array.isArray(data.elevation) ? data.elevation : [];
   }, signal);
