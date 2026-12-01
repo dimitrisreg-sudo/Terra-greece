@@ -30,6 +30,7 @@ test('rejects invalid line geometry, keeps gaps disconnected, and discloses resu
   const duplicated = { ...path, id: 23, geometry: [geometry[0], geometry[0]] };
   assert.deepEqual(normalizeTrails({ elements: [fragmented, invalid, duplicated] }).records[0].lines.map(line => line.length), [2, 2]);
   assert.equal(normalizeTrails({ elements: [fragmented, invalid, duplicated] }).records.length, 1);
+  assert.equal(normalizeTrails({ elements: [fragmented] }).records[0].geometryIncomplete, true);
   assert.equal(normalizeTrails({ elements: Array.from({ length: 161 }, (_, i) => ({ ...path, id: i + 1 })) }).limited, true);
   assert.throws(() => normalizeTrails({ elements: [path], remark: 'runtime error' }), /Incomplete/);
 });

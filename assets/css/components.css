@@ -523,3 +523,11 @@
 .trail-panel dl { margin-block: .5rem; }
 .trail-panel dt { font-weight: 650; }
 .trail-panel dd { margin: .15rem 0 .45rem; }
+
+.trail-elevation { margin-block: 1rem; overflow-wrap: anywhere; }
+.trail-elevation button, .trail-elevation summary { min-height: 44px; }
+.trail-elevation summary { align-content: center; cursor: pointer; }
+.trail-elevation figure { margin: .5rem 0; }
+.trail-elevation svg { display: block; width: 100%; background: #f5f4ef; border: 1px solid #829477; }
+.trail-elevation table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.trail-elevation :is(th, td) { text-align: start; padding: .2rem; border-bottom: 1px solid #829477; }

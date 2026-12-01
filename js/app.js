@@ -2,6 +2,7 @@ import { bindLocation } from './features/location/location.js';
 import { createSpeciesPanel } from './features/species/species.js';
 import { createOverpassProvider } from './features/trails/overpass.js';
 import { createTrailController } from './features/trails/trail-controller.js';
+import { createTrailElevationProvider } from './features/trails/trail-elevation.js';
 import { createTrailLayer } from './features/trails/trail-layer.js';
 import { renderTrailPanel } from './features/trails/trail-panel.js';
 import { createMap, resetMapView } from './map/create-map.js';
@@ -38,8 +39,9 @@ function boot() {
       trails.select(key);
     });
     const trails = createTrailController({ map, layer: trailLayer, loadTrails: createOverpassProvider() });
+    const loadTrailElevation = createTrailElevationProvider();
     const navigation = bindNavigation(layers, species, () => resetMapView(map),
-      panel => renderTrailPanel(panel, trails));
+      panel => renderTrailPanel(panel, trails, loadTrailElevation));
   } catch (error) {
     showFatalError(error);
   }

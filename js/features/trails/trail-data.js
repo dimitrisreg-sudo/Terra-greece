@@ -22,8 +22,11 @@ export function boundedTrailArea(bbox) {
     && height <= .32 && width <= .32 && height * width <= .075;
 }
 
-function linesOf(geometry, budget) {
-  if (!Array.isArray(geometry)) return [];
+function linesOf(geometry, budget, coverage) {
+  if (!Array.isArray(geometry)) {
+    coverage.incomplete = true;
+    return [];
+  }
   const lines = [];
   let line = [];
   for (const point of geometry) {
@@ -32,6 +35,7 @@ function linesOf(geometry, budget) {
       const previous = line.at(-1);
       if (!previous || previous[0] !== point.lat || previous[1] !== point.lon) line.push([point.lat, point.lon]);
     } else {
+      coverage.incomplete = true;
       if (line.length >= 2) lines.push(line);
       line = [];
     }
@@ -65,17 +69,18 @@ export function normalizeTrails(payload) {
       limited = true;
       continue;
     }
+    const coverage = { incomplete: false };
     const lines = route
       ? (Array.isArray(entry.members) ? entry.members.slice(0, 500).filter(member => member?.type === 'way')
-        .flatMap(member => linesOf(member.geometry, budget)) : [])
-      : linesOf(entry.geometry, budget);
+        .flatMap(member => linesOf(member.geometry, budget, coverage)) : [])
+      : linesOf(entry.geometry, budget, coverage);
     if (route && entry.members?.length > 500) limited = true;
     if (budget.points > 24000) {
       limited = true;
       break;
     }
     if (!lines.length) continue;
-    records.push({ key, id, type, route, lines, name: osmText(tags.name), ref: osmText(tags.ref),
+    records.push({ key, id, type, route, lines, geometryIncomplete: coverage.incomplete, name: osmText(tags.name), ref: osmText(tags.ref),
       mappedType: route ? 'route=hiking' : 'highway=' + tags.highway,
       surface: osmText(tags.surface), classification: osmText(tags.sac_scale),
       markings: osmText(tags['osmc:symbol']) ?? osmText(tags.symbol) });

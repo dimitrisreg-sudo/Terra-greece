@@ -1,3 +1,5 @@
+import { renderTrailElevation } from './elevation-panel.js';
+
 const unavailable = 'Μη διαθέσιμο στο OpenStreetMap';
 
 function element(tag, text) {
@@ -28,7 +30,7 @@ function details(panel, item) {
     reference('Πρωτότυπη εγγραφή στο OpenStreetMap', 'https://www.openstreetmap.org/' + item.key));
 }
 
-export function renderTrailPanel(content, controller) {
+export function renderTrailPanel(content, controller, loadElevation) {
   const panel = element('div');
   panel.className = 'trail-panel';
   panel.innerHTML = `
@@ -54,7 +56,8 @@ export function renderTrailPanel(content, controller) {
   explore.onclick = () => controller.explore();
   let rendered;
   let selected;
-  return controller.subscribe(state => {
+  let cancelElevation;
+  const unsubscribe = controller.subscribe(state => {
     toggle.checked = state.enabled;
     explore.disabled = !state.enabled || !state.area || state.status === 'loading';
     const resultLabel = state.records.length
@@ -84,10 +87,17 @@ export function renderTrailPanel(content, controller) {
     for (const button of results.children) {
       button.setAttribute('aria-pressed', String(button.dataset.trailKey === state.selected?.key));
     }
-    if (selected !== state.selected) {
-      selected = state.selected;
+    const visibleSelection = state.enabled ? state.selected : undefined;
+    if (selected !== visibleSelection) {
+      cancelElevation?.();
+      selected = visibleSelection;
       details(info, selected);
+      cancelElevation = selected && renderTrailElevation(info, selected, loadElevation);
     }
     results.hidden = info.hidden = !state.enabled;
   });
+  return () => {
+    cancelElevation?.();
+    unsubscribe();
+  };
 }
