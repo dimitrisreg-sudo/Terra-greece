@@ -516,3 +516,10 @@
 .profile-section dd { margin: .2rem 0 .6rem; }
 .profile-evidence { margin: .25rem 0; overflow-wrap: anywhere; }
 .profile-content { overflow-wrap: anywhere; }
+
+.trail-panel { overflow-wrap: anywhere; }
+.trail-panel #exploreTrails, .trail-panel .entry { min-height: 44px; }
+.trail-panel .entry[aria-pressed="true"] { border-color: #77502a; background: #f5ebd9; }
+.trail-panel dl { margin-block: .5rem; }
+.trail-panel dt { font-weight: 650; }
+.trail-panel dd { margin: .15rem 0 .45rem; }

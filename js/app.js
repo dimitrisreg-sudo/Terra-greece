@@ -1,5 +1,9 @@
 import { bindLocation } from './features/location/location.js';
 import { createSpeciesPanel } from './features/species/species.js';
+import { createOverpassProvider } from './features/trails/overpass.js';
+import { createTrailController } from './features/trails/trail-controller.js';
+import { createTrailLayer } from './features/trails/trail-layer.js';
+import { renderTrailPanel } from './features/trails/trail-panel.js';
 import { createMap, resetMapView } from './map/create-map.js';
 import { createLayerController } from './map/layer-controller.js';
 import { bindNavigation } from './ui/navigation.js';
@@ -29,7 +33,13 @@ function boot() {
     const layers = createLayerController(leaflet, map);
     bindLocation(leaflet, map, options => navigation.openSpecies(options));
     const species = createSpeciesPanel(layers);
-    const navigation = bindNavigation(layers, species, () => resetMapView(map));
+    const trailLayer = createTrailLayer(leaflet, map, key => {
+      navigation.openTrails();
+      trails.select(key);
+    });
+    const trails = createTrailController({ map, layer: trailLayer, loadTrails: createOverpassProvider() });
+    const navigation = bindNavigation(layers, species, () => resetMapView(map),
+      panel => renderTrailPanel(panel, trails));
   } catch (error) {
     showFatalError(error);
   }

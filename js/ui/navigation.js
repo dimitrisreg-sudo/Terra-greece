@@ -37,7 +37,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(layers, renderSpecies, resetView) {
+export function bindNavigation(layers, renderSpecies, resetView, renderTrails) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -50,6 +50,9 @@ export function bindNavigation(layers, renderSpecies, resetView) {
   let activeButton;
   let disposePanel;
   let panelTrigger;
+  let retainedSpecies;
+  const speciesButton = document.getElementById('btnSpecies');
+  const trailsButton = document.getElementById('btnTrails');
 
   function syncNavigation() {
     navigation.classList.toggle('compact', desktop.matches && compact);
@@ -71,8 +74,12 @@ export function bindNavigation(layers, renderSpecies, resetView) {
     if (restoreFocus) menu.focus();
   }
 
-  function closePanel(restoreFocus = false) {
-    disposePanel?.();
+  function closePanel(restoreFocus = false, keepSpecies = false) {
+    if (keepSpecies && activeButton === speciesButton) {
+      retainedSpecies = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
+    } else {
+      disposePanel?.();
+    }
     disposePanel = undefined;
     sheet.hidden = true;
     content.replaceChildren();
@@ -86,7 +93,7 @@ export function bindNavigation(layers, renderSpecies, resetView) {
   }
 
   function openPanel(button, label, render, trigger) {
-    closePanel();
+    closePanel(false, button === trailsButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
@@ -98,9 +105,20 @@ export function bindNavigation(layers, renderSpecies, resetView) {
     title.focus();
   }
 
-  const speciesButton = document.getElementById('btnSpecies');
   function openSpecies(options) {
-    openPanel(speciesButton, 'Εξερεύνηση ειδών', panel => renderSpecies(panel, options), options?.trigger);
+    const saved = retainedSpecies;
+    retainedSpecies = undefined;
+    if (options) saved?.dispose?.();
+    openPanel(speciesButton, 'Εξερεύνηση ειδών', panel => {
+      const body = !options && saved ? saved.body : document.createElement('div');
+      panel.append(body);
+      return !options && saved ? saved.dispose : renderSpecies(body, options, content);
+    }, options?.trigger);
+    if (!options && saved) content.scrollTop = saved.scrollTop;
+  }
+
+  function openTrails() {
+    if (activeButton !== trailsButton) openPanel(trailsButton, 'Μονοπάτια', renderTrails);
   }
 
   const panels = [
@@ -114,6 +132,7 @@ export function bindNavigation(layers, renderSpecies, resetView) {
   }
 
   speciesButton.addEventListener('click', () => openSpecies());
+  trailsButton.addEventListener('click', openTrails);
 
   menu.addEventListener('click', () => {
     if (desktop.matches) compact = !compact;
@@ -150,5 +169,5 @@ export function bindNavigation(layers, renderSpecies, resetView) {
     event.preventDefault();
   });
   syncNavigation();
-  return { openSpecies };
+  return { openSpecies, openTrails };
 }

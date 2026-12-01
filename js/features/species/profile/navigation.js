@@ -4,7 +4,7 @@ import { GBIF_RATE_LIMIT } from '../taxonomy-search.js';
 
 const loadProfile = createProfileService();
 
-export function bindSpeciesProfile(content, explorer) {
+export function bindSpeciesProfile(content, explorer, scrollContainer = content) {
   const panel = document.createElement('section');
   panel.className = 'species-profile';
   panel.hidden = true;
@@ -32,7 +32,7 @@ export function bindSpeciesProfile(content, explorer) {
     panel.hidden = true;
     body.replaceChildren();
     explorer.hidden = false;
-    content.scrollTop = scrollTop ?? 0;
+    scrollContainer.scrollTop = scrollTop ?? 0;
     const replacement = [...explorer.querySelectorAll('[data-profile-key]')]
       .find(button => button.dataset.profileKey === origin?.dataset.profileKey);
     (origin?.isConnected ? origin : replacement ?? explorer.querySelector('#loadSpecies'))?.focus({ preventScroll: true });
@@ -49,11 +49,11 @@ export function bindSpeciesProfile(content, explorer) {
   return {
     async open(key, trigger, synonym) {
       cancel();
-      scrollTop = content.scrollTop;
+      scrollTop = scrollContainer.scrollTop;
       origin = trigger;
       explorer.hidden = true;
       panel.hidden = false;
-      content.scrollTop = 0;
+      scrollContainer.scrollTop = 0;
       heading.focus({ preventScroll: true });
       body.replaceChildren();
       status.textContent = 'Φόρτωση ταξινομικού προφίλ…';
