@@ -515,3 +515,4 @@
 .profile-section dt { font-weight: 650; }
 .profile-section dd { margin: .2rem 0 .6rem; }
 .profile-evidence { margin: .25rem 0; overflow-wrap: anywhere; }
+.profile-content { overflow-wrap: anywhere; }

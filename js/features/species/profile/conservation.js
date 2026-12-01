@@ -62,10 +62,10 @@ const records = new Map([
     name: 'Quercus robur',
     assessments: [
       assessment('Quercus robur', 'LC', 'global', 'Παγκόσμια', 2017, 'IUCN Red List 2017',
-        { ...iucn, author: 'M. Barstow και S. Khela / IUCN', url: 'https://pza.sanbi.org/quercus-robur' },
-        'Η κατηγορία και η ταυτότητα της έκδοσης 2017 διασταυρώθηκαν από SANBI και Kew.', 'e.T63532A3126467'),
+        { ...iucn, author: 'M. Barstow και S. Khela / IUCN', url: 'https://powo.science.kew.org/taxon/304293-2/general-information' },
+        'Η παραπομπή Kew τεκμηριώνει την κατηγορία και οδηγεί στην αρχική καταχώριση IUCN. Η έκδοση 2017 διασταυρώθηκε με SANBI.', 'e.T63532A3126467'),
       assessment('Quercus robur', 'LC', 'europe', 'Ευρώπη, κατά την οριοθέτηση της έκθεσης', 2019, 'European Red List of Trees 2019',
-        { name: 'European Red List of Trees', author: 'Rivers κ.ά. / IUCN', url: 'https://doi.org/10.2305/IUCN.CH.2019.ERL' },
+        { name: 'European Red List of Trees', author: 'Rivers κ.ά. / IUCN', url: 'https://iucn.org/resources/publication/european-red-list-trees' },
         'Παράρτημα 1. Η εγγραφή αφορά την ευρωπαϊκή στήλη, χωρίς συμπέρασμα για την Ελλάδα.'),
     ],
     legal: [{

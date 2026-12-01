@@ -148,10 +148,6 @@ export function renderSpeciesProfile(target, profile, signal) {
     line.append(sourceLink(entry.source));
     header.append(line);
   }
-  if (profile.photo) header.append(renderPhotograph(profile.photo, signal));
-  else header.append(node('p', profile.photoStatus === 'error' ? 'Η υπηρεσία φωτογραφιών δεν ήταν διαθέσιμη.'
-    : 'Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.', 'muted'));
-
   const navigation = node('nav', '', 'profile-sections');
   navigation.setAttribute('aria-label', 'Ενότητες προφίλ είδους');
   const sections = profile.sections.map(({ id, title, fields }) => {
@@ -188,5 +184,10 @@ export function renderSpeciesProfile(target, profile, signal) {
     }
     return section;
   });
-  target.replaceChildren(header, navigation, ...sections);
+  header.append(navigation);
+  if (profile.photo) header.append(renderPhotograph(profile.photo, signal));
+  else header.append(node('p', profile.photoStatus === 'error' ? 'Η υπηρεσία φωτογραφιών δεν ήταν διαθέσιμη.'
+    : 'Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.', 'muted'));
+
+  target.replaceChildren(header, ...sections);
 }

@@ -74,6 +74,9 @@ async function checkViewport(browser, width, height) {
     delay = false;
     await triggering.click();
     await find('.profile-header h4').getByText('Synthetic fixture').waitFor();
+    await find('#species-profile-title:focus').waitFor();
+    await page.keyboard.press('Tab');
+    await find('.profile-back:focus').waitFor();
     await find('.species-profile').getByText('Δεν υπάρχει επαληθευμένη ελληνική ονομασία.').waitFor();
     await find('.species-profile').getByText('Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.').waitFor();
     await find('.profile-sections').getByRole('link', { name: 'Μορφολογία' }).click();
@@ -103,6 +106,15 @@ async function checkViewport(browser, width, height) {
     await find('#speciesList [data-profile-key="5231190"]').click();
     await find('.profile-header img:visible').waitFor();
     assert.match(await find('.profile-header figcaption').innerText(), /Tony Alter.*CC BY 2.0/);
+    const profileRegion = page.getByRole('region', { name: 'Πληροφορίες είδους' });
+    const sectionMenu = profileRegion.getByRole('navigation', { name: 'Ενότητες προφίλ είδους' });
+    const photo = profileRegion.getByRole('img', { name: 'Φωτογραφία αρσενικού Passer domesticus' });
+    assert.ok((await sectionMenu.boundingBox()).y < (await photo.boundingBox()).y);
+    assert.ok((await find('.profile-back').boundingBox()).height >= 44);
+    const sectionLinks = await sectionMenu.getByRole('link').all();
+    assert.equal(sectionLinks.length, 6);
+    for (const link of sectionLinks) assert.ok((await link.boundingBox()).height >= 44);
+    assert.equal(await find('.profile-content').evaluate(element => element.scrollWidth === element.clientWidth), true);
     await find('.species-profile').getByText(/Μήκος 15–17 cm και μάζα 27–30 g/).waitFor();
     await find('.species-profile').getByText(/Βόρεια Αμερική · οδηγός Cornell/).first().waitFor();
     await find('.profile-header').getByText(/Εναλλακτική ονομασία: Σπιτοσπουργίτι/).waitFor();
@@ -117,6 +129,11 @@ async function checkViewport(browser, width, height) {
     await find('.profile-header h4').getByText('Quercus robur').waitFor();
     await find('#species-profile-morphology').getByText('Μεγάλο, μακρόβιο φυλλοβόλο δέντρο.').waitFor();
     await find('#species-profile-distribution').getByText(/Παράρτημα I · τύπος οικοτόπου 91F0/).waitFor();
+    const oakProtection = find('#species-profile-distribution');
+    assert.equal(await oakProtection.getByRole('link', { name: 'The IUCN Red List of Threatened Species' }).getAttribute('href'),
+      'https://powo.science.kew.org/taxon/304293-2/general-information');
+    assert.equal(await oakProtection.getByRole('link', { name: 'European Red List of Trees' }).getAttribute('href'),
+      'https://iucn.org/resources/publication/european-red-list-trees');
     await find('#species-profile-morphology').getByText(/Δεν υπάρχουν ακόμη διαθέσιμα/).first().waitFor();
     await find('.profile-back').click();
     await find('#taxonomyQuery').fill('Boletus edulis');

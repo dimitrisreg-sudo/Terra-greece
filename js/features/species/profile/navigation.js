@@ -10,8 +10,8 @@ export function bindSpeciesProfile(content, explorer) {
   panel.hidden = true;
   panel.setAttribute('aria-labelledby', 'species-profile-title');
   panel.innerHTML = `
-    <button type="button" class="profile-back">← Επιστροφή στην Εξερεύνηση</button>
     <h3 id="species-profile-title" tabindex="-1">Πληροφορίες είδους</h3>
+    <button type="button" class="profile-back">← Επιστροφή στην Εξερεύνηση</button>
     <p class="profile-status muted" role="status"></p>
     <div class="profile-content"></div>`;
   const heading = panel.querySelector('h3');
