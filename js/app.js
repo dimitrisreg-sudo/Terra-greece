@@ -1,3 +1,7 @@
+import { createPlaceController } from './features/favorites/controller.js';
+import { createPlaceStorage } from './features/favorites/storage.js';
+import { createPlaceLayer } from './features/favorites/layer.js';
+import { renderPlacePanel } from './features/favorites/panel.js';
 import { createMeasurementController } from './features/measurements/controller.js';
 import { createMeasurementLayer } from './features/measurements/layer.js';
 import { renderMeasurementPanel } from './features/measurements/panel.js';
@@ -46,13 +50,17 @@ function boot() {
     const measurements = createMeasurementController();
     const isMeasuring = () => measurements.state().active;
     createMeasurementLayer(leaflet, map, measurements);
+    const places = createPlaceController(createPlaceStorage());
+    const placeLayer = createPlaceLayer(leaflet, map, places, layers);
+    const ownsMapClick = () => isMeasuring() || places.state().picking || placeLayer.privateView;
     let trailWorkspace;
     bindLocation(leaflet, map, options => navigation.openSpecies(options),
-      () => !isMeasuring() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition);
-    const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), isMeasuring);
+      () => !ownsMapClick() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition,
+      (point, trigger) => navigation.openFavorites(point, trigger));
+    const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), ownsMapClick);
     const species = createSpeciesPanel(layers);
     const trailLayer = createTrailLayer(leaflet, map, key => {
-      if (isMeasuring()) return;
+      if (ownsMapClick()) return;
       navigation.openTrails();
       trailWorkspace?.showMapped();
       trails.select(key);
@@ -73,7 +81,8 @@ function boot() {
         navigation.openTrails();
         trailWorkspace.showPlanner();
       }
-    }, isMeasuring), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive));
+    }, ownsMapClick), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive),
+    (panel, point) => renderPlacePanel(panel, places, placeLayer, map, point));
   } catch (error) {
     showFatalError(error);
   }
