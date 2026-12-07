@@ -21,7 +21,7 @@ import { createRouteLayer } from './features/routes/route-layer.js';
 import { renderTrailsWorkspace } from './features/routes/trails-workspace.js';
 import { createGpsLayer } from './features/gps/gps-layer.js';
 import { renderGuidancePanel } from './features/gps/guidance-panel.js';
-import { createMap, resetMapView } from './map/create-map.js';
+import { createMap } from './map/create-map.js';
 import { createLayerController } from './map/layer-controller.js';
 import { bindNavigation } from './ui/navigation.js';
 
@@ -58,7 +58,7 @@ function boot() {
     const placeLayer = createPlaceLayer(leaflet, map, places, layers);
     const ownsMapClick = () => isMeasuring() || places.state().picking || placeLayer.privateView;
     let trailWorkspace;
-    bindLocation(leaflet, map, options => navigation.openSpecies(options),
+    bindLocation(leaflet, map,
       () => !ownsMapClick() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition,
       (point, trigger) => navigation.openFavorites(point, trigger));
     const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), ownsMapClick, registry.refresh);
@@ -80,7 +80,7 @@ function boot() {
         trailWorkspace.showPlanner();
       }
     }, ownsMapClick, registry, () => layers.privateView);
-    const navigation = bindNavigation(species, () => resetMapView(map), panel => {
+    const navigation = bindNavigation(species, panel => {
       trailWorkspace = renderTrailsWorkspace(panel, body => renderTrailPanel(body, trails, loadTrailElevation),
         routeEditor, routeLayer, loadTrailElevation);
       return () => {

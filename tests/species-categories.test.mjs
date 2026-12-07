@@ -32,7 +32,7 @@ test('Greek category catalog has three compatible roots, distinct ids and verifi
   assert.equal(kingdomCategory('5').id, 'fungi');
   assert.equal(kingdomCategory().id, 'fauna');
   assert.equal(categories.boletes.coverage, 'awaiting');
-  assert.equal(categories['broadleaf-trees'].coverage, 'awaiting');
+  assert.equal(categories['broadleaf-trees'].coverage, 'partial');
   assert.ok(categories['diurnal-raptors'].query.taxonKeys.includes(GBIF_TAXA.Accipitriformes));
   assert.ok(categories.waterbirds.query.taxonKeys.includes(GBIF_TAXA.Pandionidae));
   assert.ok(categories['other-birds'].query.excludedTaxonKeys.includes(GBIF_TAXA.Pandionidae));

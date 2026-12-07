@@ -40,7 +40,7 @@ async function check(browser, width, height) {
       const target = new URL(request.url());
       if (target.origin === new URL(url).origin) return route.fallback();
       remote.push({ target, type: request.resourceType() });
-      if (target.hostname === 'overpass-api.de') return route.fulfill({ json: trail });
+      if (target.hostname === 'ovp.dresel.systems') return route.fulfill({ json: trail });
       if (target.hostname === 'api.gbif.org') {
         return route.fulfill({ json: target.pathname.endsWith('/parents') ? [{ key: 1 }] : { results: [species], endOfRecords: true } });
       }
@@ -190,7 +190,7 @@ async function check(browser, width, height) {
     assert.deepEqual(await gps(), [1, 0]);
     await find('stopGps').click();
     assert.deepEqual(await gps(), [1, 1]);
-    assert.equal(remote.filter(({ target }) => target.hostname === 'overpass-api.de').length, 1);
+    assert.equal(remote.filter(({ target }) => target.hostname === 'ovp.dresel.systems').length, 1);
     assert.ok(remote.every(({ target }) => !/\/occurrence(?:\/|$)/.test(target.pathname)));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);

@@ -179,7 +179,7 @@ async function check(browser, width, height) {
     await el('measureResult').getByText(/1 κορυφές/).waitFor();
     await nav('btnSpecies');
     assert.equal(await el('speciesSearch').inputValue(), 'Passer');
-    assert.ok(remote.every(target => !/\/occurrence(?:\/|$)/.test(target.pathname) && target.hostname !== 'overpass-api.de'));
+    assert.ok(remote.every(target => !/\/occurrence(?:\/|$)/.test(target.pathname) && target.hostname !== 'ovp.dresel.systems'));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally { await context.close(); }

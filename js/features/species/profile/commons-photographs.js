@@ -8,13 +8,15 @@ const photographs = new Map([
 ]);
 
 export function commonsPhotograph(subject, signal) {
-  signal.throwIfAborted();
+  signal?.throwIfAborted();
   const row = photographs.get(Number(subject.key));
   if (!row || row[0] !== subject.name) return undefined;
   const [scientificName, file, directory, width, height, creator, licensePath, license, alt] = row;
   const encoded = encodeURIComponent(file).replace(/[()]/g, char => char === '(' ? '%28' : '%29');
   return {
-    speciesKey: String(subject.key), scientificName, verified: 'verified', creator, license, alt, width, height,
+    speciesKey: String(subject.key), scientificName, verified: 'verified', reviewStatus: 'approved', creator, license, alt, width, height,
+    imageUrl: `https://upload.wikimedia.org/wikipedia/commons/${directory}/${encoded}`,
+    matchingEvidence: 'Ελεγμένο αρχείο Wikimedia Commons και ακριβής αποδεκτή ταυτότητα GBIF',
     url: `https://thumb.wikimedia.org/wikipedia/commons/thumb/${directory}/${encoded}/${width}px-${encoded}`,
     licenseUrl: 'https://creativecommons.org/licenses/' + licensePath + '/',
     source: { name: 'Wikimedia Commons · ' + file.replaceAll('_', ' '),

@@ -56,6 +56,14 @@ function awaiting(id, label, note) {
   return { id, label, note, coverage: 'awaiting' };
 }
 
+function growthForm(id, label) {
+  return {
+    id, label, coverage: 'partial',
+    note: 'Μόνο είδη με καταγεγραμμένη μορφή ανάπτυξης στο WCVP.',
+    query: { taxonKey: '6', form: id },
+  };
+}
+
 export const SPECIES_CATEGORIES = [
   kingdom('fauna', 'Πανίδα', 'Όλη η πανίδα', 'Animalia', [
     mapped('birds', 'Πτηνά', ['Aves'], { selectLabel: 'Όλα τα πτηνά', children: [
@@ -103,9 +111,9 @@ export const SPECIES_CATEGORIES = [
   ]),
   kingdom('flora', 'Χλωρίδα', 'Όλη η χλωρίδα', 'Plantae', [
     mapped('conifers', 'Κωνοφόρα', ['Pinopsida']),
-    awaiting('broadleaf-trees', 'Πλατύφυλλα δέντρα', 'Απαιτούνται στοιχεία μορφής ανάπτυξης ανά είδος.'),
-    awaiting('shrubs', 'Θάμνοι', 'Απαιτούνται στοιχεία μορφής ανάπτυξης ανά είδος.'),
-    awaiting('herbs', 'Ποώδη φυτά', 'Απαιτούνται στοιχεία μορφής ανάπτυξης ανά είδος.'),
+    growthForm('broadleaf-trees', 'Πλατύφυλλα δέντρα'),
+    growthForm('shrubs', 'Θάμνοι'),
+    growthForm('herbs', 'Ποώδη φυτά'),
     mapped('ferns', 'Φτέρες', ['Polypodiopsida'], {
       exclude: ['Equisetales'], note: 'Χρησιμοποιείται η κλάση Polypodiopsida, με εξαίρεση τα ιππουριδοειδή (Equisetales).',
     }),
@@ -122,4 +130,17 @@ export const SPECIES_CATEGORIES = [
 
 export function kingdomCategory(taxonKey) {
   return SPECIES_CATEGORIES.find(category => category.query.taxonKey === String(taxonKey)) ?? SPECIES_CATEGORIES[0];
+}
+
+const groupsByCategory = new Map();
+for (const root of SPECIES_CATEGORIES) {
+  function collect(category) {
+    groupsByCategory.set(category.id, root.id);
+    category.children?.forEach(collect);
+  }
+  collect(root);
+}
+
+export function catalogueGroup(category) {
+  return groupsByCategory.get(category.id);
 }

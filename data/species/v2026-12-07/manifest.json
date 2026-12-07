@@ -1,0 +1,146 @@
+{
+  "version": "v2026-12-07",
+  "country": "GR",
+  "sources": {
+    "ebird": {
+      "dataset": "4fa7b334-ce0d-4e88-aaae-2e0c138d049e",
+      "title": "EOD – eBird Observation Dataset",
+      "doi": "10.15468/aomfnb",
+      "version": "2026-10-27T13:05:35.448+00:00",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "scope": "GR"
+    },
+    "ebcc": {
+      "dataset": "c779b049-28f3-4daf-bbf4-0a40830819b6",
+      "title": "EBCC Atlas of European Breeding Birds",
+      "doi": "10.15468/adtfvf",
+      "version": "1.3",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "scope": "GR"
+    },
+    "nhm": {
+      "dataset": "7e380070-f762-11e1-a439-00145eb45e9a",
+      "title": "Natural History Museum (London) Collection Specimens",
+      "doi": "10.5519/qd.njtl6pgb",
+      "version": "2026-12-03T23:39:30.290+00:00",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "scope": "GR"
+    },
+    "mnhn": {
+      "dataset": "217b0d4f-c87e-4063-b6c5-78277e40e866",
+      "title": "The reptiles and amphibians collection (RA) of the Muséum national d'Histoire Naturelle (MNHN - Paris)",
+      "doi": "10.15468/whdzq3",
+      "version": "55.424",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "scope": "GR"
+    },
+    "luomus-lepw": {
+      "dataset": "fae78c10-321e-4c11-ba55-e651cc8c4cdb",
+      "title": "Lepidoptera World (Luomus) (LEPW)",
+      "doi": "10.15468/mcarqb",
+      "version": "20261204",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "scope": "GR"
+    },
+    "luomus-pc": {
+      "dataset": "2a1034af-7400-4e8c-b21b-3837926a9682",
+      "title": "Coleoptera Palaearctic (Luomus) (PC)",
+      "doi": "10.15468/vvf3sv",
+      "version": "20261204",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "scope": "GR"
+    },
+    "kew-gr-specimens": {
+      "dataset": "2e8ab72b-5931-4e04-b8ff-e1fb61305d17",
+      "title": "Royal Botanic Gardens, Kew - Fungarium Specimens",
+      "doi": "10.15468/ngrz4b",
+      "version": "2026-12-03T19:17:24.804+00:00",
+      "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
+      "scope": "GR"
+    },
+    "berlin-lichens": {
+      "dataset": "85739778-f762-11e1-a439-00145eb45e9a",
+      "title": "Lichens at Herbarium Berolinense, Berlin (B)",
+      "doi": "10.15468/gmyyyu",
+      "version": "2026-09-09T12:11:45.306+00:00",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "scope": "GR"
+    },
+    "wcvp-2026-06-04": {
+      "doi": "10.15468/6h8ucr",
+      "license": "CC BY 4.0",
+      "version": "2026-06-04",
+      "scope": "TDWG:GRC and KRI"
+    },
+    "griis-1.3": {
+      "doi": "10.15468/td6afd",
+      "license": "CC BY 4.0",
+      "version": "1.3",
+      "scope": "GR / PRESENT"
+    },
+    "eoe": {
+      "url": "https://ornithologiki.gr/el/ta-poulia-ths-elladas/katalogos-ton-poulion-tis-elladas",
+      "license": "No stated open licence; individual factual names only",
+      "version": "2026-12-07",
+      "scope": "GR"
+    },
+    "wcvp": {
+      "doi": "10.15468/6h8ucr",
+      "license": "CC BY 4.0",
+      "version": "2026-06-10",
+      "scope": "GR / inherited reviewed rows"
+    },
+    "griis": {
+      "doi": "10.15468/td6afd",
+      "license": "CC BY 4.0",
+      "version": "1.3",
+      "scope": "GR / inherited reviewed row"
+    },
+    "kew": {
+      "doi": "10.15468/ngrz4b",
+      "license": "CC BY 4.0",
+      "version": "2026-12-03",
+      "scope": "GR / inherited reviewed rows"
+    },
+    "greek-names": {
+      "doi": "10.48580/dgyy9",
+      "license": "CC BY 4.0",
+      "version": "2026-09-21",
+      "scope": "vernacular names only"
+    },
+    "backbone": {
+      "doi": "10.15468/39omei",
+      "license": "CC BY 4.0",
+      "version": "2023-08-28",
+      "scope": "taxonomy only"
+    }
+  },
+  "files": {
+    "fauna": {
+      "species": 1922,
+      "greekNames": 15,
+      "bytes": 382837,
+      "sha256": "10e93da030495b01440438eb7cb49b992ee4a82eb99b9e87653e8f13582ba137"
+    },
+    "flora": {
+      "species": 6066,
+      "greekNames": 4,
+      "bytes": 1829801,
+      "sha256": "35891fb9942b4d127b09dab0ce16c8f9b6b5b0a76eea743e867b97059ca7e711"
+    },
+    "fungi": {
+      "species": 1648,
+      "greekNames": 1,
+      "bytes": 422258,
+      "sha256": "28f582b24adb8a3e601de90e1762304955963144be73a27bfc22d48f78c078e0"
+    }
+  },
+  "inputSha256": {
+    "wcvp": "6ff1e084d7e1de5bce526a9952c96fbb0f13b4f2c615b0fc30c055f88bfb5483",
+    "backbone": "fde017e1315b4ae6fc1e1bae79f9cfd234b8ba40f6f4fb5ac031084a3b1763f0",
+    "griis": "edeb42673362532ec7facb47bb8a5ada9744c70a4de95d4999228b2b80a7165d",
+    "crosswalk": "220812d02172ad9157b870ec166370885b308e4f96a2be21a743360b1f8c14f5",
+    "aggregates": "2faabdcc3e858c170100fd9eedd974a28142328adff148747767d51ccb1a9264",
+    "greekNames": "98027b42bce0973ef54b9937f786ad448f9b253932da6b5ef0cfe1b46f598784"
+  }
+}

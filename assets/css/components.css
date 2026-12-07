@@ -42,7 +42,6 @@
 .nav-icon { flex: 0 0 24px; text-align: center; font-size: 1.25rem; line-height: 1; }
 .nav-future { color: var(--muted); }
 .nav-future small { display: block; font-weight: 500; }
-.nav-map-actions { display: grid; gap: 4px; padding-top: 7px; border-top: 1px solid var(--line); }
 .nav-button:hover, .close:hover, .entry:hover { background: var(--paper); border-color: var(--olive); }
 .nav-button[aria-expanded="true"]:not(#menuToggle) { background: var(--forest); color: var(--white); }
 .rail .nav-button {
@@ -602,3 +601,12 @@
 .layer-manager p { margin: .25rem 0; }
 .layer-manager .option { min-height: 44px; margin: 0; }
 .layer-manager .muted { overflow-wrap: anywhere; }
+
+.compact-location { margin: 0; }
+.compact-location dt { font-weight: 700; }
+.compact-location dd { margin: .15rem 0 .65rem; overflow-wrap: anywhere; }
+.compact-sources { font-size: .88rem; }
+.species-card { display: grid; gap: .2rem; min-width: 0; padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; overflow-wrap: anywhere; }
+.species-card img { width: 100%; height: auto; max-height: 12rem; object-fit: contain; }
+.species-card details { font-size: .85rem; }
+#speciesList { display: grid; gap: .45rem; }

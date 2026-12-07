@@ -1,0 +1,45 @@
+import { normalizeName } from '../../services/gbif-taxonomy.js';
+
+export const missingGreekName = 'Δεν υπάρχει επαληθευμένη ελληνική ονομασία.';
+export const catalogueVersion = 'v2026-12-07';
+export const catalogueGroups = ['fauna', 'flora', 'fungi'];
+const loads = new Map();
+const alphabetical = new Intl.Collator('el', { sensitivity: 'base' });
+const label = item => item.commonName || item.name;
+const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
+
+export function indexGreekSpecies(rows) {
+  return rows.map(([key, name, commonName, sources, lineage, synonyms, forms]) => ({
+    key, name, commonName, sources, lineage, synonyms, forms,
+    terms: [name, commonName, ...synonyms].filter(Boolean).map(normalizeName),
+    curated: sources.some(source => curated.has(source)),
+  })).sort((a, b) => Number(b.curated) - Number(a.curated)
+    || alphabetical.compare(label(a), label(b)) || alphabetical.compare(a.name, b.name));
+}
+
+export function loadGreekSpecies(group) {
+  if (!catalogueGroups.includes(group)) throw new TypeError('Unknown Greek catalogue group');
+  if (!loads.has(group)) {
+    const url = new URL(`../../../data/species/${catalogueVersion}/${group}.json`, import.meta.url);
+    loads.set(group, fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error('Species catalogue HTTP ' + response.status);
+        return response.json();
+      })
+      .then(indexGreekSpecies)
+      .catch(error => { loads.delete(group); throw error; }));
+  }
+  return loads.get(group);
+}
+
+export function inGreekCategory(item, category) {
+  return (!category.form || item.forms.includes(category.form))
+    && (category.taxonKeys ?? [category.taxonKey]).some(key => item.lineage.includes(Number(key)))
+    && !category.excludedTaxonKeys?.some(key => item.lineage.includes(Number(key)));
+}
+
+export function searchGreekSpecies(index, category, query = '') {
+  const term = normalizeName(query);
+  return index.filter(item => (!category || inGreekCategory(item, category))
+    && (!term || item.terms.some(name => name.includes(term))));
+}

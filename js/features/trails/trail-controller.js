@@ -6,7 +6,7 @@ export function createTrailController({ map, layer, loadTrails }) {
   let request;
   const listeners = new Set();
   const state = { enabled: false, records: [], selected: undefined, limited: false, status: 'idle' };
-  const snapshot = () => ({ ...state, area, previousArea: Boolean(displayedArea && displayedArea !== area) });
+  const snapshot = () => ({ ...state, area, zoom: map.getZoom(), previousArea: Boolean(displayedArea && displayedArea !== area) });
   const publish = () => listeners.forEach(callback => callback(snapshot()));
 
   function cancel() {
