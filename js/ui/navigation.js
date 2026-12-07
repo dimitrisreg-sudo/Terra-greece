@@ -37,7 +37,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps, renderGis) {
+export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps, renderGis, renderMeasurements) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -51,8 +51,10 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   let disposePanel;
   let panelTrigger;
   let retainedSpecies;
+  let retainedGps;
   const speciesButton = document.getElementById('btnSpecies');
   const trailsButton = document.getElementById('btnTrails');
+  const measurementsButton = document.getElementById('btnMeasurements');
   const gpsButton = document.getElementById('btnLocate');
 
   function syncNavigation() {
@@ -94,7 +96,15 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   }
 
   function openPanel(button, label, render, trigger) {
-    closePanel(false, button === trailsButton || button === gpsButton);
+    if (button === measurementsButton && activeButton === gpsButton && disposePanel?.isTracking?.()) {
+      retainedGps = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
+      retainedGps.dispose.pauseFollow();
+      disposePanel = undefined;
+    } else if (button !== measurementsButton) {
+      retainedGps?.dispose();
+      retainedGps = undefined;
+    }
+    closePanel(false, button === trailsButton || button === gpsButton || button === measurementsButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
@@ -125,6 +135,7 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   const panels = [
     ['btnBase', 'Υπόβαθρο χάρτη', panel => renderBasemaps(panel, layers)],
     ['btnLayers', 'Θεματικές ενότητες', panel => { renderOverlays(panel, layers); return renderGis(panel); }],
+    ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, Boolean(retainedGps))],
     ['btnAbout', 'Πληροφορίες', renderAbout],
   ];
   for (const [id, label, render] of panels) {
@@ -148,23 +159,40 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
     if (!desktop.matches && focusInLinks) menu.focus();
   });
 
-  document.getElementById('closeSheet').addEventListener('click', () => closePanel(true));
+  function openGps() {
+    if (activeButton === gpsButton) return;
+    const saved = retainedGps;
+    retainedGps = undefined;
+    openPanel(gpsButton, 'Η θέση μου', panel => {
+      if (!saved) return renderGps(panel);
+      panel.append(saved.body);
+      return saved.dispose;
+    }, gpsButton);
+    if (saved) content.scrollTop = saved.scrollTop;
+  }
+
+  function exitPanel() {
+    if (activeButton === measurementsButton && retainedGps) openGps();
+    else closePanel(true);
+  }
+
+  document.getElementById('closeSheet').addEventListener('click', exitPanel);
   document.getElementById('btnHome').addEventListener('click', () => {
+    retainedGps?.dispose();
+    retainedGps = undefined;
     closePanel();
     collapseMobileMenu(true);
     resetView();
   });
   document.getElementById('pin').addEventListener('click', () => {
-    if (!desktop.matches) closePanel();
+    if (!desktop.matches) exitPanel();
     collapseMobileMenu();
   }, { capture: true });
-  gpsButton.addEventListener('click', () => {
-    if (activeButton !== gpsButton) openPanel(gpsButton, 'Η θέση μου', renderGps, gpsButton);
-  });
+  gpsButton.addEventListener('click', openGps);
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (menuOpen) collapseMobileMenu(true);
-    else if (!sheet.hidden && (!desktop.matches || !document.getElementById('info').contains(document.activeElement))) closePanel(true);
+    else if (!sheet.hidden && (!desktop.matches || !document.getElementById('info').contains(document.activeElement))) exitPanel();
     else return;
     event.preventDefault();
   });

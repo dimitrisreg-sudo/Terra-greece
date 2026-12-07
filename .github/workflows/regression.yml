@@ -2,7 +2,7 @@ name: Terra Greece regression
 
 on:
   push:
-    branches: [feature/phase-5-species-profiles, feature/phase-6-trails, feature/phase-6-elevation, feature/phase-6-route-planner, feature/phase-6-gps, feature/phase-6-gis-import, feature/phase-6-gis-stabilization]
+    branches: [feature/phase-5-species-profiles, feature/phase-6-trails, feature/phase-6-elevation, feature/phase-6-route-planner, feature/phase-6-gps, feature/phase-6-gis-import, feature/phase-6-gis-stabilization, feature/phase-7-measurements]
   pull_request:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [species-profile, occurrence-modes, trails, trail-elevation, route-planner, gps-guidance, gis-import, gis-stabilization]
+        suite: [species-profile, occurrence-modes, trails, trail-elevation, route-planner, gps-guidance, gis-import, gis-stabilization, measurements]
     env:
       TERRA_TEST_URL: http://127.0.0.1:8798/Terra-greece/
     steps:
