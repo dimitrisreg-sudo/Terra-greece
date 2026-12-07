@@ -1,3 +1,4 @@
+import { createGisPanel } from './features/gis/panel.js';
 import { bindLocation } from './features/location/location.js';
 import { createSpeciesPanel } from './features/species/species.js';
 import { createOverpassProvider } from './features/trails/overpass.js';
@@ -58,7 +59,7 @@ function boot() {
         trailWorkspace.dispose();
         trailWorkspace = undefined;
       };
-    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor));
+    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor), createGisPanel(leaflet, map));
   } catch (error) {
     showFatalError(error);
   }
