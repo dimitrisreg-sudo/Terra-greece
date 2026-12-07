@@ -1,30 +1,5 @@
 import { CORINE_SOURCE, ELEVATION_SOURCE, ERA5_SOURCE, GBIF_SOURCE,
   GEOLOGY_SOURCE, KOPPEN_SOURCE, SOIL_SOURCE } from '../features/location/fields.js';
-import { BASEMAPS } from '../map/layer-catalog.js';
-
-function renderBasemaps(content, layers) {
-  const options = Object.entries(BASEMAPS).map(([key, { name }]) => {
-    const checked = layers.basemapKey === key ? 'checked' : '';
-    return `<label class="option"><input type="radio" name="base" value="${key}" ${checked}>${name}</label>`;
-  }).join('');
-  content.innerHTML = `${options}<p class="muted">Ο γεωλογικός χάρτης είναι χαρτογραφική σύνθεση και η κάλυψή του ενδέχεται να διαφέρει ανά περιοχή.</p>`;
-  for (const input of content.querySelectorAll('input')) {
-    input.onchange = () => layers.setBasemap(input.value);
-  }
-}
-
-function renderOverlays(content, layers) {
-  const geologyChecked = layers.hasOverlay('geology') ? 'checked' : '';
-  const observationsChecked = layers.hasOverlay('observations') ? 'checked' : '';
-  content.innerHTML = `
-    <label class="option"><input id="geocheck" type="checkbox" ${geologyChecked}> Γεωλογία πάνω στο υπόβαθρο</label>
-    <label class="option"><input id="obscheck" type="checkbox" ${observationsChecked}> Κελιά καταγραφών επιλεγμένου είδους</label>
-    <p class="muted">Οι γεωλογικοί σχηματισμοί προέρχονται από Macrostrat. Οι καταγραφές ειδών από GBIF δεν αποτελούν εκτιμήσεις πληθυσμών.</p>
-  `;
-  content.querySelector('#geocheck').onchange = event => layers.setOverlay('geology', event.target.checked);
-  content.querySelector('#obscheck').onchange = event => layers.setOverlay('observations', event.target.checked);
-}
-
 function renderAbout(content) {
   content.innerHTML = `
     <p>Διαδραστικός επιστημονικός άτλαντας του φυσικού περιβάλλοντος της Ελλάδας.</p>
@@ -37,7 +12,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps, renderGis, renderMeasurements, renderFavorites) {
+export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -52,10 +27,14 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   let panelTrigger;
   let retainedSpecies;
   let retainedGps;
+  let retainedFavorites;
   const speciesButton = document.getElementById('btnSpecies');
   const trailsButton = document.getElementById('btnTrails');
   const measurementsButton = document.getElementById('btnMeasurements');
   const favoritesButton = document.getElementById('btnFavorites');
+  const layerButton = document.getElementById('btnLayers');
+  const baseButton = document.getElementById('btnBase');
+  const isLayerPanel = button => button === layerButton || button === baseButton;
   const gpsButton = document.getElementById('btnLocate');
 
   function syncNavigation() {
@@ -97,15 +76,24 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   }
 
   function openPanel(button, label, render, trigger) {
-    if (button === measurementsButton && activeButton === gpsButton && disposePanel?.isTracking?.()) {
+    const managing = isLayerPanel(button);
+    if ((button === measurementsButton || managing) && activeButton === gpsButton && disposePanel?.isTracking?.()) {
       retainedGps = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
       retainedGps.dispose.pauseFollow();
       disposePanel = undefined;
-    } else if (button !== measurementsButton) {
+    } else if (button !== measurementsButton && !managing) {
       retainedGps?.dispose();
       retainedGps = undefined;
     }
-    closePanel(false, button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton);
+    if (managing && activeButton === favoritesButton) {
+      retainedFavorites = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop, trigger: panelTrigger };
+      retainedFavorites.dispose.pausePicking();
+      disposePanel = undefined;
+    } else if (!managing) {
+      retainedFavorites?.dispose();
+      retainedFavorites = undefined;
+    }
+    closePanel(false, managing || button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
@@ -130,7 +118,15 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   }
 
   function openFavorites(point, trigger) {
-    openPanel(favoritesButton, 'Αγαπημένα', panel => renderFavorites(panel, point), trigger);
+    const saved = retainedFavorites;
+    retainedFavorites = undefined;
+    if (point) saved?.dispose();
+    openPanel(favoritesButton, 'Αγαπημένα', panel => {
+      if (!saved || point) return renderFavorites(panel, point);
+      panel.append(saved.body);
+      return saved.dispose;
+    }, trigger ?? saved?.trigger);
+    if (saved && !point) content.scrollTop = saved.scrollTop;
     if (point) content.querySelector('#placeName')?.focus();
   }
   favoritesButton.addEventListener('click', () => openFavorites());
@@ -140,8 +136,8 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   }
 
   const panels = [
-    ['btnBase', 'Υπόβαθρο χάρτη', panel => renderBasemaps(panel, layers)],
-    ['btnLayers', 'Θεματικές ενότητες', panel => { renderOverlays(panel, layers); return renderGis(panel); }],
+    ['btnBase', 'Υπόβαθρο χάρτη', panel => renderLayers(panel, true)],
+    ['btnLayers', 'Θεματικές ενότητες', panel => renderLayers(panel, false)],
     ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, Boolean(retainedGps))],
     ['btnAbout', 'Πληροφορίες', renderAbout],
   ];
@@ -179,7 +175,8 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   }
 
   function exitPanel() {
-    if (activeButton === measurementsButton && retainedGps) openGps();
+    if (isLayerPanel(activeButton) && retainedFavorites) openFavorites();
+    else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && retainedGps) openGps();
     else closePanel(true);
   }
 
@@ -187,6 +184,8 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   document.getElementById('btnHome').addEventListener('click', () => {
     retainedGps?.dispose();
     retainedGps = undefined;
+    retainedFavorites?.dispose();
+    retainedFavorites = undefined;
     closePanel();
     collapseMobileMenu(true);
     resetView();

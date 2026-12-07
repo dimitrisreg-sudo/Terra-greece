@@ -595,3 +595,10 @@
 .personal-places-panel #placeList { margin: 0; padding: 0; list-style: none; }
 #saveScientificPlace { box-sizing: border-box; width: calc(100% - 1.3rem); margin: 0 .65rem .35rem; min-height: 44px; }
 #placeStatus:empty, #placeDetails:empty { display: none; }
+
+.layer-manager { display: grid; gap: .6rem; }
+.layer-manager fieldset { min-width: 0; margin: 0; padding: .5rem; border: 1px solid var(--border, #b9c3b4); }
+.layer-manager legend { font-weight: 700; }
+.layer-manager p { margin: .25rem 0; }
+.layer-manager .option { min-height: 44px; margin: 0; }
+.layer-manager .muted { overflow-wrap: anywhere; }

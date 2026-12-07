@@ -1,3 +1,6 @@
+import { createLayerRegistry } from './map/layer-registry.js';
+import { registerWorkspaceLayers } from './map/register-workspace-layers.js';
+import { renderLayerManager } from './ui/layer-manager.js';
 import { createPlaceController } from './features/favorites/controller.js';
 import { createPlaceStorage } from './features/favorites/storage.js';
 import { createPlaceLayer } from './features/favorites/layer.js';
@@ -44,9 +47,10 @@ function boot() {
     }
 
     const map = createMap(leaflet);
-    const layers = createLayerController(leaflet, map);
+    const registry = createLayerRegistry();
+    const layers = createLayerController(leaflet, map, registry);
     const routeEditor = createRouteEditor();
-    const gpsLayer = createGpsLayer(leaflet, map, layers);
+    const gpsLayer = createGpsLayer(leaflet, map, layers, registry.refresh);
     const measurements = createMeasurementController();
     const isMeasuring = () => measurements.state().active;
     createMeasurementLayer(leaflet, map, measurements);
@@ -57,7 +61,7 @@ function boot() {
     bindLocation(leaflet, map, options => navigation.openSpecies(options),
       () => !ownsMapClick() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition,
       (point, trigger) => navigation.openFavorites(point, trigger));
-    const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), ownsMapClick);
+    const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), ownsMapClick, registry.refresh);
     const species = createSpeciesPanel(layers);
     const trailLayer = createTrailLayer(leaflet, map, key => {
       if (ownsMapClick()) return;
@@ -67,21 +71,26 @@ function boot() {
     });
     const trails = createTrailController({ map, layer: trailLayer, loadTrails: createOverpassProvider() });
     const loadTrailElevation = createTrailElevationProvider();
-    const navigation = bindNavigation(layers, species, () => resetMapView(map), panel => {
-      trailWorkspace = renderTrailsWorkspace(panel, body => renderTrailPanel(body, trails, loadTrailElevation),
-        routeEditor, routeLayer, loadTrailElevation);
-      return () => {
-        trailWorkspace.dispose();
-        trailWorkspace = undefined;
-      };
-    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor), createGisPanel(leaflet, map, async model => {
+    registerWorkspaceLayers(registry, { trails, routeEditor, routeLayer, gpsLayer, measurements, places });
+    const renderGis = createGisPanel(leaflet, map, async model => {
       if (routeEditor.state().metrics.count
         && !window.confirm('Να αντικατασταθεί το τρέχον σχέδιο; Η αλλαγή μπορεί να αναιρεθεί.')) return;
       if (await routeEditor.import(async () => model)) {
         navigation.openTrails();
         trailWorkspace.showPlanner();
       }
-    }, ownsMapClick), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive),
+    }, ownsMapClick, registry, () => layers.privateView);
+    const navigation = bindNavigation(species, () => resetMapView(map), panel => {
+      trailWorkspace = renderTrailsWorkspace(panel, body => renderTrailPanel(body, trails, loadTrailElevation),
+        routeEditor, routeLayer, loadTrailElevation);
+      return () => {
+        trailWorkspace.dispose();
+        trailWorkspace = undefined;
+      };
+    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor),
+    (panel, basemapsOnly) => renderLayerManager(panel, registry, {
+      basemapsOnly, renderGis: basemapsOnly ? undefined : renderGis, privateView: () => layers.privateView,
+    }), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive),
     (panel, point) => renderPlacePanel(panel, places, placeLayer, map, point));
   } catch (error) {
     showFatalError(error);

@@ -1,3 +1,4 @@
+import { atlasPane } from '../../map/panes.js';
 const styles = {
   segment: { color: '#24483d', weight: 3, dashArray: '5 4', opacity: .9 },
   route: { color: '#77502a', weight: 4, opacity: .95 },
@@ -5,8 +6,7 @@ const styles = {
 };
 
 export function createTrailLayer(leaflet, map, onSelect) {
-  const pane = map.createPane('hiking-trails');
-  pane.style.zIndex = '415';
+  atlasPane(map, 'hiking-trails', true);
   const renderer = leaflet.canvas({ pane: 'hiking-trails', tolerance: 9 });
   const network = leaflet.layerGroup();
   const selection = leaflet.layerGroup();

@@ -99,8 +99,7 @@ export function renderRoutePanel(content, editor, layer, loadElevation) {
   visible.checked = layer.visible;
   visible.onchange = () => {
     layer.setVisible(visible.checked);
-    if (!visible.checked) editor.setMode('off');
-    else sync(editor.state());
+    sync(editor.state());
   };
   groupSelect.onchange = () => editor.select(Number(groupSelect.value), 0, 0);
   segmentSelect.onchange = () => editor.select(editor.state().group, Number(segmentSelect.value), 0);

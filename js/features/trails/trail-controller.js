@@ -4,9 +4,10 @@ export function createTrailController({ map, layer, loadTrails }) {
   let area = trailArea(map.getBounds(), map.getZoom());
   let displayedArea;
   let request;
-  let listener;
+  const listeners = new Set();
   const state = { enabled: false, records: [], selected: undefined, limited: false, status: 'idle' };
-  const publish = () => listener?.({ ...state, area, previousArea: Boolean(displayedArea && displayedArea !== area) });
+  const snapshot = () => ({ ...state, area, previousArea: Boolean(displayedArea && displayedArea !== area) });
+  const publish = () => listeners.forEach(callback => callback(snapshot()));
 
   function cancel() {
     request?.abort();
@@ -27,15 +28,13 @@ export function createTrailController({ map, layer, loadTrails }) {
   });
 
   return {
+    state: snapshot,
     subscribe(callback) {
-      listener = callback;
-      publish();
-      return () => {
-        if (listener !== callback) return;
-        listener = undefined;
-        cancel();
-      };
+      listeners.add(callback);
+      callback(snapshot());
+      return () => listeners.delete(callback);
     },
+    cancel() { cancel(); publish(); },
     setEnabled(enabled) {
       if (!enabled) cancel();
       state.enabled = enabled;

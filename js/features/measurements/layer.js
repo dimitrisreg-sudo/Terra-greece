@@ -1,9 +1,8 @@
+import { atlasPane } from '../../map/panes.js';
 import { displayPath, mercatorLimit } from './geodesy.js';
 
 export function createMeasurementLayer(leaflet, map, controller) {
-  const pane = map.createPane('measurements');
-  pane.style.zIndex = '445';
-  pane.style.pointerEvents = 'none';
+  atlasPane(map, 'measurements');
   const layer = leaflet.layerGroup().addTo(map);
   const options = { pane: 'measurements', interactive: false };
   function render({ active, mode, points, selected, result }) {

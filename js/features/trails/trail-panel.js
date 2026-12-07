@@ -99,5 +99,6 @@ export function renderTrailPanel(content, controller, loadElevation) {
   return () => {
     cancelElevation?.();
     unsubscribe();
+    controller.cancel();
   };
 }

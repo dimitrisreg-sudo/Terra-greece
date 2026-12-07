@@ -1,9 +1,8 @@
+import { atlasPane } from '../../map/panes.js';
 import { mercatorLimit } from '../measurements/geodesy.js';
 
 export function createPlaceLayer(leaflet, map, controller, layers) {
-  const pane = map.createPane('personal-places');
-  pane.style.zIndex = '430';
-  pane.style.pointerEvents = 'none';
+  atlasPane(map, 'personal-places');
   const group = leaflet.layerGroup().addTo(map);
   let returnView;
   let drawn;
