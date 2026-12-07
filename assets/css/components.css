@@ -42,7 +42,6 @@
 .nav-icon { flex: 0 0 24px; text-align: center; font-size: 1.25rem; line-height: 1; }
 .nav-future { color: var(--muted); }
 .nav-future small { display: block; font-weight: 500; }
-.nav-map-actions { display: grid; gap: 4px; padding-top: 7px; border-top: 1px solid var(--line); }
 .nav-button:hover, .close:hover, .entry:hover { background: var(--paper); border-color: var(--olive); }
 .nav-button[aria-expanded="true"]:not(#menuToggle) { background: var(--forest); color: var(--white); }
 .rail .nav-button {

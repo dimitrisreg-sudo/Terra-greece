@@ -1,7 +1,7 @@
 import { withRequestDeadline } from '../../services/request-signal.js';
 import { boundedTrailArea, normalizeTrails, pathLimit, routeLimit } from './trail-data.js';
 
-export const overpassEndpoint = 'https://overpass-api.de/api/interpreter';
+export const overpassEndpoint = 'https://ovp.dresel.systems/api/interpreter';
 const maxBytes = 2 * 1024 * 1024;
 
 function queryFor(bbox) {

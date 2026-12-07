@@ -160,7 +160,7 @@ async function checkViewport(browser, width, height) {
     await mode();
     await find('routeSummary').getByText(/4 σημεία/).waitFor();
     assert.deepEqual(await view(), currentView);
-    assert.ok(gbif.length > 0 && gbif.every(endpoint => endpoint.startsWith('/v1/species/')));
+    assert.deepEqual(gbif, []);
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {

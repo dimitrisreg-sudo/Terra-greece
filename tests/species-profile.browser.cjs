@@ -7,13 +7,6 @@ const url = process.env.TERRA_TEST_URL || 'http://127.0.0.1:8798/Terra-greece/';
 const vendor = path.join(__dirname, '../vendor/leaflet');
 const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
 const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
-const fox = { key: 5219243, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Vulpes vulpes', kingdom: 'Animalia' };
-const bird = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
-const oak = { key: 2878688, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Quercus robur', kingdom: 'Plantae' };
-const fungus = { key: 5954958, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Boletus edulis', kingdom: 'Fungi' };
-const fictional = { key: 990001, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED',
-  canonicalName: 'Synthetic fixture', kingdom: 'Animalia' };
-
 async function checkViewport(browser, width, height) {
   const mobile = width < 800;
   const context = await browser.newContext({ ...(mobile ? devices['iPhone 13'] : {}), viewport: { width, height } });
@@ -41,26 +34,10 @@ async function checkViewport(browser, width, height) {
       if (target.hostname === 'thumb.wikimedia.org' && target.pathname.includes('Quercus')) return route.fulfill({ status: 503 });
       if (target.hostname !== 'api.gbif.org') return route.fulfill({ contentType: 'image/png', body: tile });
       requests.push(target.pathname);
-      if (target.pathname.endsWith('/parents')) return route.fulfill({ json: [{ key: target.pathname.includes('5954958') ? 5 : 1 }] });
-      if (target.pathname.endsWith('/990001')) {
-        return route.fulfill({ json: fictional }).catch(() => {});
-      }
-      if (target.pathname.endsWith('/5231190')) return route.fulfill({ json: bird });
-      if (target.pathname.endsWith('/2878688')) return route.fulfill({ json: oak });
-      if (target.pathname.endsWith('/5219243')) return route.fulfill({ json: fox });
-      if (target.pathname.endsWith('/5954958')) return route.fulfill({ json: fungus });
-      if (target.searchParams.get('q') === 'Boletus edulis') {
-        return route.fulfill({ json: { results: [fungus] } });
-      }
-      if (target.searchParams.has('q')) {
-        return route.fulfill({ json: { results: [
-          { ...fox, key: 8141224, canonicalName: 'Canis vulpes', accepted: 'Vulpes vulpes',
-            acceptedKey: 5219243, taxonomicStatus: 'SYNONYM' },
-        ] } });
-      }
-      return route.fulfill({ json: { results: [fox, fictional, bird, oak], endOfRecords: true } });
+      return route.abort();
     });
     await page.goto(url);
+    assert.equal(await find('#pin, #btnHome, .nav-map-actions').count(), 0);
     const nav = async id => {
       if (mobile) await find('#menuToggle').click();
       await find(id).click();
@@ -84,8 +61,6 @@ async function checkViewport(browser, width, height) {
     await nav('#btnSpecies');
     await find('#loadSpecies').click();
     const card = key => find('#speciesList [data-species-key="' + key + '"]');
-    await card('990001').locator('i').getByText('Synthetic fixture').waitFor();
-    assert.equal(await card('990001').locator('strong, img, details').count(), 0);
     await card('5231190').locator('img').waitFor();
     await card('5231190').getByText('Σπιτοσπουργίτης', { exact: true }).waitFor();
     await card('5231190').locator('i').getByText('Passer domesticus').waitFor();
@@ -93,21 +68,38 @@ async function checkViewport(browser, width, height) {
     await page.keyboard.press('Enter');
     await card('5231190').getByRole('link', { name: 'CC BY 2.0' }).waitFor();
     assert.match(await card('5231190').innerText(), /Tony Alter/);
-    await card('2878688').locator('i').getByText('Quercus robur').waitFor();
-    await card('2878688').locator('img').waitFor({ state: 'detached' });
-    assert.equal(await card('2878688').locator('strong').count(), 0);
-    await find('#speciesSearch').fill('Synthetic');
+    await find('#speciesSearch').fill('ΣΠΙΤΟΣΠΟΥΡΓΙΤΗΣ');
     assert.equal(await find('#speciesList article').count(), 1);
     assert.equal(await find('[data-profile-key], .species-profile').count(), 0);
-    await find('#taxonomyQuery').fill('Canis vulpes');
-    await find('#taxonomyOptions [role=option]').first().click();
-    await find('#taxonomyResult i').getByText('Vulpes vulpes').waitFor();
-    assert.doesNotMatch(await find('#taxonomyResult').innerText(), /Canis vulpes|Ταξινομία|Βιολογία/);
+    await find('#taxonomyQuery').fill('Fringilla domestica');
+    const birdSuggestion = find('#taxonomyOptions [role=option]').first();
+    await birdSuggestion.locator('i').getByText('Passer domesticus').waitFor();
+    await birdSuggestion.getByText('Σπιτοσπουργίτης', { exact: false }).waitFor();
+    await birdSuggestion.click();
+    await find('#taxonomyResult i').getByText('Passer domesticus').waitFor();
+    await find('#taxonomyQuery').fill('Pica pica');
+    await find('#taxonomyOptions [role=option]').first().getByText('Καρακάξα', { exact: false }).waitFor();
+    await find('#taxonomyQuery').fill('Testus example');
+    await find('#taxonomyStatus').getByText(/Δεν βρέθηκε/).waitFor();
+    assert.equal(await find('#taxonomyOptions [role=option]').count(), 0);
 
-    // Select the fungi root through the existing accessible category tree.
+    await find('#speciesCategories summary').getByText('Χλωρίδα', { exact: true }).click();
+    await find('#speciesCategories input[value=flora]').check();
+    await find('#loadSpecies').click();
+    await card('2878688').locator('i').getByText('Quercus robur').waitFor();
+    await card('2878688').locator('img').waitFor({ state: 'detached' });
+    await card('2878688').getByText('Δεν υπάρχει επαληθευμένη ελληνική ονομασία.').waitFor();
+    await find('#taxonomyQuery').fill('ΠΟΥΡΝΑΡΙ');
+    const plantSuggestion = find('#taxonomyOptions [role=option]').first();
+    await plantSuggestion.locator('i').getByText('Quercus coccifera').waitFor();
+    await plantSuggestion.getByText('Πουρνάρι', { exact: false }).waitFor();
+    await plantSuggestion.click();
+    await find('#taxonomyResult i').getByText('Quercus coccifera').waitFor();
+
     await find('#speciesCategories summary').getByText('Μύκητες', { exact: true }).click();
     await find('#speciesCategories input[value=fungi]').check();
-    await find('#taxonomyQuery').fill('Boletus edulis');
+    await find('#taxonomyQuery').fill('ΒΑΣΙΛΟΜΑΝΙΤΑΡΟ');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Boletus edulis').waitFor();
     await find('#taxonomyOptions [role=option]').first().click();
     const fungi = find('#taxonomyResult .species-card');
     await fungi.locator('i').getByText('Boletus edulis').waitFor();
@@ -115,9 +107,9 @@ async function checkViewport(browser, width, height) {
     await fungi.locator('img').waitFor();
     assert.equal(await find('.atlas').evaluate(element => element.scrollWidth === element.clientWidth), true);
     assert.equal((await view())[0], start[0]);
-    assert.ok(requests.length && requests.every(value => value.startsWith('/v1/species/')));
+    assert.deepEqual(requests, []);
     assert.ok(network.every(target => ['server.arcgisonline.com', 'api.open-meteo.com', 'macrostrat.org',
-      'api.gbif.org', 'thumb.wikimedia.org'].includes(target.hostname)));
+      'thumb.wikimedia.org'].includes(target.hostname)));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {

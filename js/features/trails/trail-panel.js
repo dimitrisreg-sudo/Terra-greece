@@ -1,3 +1,4 @@
+import { minimumTrailZoom } from './trail-data.js';
 import { renderTrailElevation } from './elevation-panel.js';
 
 const unavailable = 'Μη διαθέσιμο στο OpenStreetMap';
@@ -63,7 +64,9 @@ export function renderTrailPanel(content, controller, loadElevation) {
     const resultLabel = state.records.length
       ? `${state.records.length} χαρτογραφημένα στοιχεία.` : 'Δεν επιστράφηκαν χαρτογραφημένα στοιχεία.';
     const advice = state.enabled
-      ? (state.area ? 'Αναζήτησε στην περιοχή που βλέπεις.' : 'Μεγέθυνε τον χάρτη για αναζήτηση σε μικρότερη περιοχή.')
+      ? (state.area ? 'Αναζήτησε στην περιοχή που βλέπεις.' : state.zoom < minimumTrailZoom
+        ? 'Μεγέθυνε τον χάρτη για αναζήτηση σε μικρότερη περιοχή (ζουμ 13 ή περισσότερο).'
+        : 'Η έκταση προβολής είναι εκτός των ορίων αναζήτησης. Μεγέθυνε ή μετακίνησε τον χάρτη.')
       : 'Ενεργοποίησε το επίπεδο για εξερεύνηση.';
     const messages = {
       idle: advice, loading: 'Φόρτωση από Overpass…', ready: `${resultLabel} ${state.previousArea ? advice : ''}`,

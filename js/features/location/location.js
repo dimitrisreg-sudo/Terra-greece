@@ -25,20 +25,17 @@ export function bindLocation(leaflet, map, canSelectOnMap = () => true, openFavo
       ? (field === 'elevation' ? metres.format(value) + ' m' : value)
       : { loading: 'Φόρτωση…', missing: 'Μη διαθέσιμο', error: 'Αδυναμία φόρτωσης' }[status];
   });
-  const title = document.getElementById('infoTitle');
   let marker;
   let focusReturn;
   let selectedPoint = null;
 
-  function showInfo(point, { trigger } = {}) {
+  function showInfo(point) {
     selectedPoint = point;
-    if (trigger) focusReturn = trigger;
-    else focusReturn = map.getContainer();
+    focusReturn = map.getContainer();
     if (marker) marker.remove();
     marker = leaflet.marker(point).addTo(map);
     panel.hidden = false;
     data.select(point.wrap());
-    if (trigger) title.focus({ preventScroll: true });
     return point;
   }
 
@@ -64,9 +61,4 @@ export function bindLocation(leaflet, map, canSelectOnMap = () => true, openFavo
     event.preventDefault();
     closeInfo();
   });
-  const pin = document.getElementById('pin');
-  pin.onclick = () => {
-    if (canSelectOnMap()) showInfo(map.getCenter(), { trigger: pin });
-  };
-
 }

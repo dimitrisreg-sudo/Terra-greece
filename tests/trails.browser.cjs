@@ -30,7 +30,7 @@ async function checkViewport(browser, width, height) {
     }));
     await page.route(/^https:\/\//, route => {
       const target = new URL(route.request().url());
-      if (target.hostname === 'overpass-api.de') {
+      if (target.hostname === 'ovp.dresel.systems') {
         overpass.push(target.searchParams.get('data'));
         return route.fulfill({ json: trailResponse });
       }
@@ -103,7 +103,7 @@ async function checkViewport(browser, width, height) {
     await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).waitFor();
     assert.equal(await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
     assert.equal(overpass.length, 1);
-    assert.ok(gbif.length > 0 && gbif.every(endpoint => endpoint.startsWith('/v1/species/')));
+    assert.deepEqual(gbif, []);
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {

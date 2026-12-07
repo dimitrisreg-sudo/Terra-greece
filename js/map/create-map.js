@@ -1,7 +1,7 @@
 const OLYMPUS = [40.09, 22.36];
 const HOME_ZOOM = 10;
 
-export function resetMapView(map) {
+function resetMapView(map) {
   map.setView(OLYMPUS, HOME_ZOOM);
 }
 

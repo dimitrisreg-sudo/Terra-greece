@@ -34,7 +34,7 @@ async function checkViewport(browser, width, height) {
     }));
     await page.route(/^https:\/\//, route => {
       const target = new URL(route.request().url());
-      if (target.hostname === 'overpass-api.de') return route.fulfill({ json: payload });
+      if (target.hostname === 'ovp.dresel.systems') return route.fulfill({ json: payload });
       if (target.hostname === 'api.gbif.org') gbif.push(target.pathname);
       if (target.hostname === 'api.open-meteo.com' && target.pathname === '/v1/elevation') {
         const points = target.searchParams.get('latitude').split(',');

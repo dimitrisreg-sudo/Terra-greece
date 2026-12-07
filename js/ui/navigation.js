@@ -11,7 +11,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
+export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -180,19 +180,6 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
   }
 
   document.getElementById('closeSheet').addEventListener('click', exitPanel);
-  document.getElementById('btnHome').addEventListener('click', () => {
-    retainedGps?.dispose();
-    retainedGps = undefined;
-    retainedFavorites?.dispose();
-    retainedFavorites = undefined;
-    closePanel();
-    collapseMobileMenu(true);
-    resetView();
-  });
-  document.getElementById('pin').addEventListener('click', () => {
-    if (!desktop.matches) exitPanel();
-    collapseMobileMenu();
-  }, { capture: true });
   gpsButton.addEventListener('click', openGps);
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;

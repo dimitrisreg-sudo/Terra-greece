@@ -16,10 +16,8 @@ async function check(browser, width, height) {
     page.setDefaultTimeout(10000);
     const calls = [];
     const failures = [];
-    let pending = false;
     page.on('pageerror', error => failures.push(error.message));
     const find = selector => page.locator(selector);
-    const row = { key: 990001, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Testus example' };
     await page.route('**/vendor/leaflet/leaflet.js', route => route.fulfill({
       contentType: 'application/javascript', body: leaf + '\nL.Map.addInitHook(function () { window.testMap = this; });',
     }));
@@ -29,12 +27,7 @@ async function check(browser, width, height) {
       if (target.hostname === 'macrostrat.org') return route.fulfill({ json: { success: { data: [] } } });
       if (target.hostname !== 'api.gbif.org') return route.fulfill({ contentType: 'image/png', body: tile });
       calls.push(target);
-      if (target.pathname.endsWith('/parents')) return route.fulfill({ json: [{ key: 1 }] });
-      if (target.pathname.endsWith('/990001')) {
-        if (pending) await new Promise(resolve => setTimeout(resolve, 400));
-        return route.fulfill({ json: row }).catch(() => {});
-      }
-      return route.fulfill({ json: { results: [row], endOfRecords: true } });
+      return route.abort();
     });
     await page.goto(url);
     for (const point of [[40.05, 22.35], [40.051, 22.353], [40.053, 22.356]]) {
@@ -45,19 +38,14 @@ async function check(browser, width, height) {
     if (mobile) await find('#menuToggle').click();
     await find('#btnSpecies').click();
     await find('#loadSpecies').click();
-    await find('#speciesList [data-species-key="990001"] i').getByText('Testus example', { exact: true }).waitFor();
+    await find('#speciesList [data-species-key="5231190"] i').getByText('Passer domesticus', { exact: true }).waitFor();
     assert.equal(await find('.occurrence-marker, .occurrence-density-pane canvas').count(), 0);
     assert.doesNotMatch(await find('#speciesList').innerText(), /εγγραφές|καταμετρήσεις/);
-    pending = true;
-    await find('#taxonomyQuery').fill('Testus example');
-    await find('#taxonomyQuery').press('ArrowDown');
-    await find('#taxonomyOptions [role=option]').waitFor();
-    await find('#taxonomyQuery').press('ArrowDown');
-    const requested = page.waitForRequest(req => req.url().endsWith('/species/990001'));
-    await find('#taxonomyQuery').press('Enter');
-    await requested;
+    await find('#taxonomyQuery').fill('Fringilla domestica');
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Passer domesticus', { exact: true }).waitFor();
+    assert.equal(await find('.occurrence-marker, .occurrence-density-pane canvas').count(), 0);
     await find('#closeSheet').click();
-    await page.waitForTimeout(420);
     assert.equal(await find('#taxonomyResult').count(), 0);
 
     const result = await page.evaluate(async () => {
@@ -88,8 +76,7 @@ async function check(browser, width, height) {
       return { singleton, clustered, heated, after, rejected };
     });
     assert.deepEqual(result, { singleton: 0, clustered: 1, heated: 1, after: 0, rejected: 0 });
-    assert.ok(calls.length >= 3 && calls.every(target => target.pathname.startsWith('/v1/species/')
-      && !['country', 'geometry', 'month', 'speciesKey'].some(key => target.searchParams.has(key))));
+    assert.deepEqual(calls, []);
     assert.deepEqual(failures, []);
     assert.equal(await find('.atlas').evaluate(node => node.clientWidth === node.scrollWidth), true);
     console.log(`${width}×${height} PASS`);

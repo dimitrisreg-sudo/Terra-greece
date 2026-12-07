@@ -1,11 +1,11 @@
-import { greekName } from '../../services/gbif-taxonomy.js';
+import { missingGreekName } from './greece-catalogue.js';
 import { commonsPhotograph } from './profile/commons-photographs.js';
 
 export function createSpeciesCard(item) {
   const card = document.createElement('article');
   card.className = 'species-card';
   card.dataset.speciesKey = item.key;
-  const name = greekName(item.key);
+  const name = item.commonName;
   const scientific = document.createElement('i');
   scientific.lang = 'la';
   scientific.textContent = item.name;
@@ -15,6 +15,11 @@ export function createSpeciesCard(item) {
     card.append(common);
   }
   card.append(scientific);
+  if (!name) {
+    const note = document.createElement('small');
+    note.textContent = missingGreekName;
+    card.append(note);
+  }
   const photo = commonsPhotograph(item);
   if (!photo) return card;
   const image = document.createElement('img');

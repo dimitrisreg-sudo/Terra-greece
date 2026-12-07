@@ -21,7 +21,7 @@ import { createRouteLayer } from './features/routes/route-layer.js';
 import { renderTrailsWorkspace } from './features/routes/trails-workspace.js';
 import { createGpsLayer } from './features/gps/gps-layer.js';
 import { renderGuidancePanel } from './features/gps/guidance-panel.js';
-import { createMap, resetMapView } from './map/create-map.js';
+import { createMap } from './map/create-map.js';
 import { createLayerController } from './map/layer-controller.js';
 import { bindNavigation } from './ui/navigation.js';
 
@@ -80,7 +80,7 @@ function boot() {
         trailWorkspace.showPlanner();
       }
     }, ownsMapClick, registry, () => layers.privateView);
-    const navigation = bindNavigation(species, () => resetMapView(map), panel => {
+    const navigation = bindNavigation(species, panel => {
       trailWorkspace = renderTrailsWorkspace(panel, body => renderTrailPanel(body, trails, loadTrailElevation),
         routeEditor, routeLayer, loadTrailElevation);
       return () => {
