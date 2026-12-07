@@ -8,6 +8,7 @@ export function bindTaxonomySearch(container, onSelect, lookup) {
   const status = container.querySelector('#taxonomyStatus');
   let results = [];
   let active = -1;
+  let sequence = 0;
 
   function setActive(index) {
     active = index;
@@ -29,6 +30,7 @@ export function bindTaxonomySearch(container, onSelect, lookup) {
   function choose(index) {
     const item = results[index];
     if (!item) return;
+    sequence++;
     input.value = item.commonName ?? item.name;
     results = [];
     toggle(false);
@@ -55,11 +57,21 @@ export function bindTaxonomySearch(container, onSelect, lookup) {
     toggle(document.activeElement === input);
   }
 
-  function schedule() {
+  async function schedule() {
+    const token = ++sequence;
     const value = input.value.trim();
-    const items = value.length < 3 ? [] : lookup(value);
-    render(items);
-    status.textContent = value.length < 3 ? '' : items.length ? `${items.length} προτάσεις.` : 'Δεν βρέθηκε είδος στον τεκμηριωμένο κατάλογο Ελλάδας.';
+    render([]);
+    status.textContent = '';
+    if (value.length < 3) return;
+    status.textContent = 'Φόρτωση καταλόγου…';
+    try {
+      const items = await lookup(value);
+      if (token !== sequence) return;
+      render(items);
+      status.textContent = items.length ? `${items.length} προτάσεις.` : 'Δεν βρέθηκε είδος στον τεκμηριωμένο κατάλογο Ελλάδας.';
+    } catch {
+      if (token === sequence) status.textContent = 'Ο κατάλογος δεν φορτώθηκε. Δοκίμασε ξανά.';
+    }
   }
 
   input.oninput = event => { if (!event.isComposing) schedule(); };
@@ -67,7 +79,8 @@ export function bindTaxonomySearch(container, onSelect, lookup) {
   input.onblur = () => toggle(false);
   input.onfocus = () => toggle(true);
   input.onkeydown = event => {
-    if (event.key === 'Escape' && !list.hidden) {
+    if (event.key === 'Escape' && (!list.hidden || status.textContent === 'Φόρτωση καταλόγου…')) {
+      sequence++;
       event.preventDefault();
       event.stopPropagation();
       toggle(false);
@@ -86,6 +99,7 @@ export function bindTaxonomySearch(container, onSelect, lookup) {
   };
 
   return function reset() {
+    sequence++;
     input.value = '';
     render([]);
     status.textContent = '';

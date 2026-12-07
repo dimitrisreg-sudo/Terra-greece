@@ -16,6 +16,8 @@ async function checkViewport(browser, width, height) {
     const requests = [];
     const errors = [];
     const network = [];
+    const catalogueFiles = [];
+    page.on('request', request => { if (request.url().includes('/data/species/')) catalogueFiles.push(request.url()); });
     page.on('pageerror', error => errors.push(error.message));
     const find = selector => page.locator(selector);
     const view = () => page.evaluate(() => [testMap.getZoom(), testMap.getCenter().lat, testMap.getCenter().lng]);
@@ -59,7 +61,14 @@ async function checkViewport(browser, width, height) {
     await find('#closeInfo').click();
     const start = await view();
     await nav('#btnSpecies');
+    assert.deepEqual(catalogueFiles, []);
     await find('#loadSpecies').click();
+    await find('#speciesList article').first().waitFor();
+    assert.equal(await find('#speciesList article').count(), 24);
+    assert.ok(catalogueFiles.some(file => file.endsWith('/fauna.json')));
+    assert.ok(catalogueFiles.every(file => !/flora|fungi/.test(file)));
+    await find('#loadMoreSpecies').click();
+    assert.equal(await find('#speciesList article').count(), 48);
     const card = key => find('#speciesList [data-species-key="' + key + '"]');
     await card('5231190').locator('img').waitFor();
     await card('5231190').getByText('Σπιτοσπουργίτης', { exact: true }).waitFor();
@@ -105,6 +114,14 @@ async function checkViewport(browser, width, height) {
     await fungi.locator('i').getByText('Boletus edulis').waitFor();
     await fungi.getByText('Βασιλομανίταρο', { exact: true }).waitFor();
     await fungi.locator('img').waitFor();
+    await find('#speciesAllGroups').check();
+    await find('#taxonomyQuery').fill('Pica pica');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Pica pica').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Pica pica').waitFor();
+    await find('#taxonomyResult img').waitFor();
+    await find('#taxonomyResult summary').click();
+    await find('#taxonomyResult').getByRole('link', { name: 'CC BY 4.0' }).waitFor();
     assert.equal(await find('.atlas').evaluate(element => element.scrollWidth === element.clientWidth), true);
     assert.equal((await view())[0], start[0]);
     assert.deepEqual(requests, []);

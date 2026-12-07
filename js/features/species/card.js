@@ -1,5 +1,5 @@
 import { missingGreekName } from './greece-catalogue.js';
-import { commonsPhotograph } from './profile/commons-photographs.js';
+import { approvedPhotograph } from './approved-photographs.js';
 
 export function createSpeciesCard(item) {
   const card = document.createElement('article');
@@ -20,7 +20,7 @@ export function createSpeciesCard(item) {
     note.textContent = missingGreekName;
     card.append(note);
   }
-  const photo = commonsPhotograph(item);
+  const photo = approvedPhotograph(item);
   if (!photo) return card;
   const image = document.createElement('img');
   const credit = document.createElement('details');
@@ -28,15 +28,14 @@ export function createSpeciesCard(item) {
   const original = document.createElement('a');
   const license = document.createElement('a');
   image.alt = photo.alt;
-  image.width = photo.width;
-  image.height = photo.height;
+  if (photo.width && photo.height) { image.width = photo.width; image.height = photo.height; }
   image.loading = 'lazy';
   image.referrerPolicy = 'no-referrer';
   image.addEventListener('error', () => { image.remove(); credit.remove(); }, { once: true });
   image.src = photo.url;
   summary.textContent = 'Πηγή φωτογραφίας';
   original.href = photo.source.url;
-  original.textContent = 'Wikimedia Commons';
+  original.textContent = photo.source.name.split(' · ')[0];
   license.href = photo.licenseUrl;
   license.textContent = photo.license;
   credit.append(summary, photo.creator + ' · ', license, ' · ', original);
