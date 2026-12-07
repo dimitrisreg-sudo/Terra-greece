@@ -8,6 +8,8 @@ import { renderTrailPanel } from './features/trails/trail-panel.js';
 import { createRouteEditor } from './features/routes/route-editor.js';
 import { createRouteLayer } from './features/routes/route-layer.js';
 import { renderTrailsWorkspace } from './features/routes/trails-workspace.js';
+import { createGpsLayer } from './features/gps/gps-layer.js';
+import { renderGuidancePanel } from './features/gps/guidance-panel.js';
 import { createMap, resetMapView } from './map/create-map.js';
 import { createLayerController } from './map/layer-controller.js';
 import { bindNavigation } from './ui/navigation.js';
@@ -36,8 +38,10 @@ function boot() {
     const map = createMap(leaflet);
     const layers = createLayerController(leaflet, map);
     const routeEditor = createRouteEditor();
+    const gpsLayer = createGpsLayer(leaflet, map, layers);
     let trailWorkspace;
-    bindLocation(leaflet, map, options => navigation.openSpecies(options), () => routeEditor.state().mode === 'off');
+    bindLocation(leaflet, map, options => navigation.openSpecies(options),
+      () => routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition);
     const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode));
     const species = createSpeciesPanel(layers);
     const trailLayer = createTrailLayer(leaflet, map, key => {
@@ -54,7 +58,7 @@ function boot() {
         trailWorkspace.dispose();
         trailWorkspace = undefined;
       };
-    });
+    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor));
   } catch (error) {
     showFatalError(error);
   }

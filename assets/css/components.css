@@ -53,7 +53,7 @@
   box-shadow: var(--shadow);
 }
 .rail #menuToggle { background: var(--forest); color: var(--white); }
-.map-brand, .gps-status:not(:empty) {
+.map-brand {
   position: absolute;
   left: calc(10px + env(safe-area-inset-left));
   top: calc(10px + env(safe-area-inset-top));
@@ -67,7 +67,6 @@
   font-size: .875rem;
   font-weight: 700;
 }
-.gps-status:not(:empty) { top: calc(54px + env(safe-area-inset-top)); pointer-events: none; }
 .panel { background: var(--white); border-top: 1px solid var(--line); }
 .panel-header {
   display: flex;
@@ -171,7 +170,6 @@
   .navigation.compact .nav-future .nav-label > span { display: none; }
   .navigation.compact .nav-future small { font-size: .625rem; }
   .panel { border-top: 0; border-inline: 1px solid var(--line); }
-  .gps-status:not(:empty) { top: 12px; }
 }
 
 .location-tabs {
@@ -542,3 +540,8 @@
 #map.route-editing { cursor: crosshair; }
 #map.route-editing .leaflet-hiking-trails-pane,
 #map.route-editing .leaflet-hiking-trails-pane canvas { pointer-events: none; }
+
+.gps-guidance { overflow-wrap: anywhere; }
+.gps-guidance button { min-height: 44px; }
+.gps-guidance dt { font-weight: 650; }
+.gps-guidance dd { margin: .15rem 0 .45rem; }
