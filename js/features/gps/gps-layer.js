@@ -1,11 +1,11 @@
-export function createGpsLayer(leaflet, map, layers) {
-  const pane = map.createPane('gps-location');
-  pane.style.zIndex = '470';
-  pane.style.pointerEvents = 'none';
+import { atlasPane } from '../../map/panes.js';
+export function createGpsLayer(leaflet, map, layers, refresh) {
+  atlasPane(map, 'gps-location');
   let marker;
   let circle;
   let returnView;
   let automatic = false;
+  let status = 'stopped';
   function position(fix) {
     if (!fix) {
       marker?.remove();
@@ -31,6 +31,12 @@ export function createGpsLayer(leaflet, map, layers) {
 
   return {
     position,
+    get status() { return status; },
+    setStatus(value) {
+      if (status === value) return;
+      status = value;
+      refresh?.();
+    },
     get hasPosition() { return Boolean(marker); },
     get privateView() { return Boolean(returnView); },
     isAutomatic() { return automatic; },

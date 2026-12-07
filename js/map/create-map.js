@@ -6,7 +6,7 @@ export function resetMapView(map) {
 }
 
 export function createMap(leaflet) {
-  const map = leaflet.map('map', { zoomControl: false });
+  const map = leaflet.map('map', { zoomControl: false, maxZoom: 19 });
   resetMapView(map);
   leaflet.control.zoom({ position: 'bottomleft' }).addTo(map);
   if (typeof ResizeObserver === 'function') {

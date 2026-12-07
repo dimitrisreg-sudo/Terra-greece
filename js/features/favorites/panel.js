@@ -193,11 +193,13 @@ export function renderPlacePanel(content, controller, layer, map, initialPoint) 
   };
   el('placeImport').onchange = () => { importGeneration++; };
   if (initialPoint) edit(undefined, initialPoint);
-  return () => {
+  function dispose() {
     disposed = true;
     unsubscribe();
     map.off('click', onMap);
     controller.setPicking(false);
     layer.restore();
-  };
+  }
+  dispose.pausePicking = () => controller.setPicking(false);
+  return dispose;
 }

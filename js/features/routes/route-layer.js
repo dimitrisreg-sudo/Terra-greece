@@ -1,3 +1,4 @@
+import { atlasPane } from '../../map/panes.js';
 function mapLine(points) {
   let previous;
   return points.map(point => {
@@ -7,10 +8,8 @@ function mapLine(points) {
   });
 }
 
-export function createRouteLayer(leaflet, map, editor, notify, isMeasuring) {
-  const pane = map.createPane('planned-route');
-  pane.style.zIndex = '425';
-  pane.style.pointerEvents = 'none';
+export function createRouteLayer(leaflet, map, editor, notify, isMeasuring, onVisibility) {
+  atlasPane(map, 'planned-route');
   const renderer = leaflet.canvas({ pane: 'planned-route' });
   const layer = leaflet.layerGroup().addTo(map);
   const options = { pane: 'planned-route', renderer, interactive: false };
@@ -80,9 +79,12 @@ export function createRouteLayer(leaflet, map, editor, notify, isMeasuring) {
   return {
     get visible() { return visible; },
     setVisible(value) {
+      if (value === visible) return;
       visible = value;
+      if (!visible) editor.setMode('off');
       painted = undefined;
       render(editor.state());
+      onVisibility?.();
     },
   };
 }

@@ -1,3 +1,4 @@
+import { atlasPane } from '../../map/panes.js';
 import { importVectors } from './import.js';
 import { routeCopy } from './route-copy.js';
 
@@ -26,16 +27,27 @@ function field(name, input) {
 }
 const countVertices = values => typeof values[0] === 'number' ? 1 : values.reduce((sum, child) => sum + countVertices(child), 0);
 
-export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
+export function createGisPanel(leaflet, map, copyRoute, isMeasuring, registry, privateView = () => false) {
   const datasets = [];
   let inspectOnMap;
-  const renderer = leaflet.canvas({ padding: .2 });
+  atlasPane(map, 'local-gis', true);
+  const renderer = leaflet.canvas({ pane: 'local-gis', padding: .2 });
+  let sequence = 0;
+  function setVisible(entry, visible) {
+    if (visible) entry.layer.addTo(map);
+    else entry.layer.remove();
+    syncOrder();
+    registry?.refresh();
+  }
+  function syncOrder() {
+    for (const entry of datasets) if (map.hasLayer(entry.layer)) entry.layer.bringToFront();
+  }
   function draw(entry) {
     const style = () => ({ color: entry.color, weight: 3, opacity: entry.opacity, fillOpacity: entry.opacity * .25, bubblingMouseEvents: false });
     return leaflet.geoJSON(entry.data, {
-      renderer, style,
+      pane: 'local-gis', renderer, style,
       pointToLayer: (_feature, latlng) => leaflet.circleMarker(latlng, {
-        ...style(), renderer, radius: 6, weight: 2, fillOpacity: entry.opacity,
+        ...style(), pane: 'local-gis', renderer, radius: 6, weight: 2, fillOpacity: entry.opacity,
       }),
       onEachFeature(feature, layer) {
         layer.on('click', () => { if (!isMeasuring?.()) inspectOnMap?.(entry, entry.data.features.indexOf(feature)); });
@@ -62,6 +74,30 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
     const list = find('gisLayers');
     const preview = find('gisPreview');
     const inspectors = new Map();
+    const controls = new Map();
+    function syncControls() {
+      datasets.forEach((entry, index) => {
+        const control = controls.get(entry);
+        if (!control) return;
+        control.show.checked = map.hasLayer(entry.layer);
+        control.up.disabled = index === 0;
+        control.down.disabled = index === datasets.length - 1;
+        control.zoom.disabled = privateView();
+      });
+    }
+    function reorder(entry, shift) {
+      const index = datasets.indexOf(entry);
+      const target = index + shift;
+      if (target < 0 || target >= datasets.length) return;
+      const focused = document.activeElement;
+      [datasets[index], datasets[target]] = [datasets[target], datasets[index]];
+      for (const dataset of datasets) list.append(controls.get(dataset).row);
+      syncOrder();
+      syncControls();
+      if (!focused.disabled) focused.focus();
+      else controls.get(entry)[shift < 0 ? 'down' : 'up'].focus();
+      status.textContent = 'Η σειρά των τοπικών επιπέδων ενημερώθηκε.';
+    }
     let files;
     let active;
     const retry = button('Εισαγωγή με επιλεγμένη κωδικοποίηση', () => load());
@@ -86,7 +122,7 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
       show.checked = map.hasLayer(entry.layer);
       const caption = node('span', entry.name + ' · EPSG:' + entry.crs);
       visibility.append(show, caption);
-      show.onchange = () => show.checked ? entry.layer.addTo(map) : entry.layer.remove();
+      show.onchange = () => setVisible(entry, show.checked);
       const bounds = entry.layer.getBounds();
       const extent = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].map(n => n.toFixed(5)).join(' / ');
       const facts = node('p', `${entry.data.features.length} στοιχεία · Έκταση WGS84 (Δ/Ν/Α/Β): ${extent}`);
@@ -102,6 +138,7 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
             entry.name = input.value.trim() || entry.name;
             input.value = entry.name;
             caption.textContent = entry.name + ' · EPSG:' + entry.crs;
+            registry?.refresh();
             zoom.setAttribute('aria-label', 'Μετάβαση: ' + entry.name);
             remove.setAttribute('aria-label', 'Αφαίρεση: ' + entry.name);
           } else entry.meta[key] = input.value.trim();
@@ -144,20 +181,33 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
       inspector.append(field('Αριθμός στοιχείου', index), values);
       inspect(entry.selected ?? 0);
       inspectors.set(entry, position => { inspector.open = true; inspect(position); });
-      const zoom = button('Μετάβαση', () => map.fitBounds(bounds, { maxZoom: 16 }));
+      const zoom = button('Μετάβαση', () => {
+        if (privateView()) {
+          status.textContent = 'Η μετάβαση GIS είναι ανενεργή στην ιδιωτική προβολή.';
+          return;
+        }
+        map.fitBounds(bounds, { maxZoom: 16 });
+      });
       zoom.setAttribute('aria-label', 'Μετάβαση: ' + entry.name);
       const remove = button('Αφαίρεση', () => {
         entry.layer.remove();
         datasets.splice(datasets.indexOf(entry), 1);
         inspectors.delete(entry);
+        controls.delete(entry);
+        entry.unregister?.();
         row.remove();
+        syncControls();
         input.focus();
       });
       remove.setAttribute('aria-label', 'Αφαίρεση: ' + entry.name);
       const actions = node('div');
       actions.className = 'gis-actions';
       actions.append(zoom, remove);
+      const up = button('Πιο πίσω', () => reorder(entry, -1));
+      const down = button('Πιο μπροστά', () => reorder(entry, 1));
+      actions.append(up, down);
       row.append(visibility, facts, metadata, inspector, actions);
+      controls.set(entry, { row, up, down, show, zoom });
       return row;
     }
 
@@ -185,11 +235,17 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
           for (const entry of added) entry.layer.addTo(map);
           rows = added.map(renderEntry);
         } catch (error) {
-          for (const entry of added) { entry.layer.remove(); inspectors.delete(entry); }
+          for (const entry of added) { entry.layer.remove(); inspectors.delete(entry); controls.delete(entry); }
           throw error;
         }
         datasets.push(...added);
         list.append(...rows);
+        for (const entry of added) entry.unregister = registry?.register({
+          id: 'local-gis-' + ++sequence, group: 'personal', kind: 'gis', label: () => entry.name,
+          read: () => ({ checked: map.hasLayer(entry.layer) }),
+          set: visible => setVisible(entry, visible),
+        });
+        syncControls();
         files = undefined;
         status.textContent = `Εισήχθησαν ${results.length} επίπεδα.`;
       } catch (error) {
@@ -210,7 +266,9 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
       if (files.length) load();
     };
     list.append(...datasets.map(renderEntry));
+    const unsubscribe = registry?.subscribe(syncControls);
+    syncControls();
     inspectOnMap = (entry, position) => inspectors.get(entry)?.(position);
-    return () => { active?.abort(); active = undefined; files = undefined; inspectOnMap = undefined; };
+    return () => { unsubscribe?.(); active?.abort(); active = undefined; files = undefined; inspectOnMap = undefined; };
   };
 }

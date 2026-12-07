@@ -64,6 +64,7 @@ export function renderGuidancePanel(content, map, layer, editor) {
 
   function publish(state) {
     current = state;
+    layer.setStatus(state.status);
     const returnFocus = !state.tracking && document.activeElement === stop;
     start.disabled = state.tracking;
     stop.disabled = !state.tracking;

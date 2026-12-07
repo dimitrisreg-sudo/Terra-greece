@@ -67,6 +67,7 @@ export function createMeasurementController() {
   }
   return {
     state, select, addOrMove,
+    hasDraft: () => Array.from(drafts.values()).some(value => value.points.length > 0),
     subscribe(listener) {
       listeners.add(listener);
       listener(state());
