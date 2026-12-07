@@ -59,7 +59,14 @@ function boot() {
         trailWorkspace.dispose();
         trailWorkspace = undefined;
       };
-    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor), createGisPanel(leaflet, map));
+    }, panel => renderGuidancePanel(panel, map, gpsLayer, routeEditor), createGisPanel(leaflet, map, async model => {
+      if (routeEditor.state().metrics.count
+        && !window.confirm('Να αντικατασταθεί το τρέχον σχέδιο; Η αλλαγή μπορεί να αναιρεθεί.')) return;
+      if (await routeEditor.import(async () => model)) {
+        navigation.openTrails();
+        trailWorkspace.showPlanner();
+      }
+    }));
   } catch (error) {
     showFatalError(error);
   }

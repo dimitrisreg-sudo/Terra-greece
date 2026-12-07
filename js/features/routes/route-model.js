@@ -35,7 +35,7 @@ export function routeLength(segments) {
 }
 
 export function validateRouteModel(model) {
-  if (!['manual', 'gpx'].includes(model?.source) || !Array.isArray(model.groups)
+  if (!['manual', 'gpx', 'gis'].includes(model?.source) || !Array.isArray(model.groups)
     || model.groups.length < 1 || model.groups.length > maxRouteSegments) throw new Error('Μη υποστηριζόμενη δομή διαδρομής.');
   let count = 0;
   let segments = 0;
@@ -46,7 +46,7 @@ export function validateRouteModel(model) {
     segments += group.segments.length;
     if (segments > maxRouteSegments) throw new Error('Υπέρβαση ορίου 100 τμημάτων.');
     for (const part of group.segments) {
-      if (!Array.isArray(part) || (model.source === 'gpx' && !part.length)) throw new Error('Κενό ή άκυρο τμήμα.');
+      if (!Array.isArray(part) || (model.source !== 'manual' && !part.length)) throw new Error('Κενό ή άκυρο τμήμα.');
       count += part.length;
       if (count > maxRoutePoints) throw new Error('Υπέρβαση ορίου 10.000 σημείων.');
       if (!part.every(validPosition)) throw new Error('Συντεταγμένες εκτός των ορίων WGS84.');

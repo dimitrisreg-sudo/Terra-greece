@@ -16,6 +16,12 @@ export function renderRouteAnalysis(container, source, group, loadElevation) {
     });
   }
   const note = document.createElement('p');
+  if (source === 'gis') {
+    note.textContent = 'Οριζόντιο μήκος αντιγράφου GIS: ' + formatRouteLength(routeLength(group.segments))
+      + ' · Τα τμήματα παραμένουν χωριστά και η δυνατότητα διέλευσης δεν έχει επαληθευτεί.';
+    container.append(note);
+    return;
+  }
   note.textContent = (group.type === 'track' ? 'Μήκος εισαγμένου ίχνους GPX: ' : 'Μήκος εισαγμένης διαδρομής GPX: ')
     + formatRouteLength(routeLength(group.segments)) + ' · Τα τμήματα παραμένουν χωριστά.';
   const text = document.createElement('p');

@@ -54,9 +54,8 @@ export function normalizeVector(features, crs, proj4) {
   return features.map(feature => {
     const { type, coordinates } = feature?.geometry ?? {};
     if (!Object.hasOwn(depth, type)) throw new Error('Μη υποστηριζόμενη γεωμετρία.');
-    const properties = Object.fromEntries(Object.entries(feature.properties ?? {}).slice(0, 30)
-      .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
-      .map(([key, value]) => [key.slice(0, 80), String(value).slice(0, 300)]));
+    const properties = feature.properties && typeof feature.properties === 'object' && !Array.isArray(feature.properties)
+      ? feature.properties : {};
     return { type: 'Feature', properties, geometry: { type, coordinates: verify(coordinates, depth[type],
       type.includes('Polygon'), type === 'LineString' ? 2 : 1, type === 'MultiLineString') } };
   });

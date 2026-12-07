@@ -219,7 +219,7 @@ export function renderRoutePanel(content, editor, layer, loadElevation) {
     })[mode];
     const count = metrics.count === 1 ? '1 σημείο' : `${metrics.count} σημεία`;
     const segments = metrics.segments === 1 ? '1 τμήμα' : `${metrics.segments} τμήματα`;
-    find('routeSummary').textContent = `${manual ? 'Χειροκίνητο σχέδιο' : 'Εισαγμένο GPX'} · ${count} · ${segments} · ${formatRouteLength(metrics.length)} συνολικά.`;
+    find('routeSummary').textContent = `${manual ? 'Χειροκίνητο σχέδιο' : model.source === 'gis' ? 'Αντίγραφο γραμμής GIS' : 'Εισαγμένο GPX'} · ${count} · ${segments} · ${formatRouteLength(metrics.length)} συνολικά.`;
     if (priorGroup?.segments !== current.segments || previousState?.model.source !== model.source) {
       cancelAnalysis?.();
       analysis.replaceChildren();

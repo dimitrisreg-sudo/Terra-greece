@@ -1,3 +1,4 @@
+import { readDbf } from './dbf.js';
 import { parseGpx } from '../routes/gpx.js';
 import { namedCrs, normalizeVector, prjCrs } from './geometry.js';
 
@@ -11,13 +12,19 @@ async function archive(bytes, kind) {
   const { unzipSync } = await import('../../../vendor/gis/fflate.mjs');
   let total = 0;
   let entries = 0;
-  const accepted = kind === 'kmz' ? ['kml'] : ['shp', 'shx', 'dbf', 'prj'];
+  const names = new Set();
+  const accepted = kind === 'kmz' ? ['kml'] : ['shp', 'shx', 'dbf', 'prj', 'cpg'];
   const files = unzipSync(bytes, { filter(entry) {
     if (++entries > 128) throw new Error('Υπέρβαση ορίου καταχωρίσεων ZIP.');
+    if (entry.name.split(/[\\/]/).includes('..') || entry.name.includes('\0')) throw new Error('Μη έγκυρο όνομα καταχώρισης ZIP.');
+    const name = entry.name.replaceAll('\\', '/').toLowerCase();
+    if (names.has(name) || /^[a-z]:/.test(name) || name.startsWith('/')) throw new Error('Αμφίσημη καταχώριση ZIP.');
+    names.add(name);
     if (!accepted.includes(ext(entry.name))) return false;
+    if (![0, 8].includes(entry.compression) || (entry.compression === 0 && entry.size !== entry.originalSize)
+      || !Number.isSafeInteger(entry.originalSize) || entry.originalSize < 0) throw new Error('Ασυνεπές μέγεθος ZIP.');
     total += entry.originalSize;
     if (total > expandedLimit) throw new Error('Το αποσυμπιεσμένο αρχείο υπερβαίνει τα 24 MiB.');
-    if (entry.name.split(/[\\/]/).includes('..') || entry.name.startsWith('/') || entry.name.includes('\0')) throw new Error('Μη έγκυρο όνομα καταχώρισης ZIP.');
     return true;
   } });
   return new Map(Object.entries(files));
@@ -41,9 +48,10 @@ function checkIndex(shp, shx) {
   return (shx.length - 100) / 8;
 }
 
-async function shapes(files, proj4) {
-  const { parseShp, parseDbf, combine } = await import('../../../vendor/gis/shp.mjs');
+async function shapes(files, proj4, encoding) {
+  const { parseShp } = await import('../../../vendor/gis/shp.mjs');
   const lookup = new Map([...files].map(([name, bytes]) => [name.toLowerCase(), bytes]));
+  if (lookup.size !== files.size) throw new Error('Διπλό όνομα συστατικού Shapefile.');
   const results = [];
   for (const [name, shp] of files) {
     if (ext(name) !== 'shp') continue;
@@ -53,7 +61,12 @@ async function shapes(files, proj4) {
     const count = checkIndex(shp, shx);
     if (dbf.length < 32 || new DataView(dbf.buffer, dbf.byteOffset, dbf.byteLength).getUint32(4, true) !== count) throw new Error('Το DBF δεν αντιστοιχεί στο SHP.');
     const crs = prjCrs(decode(prj), proj4);
-    results.push({ name: base(name), crs, features: combine([parseShp(shp), parseDbf(dbf)]).features });
+    const cpg = lookup.get(prefix + '.cpg');
+    const rows = readDbf(dbf, count, { cpg: cpg === undefined ? undefined : decode(cpg), encoding });
+    const geometries = parseShp(shp);
+    if (geometries.length !== rows.length) throw new Error('Ασυνεπές πλήθος εγγραφών SHP/DBF.');
+    results.push({ name: base(name), crs, features: geometries.flatMap((geometry, index) =>
+      geometry && rows[index] ? [{ geometry, properties: rows[index] }] : []) });
   }
   if (!results.length) throw new Error('Δεν βρέθηκε Shapefile.');
   return results;
@@ -71,20 +84,22 @@ async function fromKml(text) {
   });
 }
 
-export async function importVectors(input, proj4) {
+export async function importVectors(input, proj4, { encoding = 'auto', signal } = {}) {
+  signal?.throwIfAborted();
   const files = [...input];
   if (!files.length || files.length > 32 || files.reduce((total, file) => total + file.size, 0) > sizeLimit) throw new Error('Επίλεξε έως 32 αρχεία, συνολικά έως 12 MiB.');
   const entries = new Map(await Promise.all(files.map(async file => [file.name, new Uint8Array(await file.arrayBuffer())])));
+  signal?.throwIfAborted();
   if (entries.size !== files.length) throw new Error('Διπλό όνομα αρχείου.');
   let datasets;
-  if (files.every(file => ['shp', 'shx', 'dbf', 'prj'].includes(ext(file.name)))) datasets = await shapes(entries, proj4);
+  if (files.every(file => ['shp', 'shx', 'dbf', 'prj', 'cpg'].includes(ext(file.name)))) datasets = await shapes(entries, proj4, encoding);
   else {
     if (files.length !== 1) throw new Error('Επίλεξε ένα αρχείο ή τα συστατικά Shapefile μαζί.');
     const [[name, bytes]] = entries;
     const kind = ext(name);
     let features;
     let crs = 4326;
-    if (kind === 'zip') datasets = await shapes(await archive(bytes, kind), proj4);
+    if (kind === 'zip') datasets = await shapes(await archive(bytes, kind), proj4, encoding);
     else if (kind === 'kml' || kind === 'kmz') {
       let content = bytes;
       if (kind === 'kmz') {
@@ -107,6 +122,7 @@ export async function importVectors(input, proj4) {
     } else throw new Error('Ο τύπος αρχείου δεν υποστηρίζεται.');
     datasets ??= [{ name, crs, features }];
   }
+  signal?.throwIfAborted();
   if (datasets.length > 8) throw new Error('Έως οκτώ επίπεδα ανά εισαγωγή.');
   return datasets.map(({ name, crs, features }) => ({
     name, crs, data: { type: 'FeatureCollection', features: normalizeVector(features, crs, proj4) },

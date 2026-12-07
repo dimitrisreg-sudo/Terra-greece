@@ -34,15 +34,15 @@ const gpx = '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creato
           await input.setInputFiles({ name, mimeType: 'application/octet-stream', buffer });
           await status.getByText('Εισήχθησαν 1 επίπεδα.').waitFor();
         }
-        assert.equal(await page.locator('#gisLayers input:checked').count(), 4);
-        await page.locator('#gisLayers input').first().uncheck();
-        assert.equal(await page.locator('#gisLayers input:checked').count(), 3);
+        assert.equal(await page.locator('#gisLayers input[type=checkbox]:checked').count(), 4);
+        await page.locator('#gisLayers input[type=checkbox]').first().uncheck();
+        assert.equal(await page.locator('#gisLayers input[type=checkbox]:checked').count(), 3);
         await page.getByRole('button', { name: 'Αφαίρεση: data.kmz' }).click();
-        assert.equal(await page.locator('#gisLayers input').count(), 3);
+        assert.equal(await page.locator('#gisLayers input[type=checkbox]').count(), 3);
         await input.setInputFiles({ name: 'bad.kml', mimeType: 'application/xml',
           buffer: Buffer.from('<!DOCTYPE kml SYSTEM "https://example.invalid/x">' + kml) });
         await status.getByText(/Μη επιτρεπτή/).waitFor();
-        assert.equal(await page.locator('#gisLayers input').count(), 3);
+        assert.equal(await page.locator('#gisLayers input[type=checkbox]').count(), 3);
         assert.equal(await page.locator('.gis-panel').evaluate(el => el.scrollWidth === el.clientWidth), true);
         assert.ok(remote.every(value => !value.includes('example.invalid') && !value.includes('/occurrence/')));
         assert.deepEqual(errors, []);
