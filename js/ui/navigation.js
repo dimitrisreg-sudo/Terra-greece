@@ -37,7 +37,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps) {
+export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps, renderGis) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -124,7 +124,7 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
 
   const panels = [
     ['btnBase', 'Υπόβαθρο χάρτη', panel => renderBasemaps(panel, layers)],
-    ['btnLayers', 'Θεματικές ενότητες', panel => renderOverlays(panel, layers)],
+    ['btnLayers', 'Θεματικές ενότητες', panel => { renderOverlays(panel, layers); return renderGis(panel); }],
     ['btnAbout', 'Πληροφορίες', renderAbout],
   ];
   for (const [id, label, render] of panels) {

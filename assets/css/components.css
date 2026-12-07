@@ -545,3 +545,10 @@
 .gps-guidance button { min-height: 44px; }
 .gps-guidance dt { font-weight: 650; }
 .gps-guidance dd { margin: .15rem 0 .45rem; }
+
+.gis-panel { overflow-wrap: anywhere; }
+.gis-panel input[type="file"] { width: 100%; }
+.gis-panel button { min-height: 44px; max-width: 100%; }
+.gis-panel .field { min-width: 0; }
+.gis-panel input[type="file"] { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.gis-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
