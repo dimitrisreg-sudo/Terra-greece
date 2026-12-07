@@ -37,7 +37,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps, renderGis, renderMeasurements) {
+export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps, renderGis, renderMeasurements, renderFavorites) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -55,6 +55,7 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
   const speciesButton = document.getElementById('btnSpecies');
   const trailsButton = document.getElementById('btnTrails');
   const measurementsButton = document.getElementById('btnMeasurements');
+  const favoritesButton = document.getElementById('btnFavorites');
   const gpsButton = document.getElementById('btnLocate');
 
   function syncNavigation() {
@@ -104,7 +105,7 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
       retainedGps?.dispose();
       retainedGps = undefined;
     }
-    closePanel(false, button === trailsButton || button === gpsButton || button === measurementsButton);
+    closePanel(false, button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
@@ -127,6 +128,12 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
     }, options?.trigger);
     if (!options && saved) content.scrollTop = saved.scrollTop;
   }
+
+  function openFavorites(point, trigger) {
+    openPanel(favoritesButton, 'Αγαπημένα', panel => renderFavorites(panel, point), trigger);
+    if (point) content.querySelector('#placeName')?.focus();
+  }
+  favoritesButton.addEventListener('click', () => openFavorites());
 
   function openTrails() {
     if (activeButton !== trailsButton) openPanel(trailsButton, 'Μονοπάτια', renderTrails);
@@ -197,5 +204,5 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails, r
     event.preventDefault();
   });
   syncNavigation();
-  return { openSpecies, openTrails };
+  return { openSpecies, openTrails, openFavorites };
 }

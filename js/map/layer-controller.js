@@ -11,6 +11,7 @@ export function createLayerController(leaflet, map) {
   let basemap;
   let basemapKey;
   let remoteSuspended = false;
+  const suspensionReasons = new Set();
   let geologyVisible = false;
 
   function setBasemap(key) {
@@ -36,7 +37,10 @@ export function createLayerController(leaflet, map) {
     get basemapKey() { return basemapKey; },
     setBasemap,
     hasOverlay: key => key === 'geology' ? geologyVisible : map.hasLayer(overlays[key]),
-    suspendRemoteTiles(value) {
+    suspendRemoteTiles(value, reason = "gps") {
+      if (value) suspensionReasons.add(reason);
+      else suspensionReasons.delete(reason);
+      value = suspensionReasons.size > 0;
       if (remoteSuspended === value) return;
       remoteSuspended = value;
       if (value) {
