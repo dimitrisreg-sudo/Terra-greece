@@ -10,17 +10,23 @@ export function createLayerController(leaflet, map) {
   };
   let basemap;
   let basemapKey;
+  let remoteSuspended = false;
+  let geologyVisible = false;
 
   function setBasemap(key) {
     if (basemap) map.removeLayer(basemap);
     const { url, maxZoom, attribution } = BASEMAPS[key];
-    basemap = leaflet.tileLayer(url, { maxZoom, attribution }).addTo(map);
-    basemap.bringToBack();
+    basemap = leaflet.tileLayer(url, { maxZoom, attribution });
+    if (!remoteSuspended) basemap.addTo(map).bringToBack();
     basemapKey = key;
   }
 
   function setOverlay(key, visible) {
     const layer = overlays[key];
+    if (key === 'geology') {
+      geologyVisible = visible;
+      if (remoteSuspended) return;
+    }
     if (visible) layer.addTo(map);
     else map.removeLayer(layer);
   }
@@ -29,7 +35,18 @@ export function createLayerController(leaflet, map) {
   return {
     get basemapKey() { return basemapKey; },
     setBasemap,
-    hasOverlay: key => map.hasLayer(overlays[key]),
+    hasOverlay: key => key === 'geology' ? geologyVisible : map.hasLayer(overlays[key]),
+    suspendRemoteTiles(value) {
+      if (remoteSuspended === value) return;
+      remoteSuspended = value;
+      if (value) {
+        basemap.remove();
+        overlays.geology.remove();
+      } else {
+        basemap.addTo(map).bringToBack();
+        if (geologyVisible) overlays.geology.addTo(map);
+      }
+    },
     setOverlay,
     get occurrenceMode() { return observations.mode; },
     setOccurrenceMode: observations.setMode,

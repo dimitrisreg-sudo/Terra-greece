@@ -37,7 +37,7 @@ function renderAbout(content) {
   `;
 }
 
-export function bindNavigation(layers, renderSpecies, resetView, renderTrails) {
+export function bindNavigation(layers, renderSpecies, resetView, renderTrails, renderGps) {
   const navigation = document.querySelector('.navigation');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
@@ -53,6 +53,7 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails) {
   let retainedSpecies;
   const speciesButton = document.getElementById('btnSpecies');
   const trailsButton = document.getElementById('btnTrails');
+  const gpsButton = document.getElementById('btnLocate');
 
   function syncNavigation() {
     navigation.classList.toggle('compact', desktop.matches && compact);
@@ -93,7 +94,7 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails) {
   }
 
   function openPanel(button, label, render, trigger) {
-    closePanel(false, button === trailsButton);
+    closePanel(false, button === trailsButton || button === gpsButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
@@ -157,9 +158,8 @@ export function bindNavigation(layers, renderSpecies, resetView, renderTrails) {
     if (!desktop.matches) closePanel();
     collapseMobileMenu();
   }, { capture: true });
-  document.getElementById('btnLocate').addEventListener('click', () => {
-    if (!desktop.matches) closePanel();
-    collapseMobileMenu();
+  gpsButton.addEventListener('click', () => {
+    if (activeButton !== gpsButton) openPanel(gpsButton, 'Η θέση μου', renderGps, gpsButton);
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;

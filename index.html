@@ -14,7 +14,7 @@
     <aside class="navigation" aria-label="Πλοήγηση Terra Greece">
       <div class="brand"><span aria-hidden="true">TG</span><h1>Terra Greece</h1></div>
       <div class="rail">
-        <button id="btnLocate" class="nav-button" type="button" title="Η θέση μου" aria-label="Η θέση μου">
+        <button id="btnLocate" class="nav-button" type="button" aria-controls="sheet" aria-expanded="false" title="Η θέση μου" aria-label="Η θέση μου">
           <span class="nav-icon" aria-hidden="true">⌖</span><span class="nav-label">Η θέση μου</span>
         </button>
         <button id="menuToggle" class="nav-button" type="button" aria-controls="atlasLinks" aria-expanded="false" aria-label="Άνοιγμα μενού">
@@ -38,7 +38,6 @@
     <div class="map-stage">
       <div id="map" aria-label="Διαδραστικός χάρτης της Ελλάδας"></div>
       <span class="map-brand" aria-hidden="true">Terra Greece</span>
-      <div id="gpsStatus" class="gps-status" role="status"></div>
     </div>
     <section class="sheet panel" id="sheet" aria-labelledby="sheetTitle" hidden>
       <header class="panel-header">
