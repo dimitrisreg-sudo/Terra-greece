@@ -552,3 +552,10 @@
 .gis-panel .field { min-width: 0; }
 .gis-panel input[type="file"] { box-sizing: border-box; min-width: 0; max-width: 100%; }
 .gis-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.gis-panel details { margin-block: .5rem; }
+.gis-panel summary { min-height: 44px; align-content: center; cursor: pointer; }
+.gis-panel :is(input, textarea, select) { max-width: 100%; }
+.gis-panel dt { font-weight: 650; }
+.gis-panel dd { margin-inline-start: .5rem; }
+.gis-panel input[type="range"] { margin: 0; width: 100%; }
+.gis-panel :is(input, textarea, select) { box-sizing: border-box; min-width: 0; }

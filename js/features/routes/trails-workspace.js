@@ -32,6 +32,7 @@ export function renderTrailsWorkspace(content, renderMapped, editor, layer, load
   show(0);
   return {
     showMapped() { show(0); },
+    showPlanner() { show(1); },
     notify(message, mode) { notify?.(message, mode); },
     dispose() { dispose?.(); },
   };

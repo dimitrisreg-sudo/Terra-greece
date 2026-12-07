@@ -38,7 +38,7 @@ export function createRouteEditor() {
   function editPoints(update, choose) {
     setGroup(item => {
       const updated = update(item.segments[segment]);
-      if (!updated.length && model.source === 'gpx') {
+      if (!updated.length && model.source !== 'manual') {
         if (item.segments.length === 1) throw new Error('Το εισαγμένο ίχνος ή η διαδρομή πρέπει να διατηρήσει ένα σημείο.');
         return { ...item, segments: item.segments.filter((_, index) => index !== segment) };
       }
