@@ -25,7 +25,7 @@ async function check(browser, width, height) {
     }));
     await page.route(/^https:\/\//, async route => {
       const target = new URL(route.request().url());
-      if (target.hostname === 'api.open-meteo.com') return route.fulfill({ json: { elevation: Array(9).fill(321) } });
+      if (target.hostname === 'api.open-meteo.com') return route.fulfill({ json: { elevation: [321] } });
       if (target.hostname === 'macrostrat.org') return route.fulfill({ json: { success: { data: [] } } });
       if (target.hostname !== 'api.gbif.org') return route.fulfill({ contentType: 'image/png', body: tile });
       calls.push(target);
@@ -39,16 +39,14 @@ async function check(browser, width, height) {
     await page.goto(url);
     for (const point of [[40.05, 22.35], [40.051, 22.353], [40.053, 22.356]]) {
       await page.evaluate(([lat, lng]) => testMap.fire('click', { latlng: L.latLng(lat, lng) }), point);
-      await find('#location-pane-overview').getByText(/Η τοπική σύνοψη καταγραφών έχει περιοριστεί/).waitFor();
+      await find('#compactElevation').getByText('321 m', { exact: true }).waitFor();
     }
-    await find('#location-tab-vegetation').click();
-    await find('#location-pane-vegetation').getByText(/Η τοπική σύνοψη καταγραφών έχει περιοριστεί/).waitFor();
     assert.equal(calls.length, 0);
-    await find('#location-tab-overview').click();
-    await find('#location-pane-overview').getByRole('button', { name: 'Άνοιγμα Εξερεύνησης ειδών' }).click();
+    if (mobile) await find('#menuToggle').click();
+    await find('#btnSpecies').click();
     await find('#loadSpecies').click();
-    await find('#speciesList .entry').click();
-    await find('#speciesMapStatus').getByText(/δεν έχει αξιολογηθεί/).waitFor();
+    await find('#speciesList [data-species-key="990001"] i').getByText('Testus example', { exact: true }).waitFor();
+    assert.equal(await find('.occurrence-marker, .occurrence-density-pane canvas').count(), 0);
     assert.doesNotMatch(await find('#speciesList').innerText(), /εγγραφές|καταμετρήσεις/);
     pending = true;
     await find('#taxonomyQuery').fill('Testus example');

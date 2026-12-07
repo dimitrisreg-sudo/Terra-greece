@@ -8,7 +8,7 @@ const photographs = new Map([
 ]);
 
 export function commonsPhotograph(subject, signal) {
-  signal.throwIfAborted();
+  signal?.throwIfAborted();
   const row = photographs.get(Number(subject.key));
   if (!row || row[0] !== subject.name) return undefined;
   const [scientificName, file, directory, width, height, creator, licensePath, license, alt] = row;

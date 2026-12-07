@@ -1,12 +1,11 @@
-import { CORINE_SOURCE, ELEVATION_SOURCE, ERA5_SOURCE, GBIF_SOURCE,
-  GEOLOGY_SOURCE, KOPPEN_SOURCE, SOIL_SOURCE } from '../features/location/fields.js';
+import { ELEVATION_SOURCE, GBIF_SOURCE, GEOLOGY_SOURCE } from '../features/location/fields.js';
+
 function renderAbout(content) {
   content.innerHTML = `
     <p>Διαδραστικός επιστημονικός άτλαντας του φυσικού περιβάλλοντος της Ελλάδας.</p>
     <h3>Πηγές δεδομένων</h3>
     <ul class="sources">
-      ${[ELEVATION_SOURCE, GEOLOGY_SOURCE, SOIL_SOURCE, ERA5_SOURCE, KOPPEN_SOURCE,
-        CORINE_SOURCE, GBIF_SOURCE].map(({ url, label }) => `<li><a href="${url}">${label}</a></li>`).join('')}
+      ${[ELEVATION_SOURCE, GEOLOGY_SOURCE, GBIF_SOURCE].map(({ url, label }) => `<li><a href="${url}">${label}</a></li>`).join('')}
     </ul>
     <p class="muted">Οι πηγές των υποβάθρων αναγράφονται στον χάρτη.</p>
   `;
@@ -112,7 +111,7 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
     openPanel(speciesButton, 'Εξερεύνηση ειδών', panel => {
       const body = !options && saved ? saved.body : document.createElement('div');
       panel.append(body);
-      return !options && saved ? saved.dispose : renderSpecies(body, options, content);
+      return !options && saved ? saved.dispose : renderSpecies(body, options);
     }, options?.trigger);
     if (!options && saved) content.scrollTop = saved.scrollTop;
   }

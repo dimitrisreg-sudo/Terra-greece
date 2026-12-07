@@ -22,7 +22,7 @@ async function checkViewport(browser, width, height) {
     page.setDefaultTimeout(12000);
     const requests = [];
     const errors = [];
-    let delay = true;
+    const network = [];
     page.on('pageerror', error => errors.push(error.message));
     const find = selector => page.locator(selector);
     const view = () => page.evaluate(() => [testMap.getZoom(), testMap.getCenter().lat, testMap.getCenter().lng]);
@@ -31,12 +31,18 @@ async function checkViewport(browser, width, height) {
     }));
     await page.route(/^https:\/\//, async route => {
       const target = new URL(route.request().url());
+      network.push(target);
+      if (target.hostname === 'api.open-meteo.com') {
+        return route.fulfill({ json: { elevation: [321] } });
+      }
+      if (target.hostname === 'macrostrat.org') {
+        return route.fulfill({ json: { success: { data: [{ lith: 'limestone', name: 'Hidden unit', best_int_name: 'Hidden age' }] } } });
+      }
       if (target.hostname === 'thumb.wikimedia.org' && target.pathname.includes('Quercus')) return route.fulfill({ status: 503 });
       if (target.hostname !== 'api.gbif.org') return route.fulfill({ contentType: 'image/png', body: tile });
       requests.push(target.pathname);
-      if (target.pathname.endsWith('/parents')) return route.fulfill({ json: [{ key: 1 }] });
+      if (target.pathname.endsWith('/parents')) return route.fulfill({ json: [{ key: target.pathname.includes('5954958') ? 5 : 1 }] });
       if (target.pathname.endsWith('/990001')) {
-        if (delay) await new Promise(resolve => setTimeout(resolve, 500));
         return route.fulfill({ json: fictional }).catch(() => {});
       }
       if (target.pathname.endsWith('/5231190')) return route.fulfill({ json: bird });
@@ -55,102 +61,64 @@ async function checkViewport(browser, width, height) {
       return route.fulfill({ json: { results: [fox, fictional, bird, oak], endOfRecords: true } });
     });
     await page.goto(url);
-    if (mobile) await find('#menuToggle').click();
-    await find('#btnSpecies').click();
-    await find('#loadSpecies').click();
-    await find('[data-profile-key="990001"]').waitFor();
-    await find('#speciesSearch').fill('Synthetic');
+    const nav = async id => {
+      if (mobile) await find('#menuToggle').click();
+      await find(id).click();
+    };
+    await page.evaluate(() => testMap.fire('click', { latlng: L.latLng(40.05, 22.35) }));
+    await find('#compactElevation').getByText('321 m', { exact: true }).waitFor();
+    await find('#compactLithology').getByText('limestone', { exact: true }).waitFor();
+    await find('#infoContent').getByText(/Εκκρεμεί η γεωαναφορά/).waitFor();
+    assert.equal(await find('#info').getByRole('tab').count(), 0);
+    assert.deepEqual(await find('#infoContent dt').allTextContents(), ['Υψόμετρο', 'Λιθολογία', 'Βλαστητικός σχηματισμός']);
+    assert.doesNotMatch(await find('#infoContent').innerText(), /Hidden|CORINE|Κλίμα|Έδαφος|Κλίση/);
+    await find('#infoContent summary').click();
+    await find('#infoContent').getByText(/Μαυρομμάτης.*1978.*1:1.000.000/).waitFor();
+    const elevation = network.filter(target => target.hostname === 'api.open-meteo.com');
+    assert.equal(elevation.length, 1);
+    assert.equal(elevation[0].searchParams.get('latitude'), '40.05');
+    assert.ok(Math.abs(Number(elevation[0].searchParams.get('longitude')) - 22.35) < 1e-10);
+    assert.equal(network.filter(target => target.hostname === 'macrostrat.org').length, 1);
+    await find('#closeInfo').click();
     const start = await view();
-    const triggering = find('[data-profile-key="990001"]');
-    const started = page.waitForRequest(request => request.url().endsWith('/species/990001'));
-    await triggering.click();
-    await started;
-    await find('.profile-back').click();
-    assert.equal(await find('#speciesSearch').inputValue(), 'Synthetic');
-    await find('[data-profile-key="990001"]:focus').waitFor();
-    await page.waitForTimeout(540);
-    assert.equal(await find('.species-profile').isVisible(), false);
-    assert.equal(await find('.profile-content').innerText(), '');
-    delay = false;
-    await triggering.click();
-    await find('.profile-header h4').getByText('Synthetic fixture').waitFor();
-    await find('#species-profile-title:focus').waitFor();
-    await page.keyboard.press('Tab');
-    await find('.profile-back:focus').waitFor();
-    await find('.species-profile').getByText('Δεν υπάρχει επαληθευμένη ελληνική ονομασία.').waitFor();
-    await find('.species-profile').getByText('Δεν υπάρχει διαθέσιμη αδειοδοτημένη φωτογραφία.').waitFor();
-    await find('.profile-sections').getByRole('link', { name: 'Μορφολογία' }).click();
-    await find('#species-profile-morphology:focus').waitFor();
-    assert.match(await find('#species-profile-morphology').innerText(), /Χαρακτηριστικά σώματος/);
-    assert.match(await find('#species-profile-morphology').innerText(), /Δεν υπάρχουν ακόμη διαθέσιμα/);
-    assert.match(await find('#species-profile-distribution').innerText(), /δεν αποτελεί ένδειξη απουσίας/);
-    await page.keyboard.press('Escape');
-    assert.equal(await find('#sheet').isVisible(), true);
-    assert.equal(await find('.species-profile').isVisible(), false);
-    assert.equal(await find('#speciesSearch').inputValue(), 'Synthetic');
-    assert.equal(await find('[data-species-key="990001"]').getAttribute('aria-pressed'), 'true');
-
+    await nav('#btnSpecies');
+    await find('#loadSpecies').click();
+    const card = key => find('#speciesList [data-species-key="' + key + '"]');
+    await card('990001').locator('i').getByText('Synthetic fixture').waitFor();
+    assert.equal(await card('990001').locator('strong, img, details').count(), 0);
+    await card('5231190').locator('img').waitFor();
+    await card('5231190').getByText('Σπιτοσπουργίτης', { exact: true }).waitFor();
+    await card('5231190').locator('i').getByText('Passer domesticus').waitFor();
+    await card('5231190').locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await card('5231190').getByRole('link', { name: 'CC BY 2.0' }).waitFor();
+    assert.match(await card('5231190').innerText(), /Tony Alter/);
+    await card('2878688').locator('i').getByText('Quercus robur').waitFor();
+    await card('2878688').locator('img').waitFor({ state: 'detached' });
+    assert.equal(await card('2878688').locator('strong').count(), 0);
+    await find('#speciesSearch').fill('Synthetic');
+    assert.equal(await find('#speciesList article').count(), 1);
+    assert.equal(await find('[data-profile-key], .species-profile').count(), 0);
     await find('#taxonomyQuery').fill('Canis vulpes');
-    await find('#taxonomyOptions [role=option]').waitFor();
-    await find('#taxonomyQuery').press('ArrowDown');
-    await find('#taxonomyQuery').press('Enter');
-    await find('#taxonomyResult [data-profile-key="5219243"]').click();
-    await find('.profile-header h4').getByText('Κόκκινη αλεπού').waitFor();
-    await find('.profile-header').getByText('Vulpes vulpes').waitFor();
-    await find('#species-profile-taxonomy').getByText('Canis vulpes', { exact: false }).waitFor();
-    const citation = find('#species-profile-sources').getByRole('link', { name: 'GBIF Backbone · Ταξινομικό προφίλ' });
-    assert.equal(await citation.getAttribute('href'), 'https://www.gbif.org/species/5219243');
-    await find('.profile-back').click();
-    await find('#taxonomyResult [data-profile-key="5219243"]:focus').waitFor();
-    await find('#speciesSearch').fill('');
-    await find('#speciesList [data-profile-key="5231190"]').click();
-    await find('.profile-header img:visible').waitFor();
-    assert.match(await find('.profile-header figcaption').innerText(), /Tony Alter.*CC BY 2.0/);
-    const profileRegion = page.getByRole('region', { name: 'Πληροφορίες είδους' });
-    const sectionMenu = profileRegion.getByRole('navigation', { name: 'Ενότητες προφίλ είδους' });
-    const photo = profileRegion.getByRole('img', { name: 'Φωτογραφία αρσενικού Passer domesticus' });
-    assert.ok((await sectionMenu.boundingBox()).y < (await photo.boundingBox()).y);
-    assert.ok((await find('.profile-back').boundingBox()).height >= 44);
-    const sectionLinks = await sectionMenu.getByRole('link').all();
-    assert.equal(sectionLinks.length, 6);
-    for (const link of sectionLinks) assert.ok((await link.boundingBox()).height >= 44);
-    assert.equal(await find('.profile-content').evaluate(element => element.scrollWidth === element.clientWidth), true);
-    await find('.species-profile').getByText(/Μήκος 15–17 cm και μάζα 27–30 g/).waitFor();
-    await find('.species-profile').getByText(/Βόρεια Αμερική · οδηγός Cornell/).first().waitFor();
-    await find('.profile-header').getByText(/Εναλλακτική ονομασία: Σπιτοσπουργίτι/).waitFor();
-    await find('#species-profile-distribution').getByText('Παγκόσμια κατάσταση διατήρησης').waitFor();
-    assert.equal(await find('#species-profile-distribution').getByText('Ευρωπαϊκή αξιολόγηση', { exact: true }).count(), 2);
-    await find('#species-profile-distribution').getByText('Ελληνική αξιολόγηση', { exact: true }).waitFor();
-    await find('#species-profile-distribution').getByRole('link', { name: 'Ελληνικός Κόκκινος Κατάλογος · Passer domesticus' }).waitFor();
-    await find('#species-profile-distribution').getByText('Γενικό καθεστώς · Ελλάδα', { exact: true }).waitFor();
-    await find('.profile-back').click();
-    await find('#speciesList [data-profile-key="2878688"]').click();
-    await find('.profile-header').getByText(/Η φωτογραφία δεν ήταν διαθέσιμη/).waitFor();
-    await find('.profile-header h4').getByText('Quercus robur').waitFor();
-    await find('#species-profile-morphology').getByText('Μεγάλο, μακρόβιο φυλλοβόλο δέντρο.').waitFor();
-    await find('#species-profile-distribution').getByText(/Παράρτημα I · τύπος οικοτόπου 91F0/).waitFor();
-    const oakProtection = find('#species-profile-distribution');
-    assert.equal(await oakProtection.getByRole('link', { name: 'The IUCN Red List of Threatened Species' }).getAttribute('href'),
-      'https://powo.science.kew.org/taxon/304293-2/general-information');
-    assert.equal(await oakProtection.getByRole('link', { name: 'European Red List of Trees' }).getAttribute('href'),
-      'https://iucn.org/resources/publication/european-red-list-trees');
-    await find('#species-profile-morphology').getByText(/Δεν υπάρχουν ακόμη διαθέσιμα/).first().waitFor();
-    await find('.profile-back').click();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Vulpes vulpes').waitFor();
+    assert.doesNotMatch(await find('#taxonomyResult').innerText(), /Canis vulpes|Ταξινομία|Βιολογία/);
+
+    // Select the fungi root through the existing accessible category tree.
+    await find('#speciesCategories summary').getByText('Μύκητες', { exact: true }).click();
+    await find('#speciesCategories input[value=fungi]').check();
     await find('#taxonomyQuery').fill('Boletus edulis');
-    await find('#taxonomyOptions [role=option]').waitFor();
-    await find('#taxonomyQuery').press('ArrowDown');
-    await find('#taxonomyQuery').press('Enter');
-    await find('#taxonomyResult [data-profile-key="5954958"]').click();
-    await find('#species-profile-morphology').getByText(/Στην κάτω πλευρά του πίλου υπάρχουν σωλήνες/).waitFor();
-    await find('#species-profile-biology').getByText(/Ιούνιος–Οκτώβριος στη Βρετανία και την Ιρλανδία/).waitFor();
-    await find('#species-profile-sources').getByRole('link', { name: /Boletus edulis, Cep/ }).waitFor();
-    await find('#species-profile-distribution').getByText('Παγκόσμια κατάσταση διατήρησης').waitFor();
-    await find('#species-profile-distribution').getByText('Δεν υπάρχουν ακόμη διαθέσιμα τεκμηριωμένα δεδομένα.').waitFor();
-    await find('.profile-back').click();
-    assert.deepEqual(await view(), start);
-    assert.ok(requests.every(request => request.startsWith('/v1/species/')));
+    await find('#taxonomyOptions [role=option]').first().click();
+    const fungi = find('#taxonomyResult .species-card');
+    await fungi.locator('i').getByText('Boletus edulis').waitFor();
+    await fungi.getByText('Βασιλομανίταρο', { exact: true }).waitFor();
+    await fungi.locator('img').waitFor();
+    assert.equal(await find('.atlas').evaluate(element => element.scrollWidth === element.clientWidth), true);
+    assert.equal((await view())[0], start[0]);
+    assert.ok(requests.length && requests.every(value => value.startsWith('/v1/species/')));
+    assert.ok(network.every(target => ['server.arcgisonline.com', 'api.open-meteo.com', 'macrostrat.org',
+      'api.gbif.org', 'thumb.wikimedia.org'].includes(target.hostname)));
     assert.deepEqual(errors, []);
-    assert.equal(await find('.atlas').evaluate(element => element.clientWidth === element.scrollWidth), true);
     console.log(`${width}×${height} PASS`);
   } finally {
     await context.close();

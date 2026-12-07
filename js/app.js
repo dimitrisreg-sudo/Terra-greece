@@ -58,7 +58,7 @@ function boot() {
     const placeLayer = createPlaceLayer(leaflet, map, places, layers);
     const ownsMapClick = () => isMeasuring() || places.state().picking || placeLayer.privateView;
     let trailWorkspace;
-    bindLocation(leaflet, map, options => navigation.openSpecies(options),
+    bindLocation(leaflet, map,
       () => !ownsMapClick() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition,
       (point, trigger) => navigation.openFavorites(point, trigger));
     const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), ownsMapClick, registry.refresh);

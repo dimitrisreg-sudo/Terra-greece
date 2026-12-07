@@ -1,43 +1,29 @@
-import { createLandCoverData } from './land-cover-data.js';
-import { createClimateData } from './climate-data.js';
-import { createLocationData } from './location-data.js';
-import { createLocationPanel } from './location-panel.js';
-import { createSoilData } from './soil-data.js';
+import { createCompactLocationData } from './compact-location-data.js';
+import { ELEVATION_SOURCE, GEOLOGY_SOURCE } from './fields.js';
 
-export function bindLocation(leaflet, map, openSpecies, canSelectOnMap = () => true, openFavorites) {
+const metres = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
+
+export function bindLocation(leaflet, map, canSelectOnMap = () => true, openFavorites) {
   const panel = document.getElementById('info');
-  let locationValues = {};
-  let soilValues = {};
-  let climateValues = {};
-  let landCoverValues = {};
-  const render = () => view.update({ ...locationValues, ...soilValues, ...climateValues, ...landCoverValues });
-  const soil = createSoilData(values => {
-    soilValues = values;
-    render();
-  });
-  const climate = createClimateData(values => {
-    climateValues = values;
-    render();
-  });
-  const landCover = createLandCoverData(values => {
-    landCoverValues = values;
-    render();
-  });
-  const view = createLocationPanel(document.getElementById('locationTabs'), document.getElementById('infoContent'), {
-    onTabChange(tab) {
-      soil.setVisible(tab === 'soil');
-      climate.setVisible(tab === 'climate');
-      landCover.setVisible(tab === 'vegetation');
-    },
-    onSoilDepthChange: soil.setDepth,
-    exploreBiodiversity(taxonKey, trigger) {
-      if (!selectedPoint) return;
-      openSpecies({ taxonKey, trigger });
-    },
-  });
-  const selectData = createLocationData(values => {
-    locationValues = values;
-    render();
+  const content = document.getElementById('infoContent');
+  content.innerHTML = `
+    <dl class="compact-location">
+      <dt>Υψόμετρο</dt><dd id="compactElevation" aria-live="polite"></dd>
+      <dt>Λιθολογία</dt><dd id="compactLithology" aria-live="polite"></dd>
+      <dt>Βλαστητικός σχηματισμός</dt>
+      <dd>Μη διαθέσιμος. Εκκρεμεί η γεωαναφορά, επαλήθευση και άδεια αναδιανομής του ιστορικού χάρτη.</dd>
+    </dl>
+    <details class="compact-sources">
+      <summary>Πηγές και ακρίβεια</summary>
+      <p><a href="${ELEVATION_SOURCE.url}">Open-Meteo · Copernicus DEM GLO-90</a>. Προσεγγιστικό υψόμετρο σημείου από μοντέλο ανάλυσης 90 m.</p>
+      <p><a href="${GEOLOGY_SOURCE.url}">Macrostrat</a>. Η ακρίβεια και κάλυψη εξαρτώνται από την κλίμακα του χάρτη πηγής.</p>
+      <p>Γ. Μαυρομμάτης, Υπουργείο Γεωργίας, 1978, 1:1.000.000. Προβλεπόμενη πηγή βλάστησης.</p>
+    </details>`;
+  const outputs = { elevation: content.querySelector('#compactElevation'), lithology: content.querySelector('#compactLithology') };
+  const data = createCompactLocationData((field, { status, value }) => {
+    outputs[field].textContent = status === 'ready'
+      ? (field === 'elevation' ? metres.format(value) + ' m' : value)
+      : { loading: 'Φόρτωση…', missing: 'Μη διαθέσιμο', error: 'Αδυναμία φόρτωσης' }[status];
   });
   const title = document.getElementById('infoTitle');
   let marker;
@@ -51,20 +37,14 @@ export function bindLocation(leaflet, map, openSpecies, canSelectOnMap = () => t
     if (marker) marker.remove();
     marker = leaflet.marker(point).addTo(map);
     panel.hidden = false;
-    view.overview();
-    soil.selectPoint(point);
-    climate.selectPoint(point);
-    landCover.selectPoint(point);
-    selectData(point);
+    data.select(point.wrap());
     if (trigger) title.focus({ preventScroll: true });
     return point;
   }
 
   function closeInfo() {
     panel.hidden = true;
-    soil.setVisible(false);
-    climate.setVisible(false);
-    landCover.setVisible(false);
+    data.cancel();
     if (focusReturn?.getClientRects().length && !focusReturn.disabled) focusReturn.focus();
     else document.getElementById('menuToggle').focus();
   }

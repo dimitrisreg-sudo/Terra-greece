@@ -1,0 +1,41 @@
+import { greekName } from '../../services/gbif-taxonomy.js';
+import { commonsPhotograph } from './profile/commons-photographs.js';
+
+export function createSpeciesCard(item) {
+  const card = document.createElement('article');
+  card.className = 'species-card';
+  card.dataset.speciesKey = item.key;
+  const name = greekName(item.key);
+  const scientific = document.createElement('i');
+  scientific.lang = 'la';
+  scientific.textContent = item.name;
+  if (name) {
+    const common = document.createElement('strong');
+    common.textContent = name;
+    card.append(common);
+  }
+  card.append(scientific);
+  const photo = commonsPhotograph(item);
+  if (!photo) return card;
+  const image = document.createElement('img');
+  const credit = document.createElement('details');
+  const summary = document.createElement('summary');
+  const original = document.createElement('a');
+  const license = document.createElement('a');
+  image.alt = photo.alt;
+  image.width = photo.width;
+  image.height = photo.height;
+  image.loading = 'lazy';
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('error', () => { image.remove(); credit.remove(); }, { once: true });
+  image.src = photo.url;
+  summary.textContent = 'Πηγή φωτογραφίας';
+  original.href = photo.source.url;
+  original.textContent = 'Wikimedia Commons';
+  license.href = photo.licenseUrl;
+  license.textContent = photo.license;
+  credit.append(summary, photo.creator + ' · ', license, ' · ', original);
+  card.prepend(image);
+  card.append(credit);
+  return card;
+}
