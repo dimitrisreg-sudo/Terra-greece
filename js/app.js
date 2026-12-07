@@ -1,3 +1,6 @@
+import { createMeasurementController } from './features/measurements/controller.js';
+import { createMeasurementLayer } from './features/measurements/layer.js';
+import { renderMeasurementPanel } from './features/measurements/panel.js';
 import { createGisPanel } from './features/gis/panel.js';
 import { bindLocation } from './features/location/location.js';
 import { createSpeciesPanel } from './features/species/species.js';
@@ -40,12 +43,16 @@ function boot() {
     const layers = createLayerController(leaflet, map);
     const routeEditor = createRouteEditor();
     const gpsLayer = createGpsLayer(leaflet, map, layers);
+    const measurements = createMeasurementController();
+    const isMeasuring = () => measurements.state().active;
+    createMeasurementLayer(leaflet, map, measurements);
     let trailWorkspace;
     bindLocation(leaflet, map, options => navigation.openSpecies(options),
-      () => routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition);
-    const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode));
+      () => !isMeasuring() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition);
+    const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), isMeasuring);
     const species = createSpeciesPanel(layers);
     const trailLayer = createTrailLayer(leaflet, map, key => {
+      if (isMeasuring()) return;
       navigation.openTrails();
       trailWorkspace?.showMapped();
       trails.select(key);
@@ -66,7 +73,7 @@ function boot() {
         navigation.openTrails();
         trailWorkspace.showPlanner();
       }
-    }));
+    }, isMeasuring), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive));
   } catch (error) {
     showFatalError(error);
   }

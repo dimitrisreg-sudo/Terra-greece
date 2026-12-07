@@ -7,7 +7,7 @@ function mapLine(points) {
   });
 }
 
-export function createRouteLayer(leaflet, map, editor, notify) {
+export function createRouteLayer(leaflet, map, editor, notify, isMeasuring) {
   const pane = map.createPane('planned-route');
   pane.style.zIndex = '425';
   pane.style.pointerEvents = 'none';
@@ -66,7 +66,7 @@ export function createRouteLayer(leaflet, map, editor, notify) {
   editor.subscribe(render);
   map.on('click', event => {
     const mode = editor.state().mode;
-    if (mode === 'off') return;
+    if (mode === 'off' || isMeasuring?.()) return;
     const { lat, lng } = event.latlng.wrap();
     try {
       editor[mode]({ lat, lon: lng });

@@ -26,7 +26,7 @@ function field(name, input) {
 }
 const countVertices = values => typeof values[0] === 'number' ? 1 : values.reduce((sum, child) => sum + countVertices(child), 0);
 
-export function createGisPanel(leaflet, map, copyRoute) {
+export function createGisPanel(leaflet, map, copyRoute, isMeasuring) {
   const datasets = [];
   let inspectOnMap;
   const renderer = leaflet.canvas({ padding: .2 });
@@ -38,7 +38,7 @@ export function createGisPanel(leaflet, map, copyRoute) {
         ...style(), renderer, radius: 6, weight: 2, fillOpacity: entry.opacity,
       }),
       onEachFeature(feature, layer) {
-        layer.on('click', () => inspectOnMap?.(entry, entry.data.features.indexOf(feature)));
+        layer.on('click', () => { if (!isMeasuring?.()) inspectOnMap?.(entry, entry.data.features.indexOf(feature)); });
       },
     });
   }

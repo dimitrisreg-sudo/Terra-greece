@@ -117,11 +117,14 @@ export function renderGuidancePanel(content, map, layer, editor) {
   document.addEventListener('visibilitychange', visibility);
   window.addEventListener('pagehide', hide);
   publish(current);
-  return () => {
+  function dispose() {
     unsubscribe();
     map.off('movestart zoomstart dragstart', manual);
     document.removeEventListener('visibilitychange', visibility);
     window.removeEventListener('pagehide', hide);
     session.stop();
-  };
+  }
+  dispose.isTracking = () => current.tracking;
+  dispose.pauseFollow = () => { follow.checked = false; };
+  return dispose;
 }

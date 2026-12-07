@@ -559,3 +559,20 @@
 .gis-panel dd { margin-inline-start: .5rem; }
 .gis-panel input[type="range"] { margin: 0; width: 100%; }
 .gis-panel :is(input, textarea, select) { box-sizing: border-box; min-width: 0; }
+
+.measurement-active .leaflet-pane .leaflet-interactive,
+.measurement-active .leaflet-pane canvas {
+  pointer-events: none;
+}
+.measurement-active { cursor: crosshair; }
+.measurement-panel { display: grid; gap: .65rem; }
+.measurement-panel :is(p, label) { margin: 0; overflow-wrap: anywhere; }
+.measurement-panel label { display: block; }
+.measurement-panel :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; font: inherit; }
+.measurement-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.measurement-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.measurement-panel button { min-height: 44px; white-space: normal; }
+#measureVertexRow button { margin-top: .35rem; }
+#measureResult { font-weight: 700; }
+#measureMessage:empty { display: none; }
+.measurement-form button { grid-column: 1 / -1; }
