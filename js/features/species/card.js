@@ -74,12 +74,17 @@ export function createSpeciesCard(item) {
   image.referrerPolicy = 'no-referrer';
   image.addEventListener('error', () => { image.remove(); credit.remove(); }, { once: true });
   image.src = photo.url;
-  summary.textContent = 'Πηγή φωτογραφίας';
+  summary.textContent = photo.sourceMatched ? 'Πηγή φωτογραφίας · αντιστοίχιση καταλόγου' : 'Πηγή φωτογραφίας';
   original.href = photo.source.url;
   original.textContent = photo.source.name.split(' · ')[0];
   license.href = photo.licenseUrl;
   license.textContent = photo.license;
   credit.append(summary, photo.creator + ' · ', license, ' · ', original);
+  if (photo.sourceScientificName && photo.sourceScientificName !== item.name) {
+    const sourceName = document.createElement('small');
+    sourceName.textContent = 'Ονομασία στην πηγή: ' + photo.sourceScientificName;
+    credit.append(sourceName);
+  }
   card.prepend(image);
   card.insertBefore(credit, profile);
   return card;

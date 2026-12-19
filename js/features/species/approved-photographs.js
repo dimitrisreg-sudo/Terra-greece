@@ -1,4 +1,5 @@
 import { catalogueVersion } from './greece-catalogue.js';
+import { loadSourceMatchedPhotographs, sourceMatchedPhotograph } from './source-matched-photographs.js';
 import { commonsPhotograph } from './profile/commons-photographs.js';
 
 let approved = {};
@@ -10,12 +11,12 @@ export function loadApprovedPhotographs() {
     if (!response.ok) throw new Error('Photo catalogue HTTP ' + response.status);
     return response.json();
   }).then(data => { approved = data; }).catch(() => { load = undefined; });
-  return load;
+  return Promise.all([load, loadSourceMatchedPhotographs()]);
 }
 
 export function approvedPhotograph(item) {
   const photo = approved[item.key];
-  if (photo?.reviewStatus !== 'approved' || photo.scientificName !== item.name) return commonsPhotograph(item);
+  if (photo?.reviewStatus !== 'approved' || photo.scientificName !== item.name) return commonsPhotograph(item) ?? sourceMatchedPhotograph(item);
   return {
     url: photo.thumbnailUrl, alt: `Φωτογραφία ${item.name}`, creator: photo.creator,
     license: photo.license, licenseUrl: photo.licenseUrl,

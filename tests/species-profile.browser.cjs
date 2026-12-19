@@ -88,6 +88,14 @@ async function checkViewport(browser, width, height) {
     await find('#taxonomyResult i').getByText('Passer domesticus').waitFor();
     await find('#taxonomyQuery').fill('Pica pica');
     await find('#taxonomyOptions [role=option]').first().getByText('Καρακάξα', { exact: false }).waitFor();
+    await find('#taxonomyQuery').fill('Testudo marginata');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Testudo marginata').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult img').waitFor();
+    await find('#taxonomyResult .species-description').waitFor();
+    await find('#taxonomyResult summary').getByText(/αντιστοίχιση καταλόγου/).waitFor();
+    await find('#taxonomyResult summary').click();
+    await find('#taxonomyResult').getByRole('link',{name:/CC BY|Public Domain|CC0/}).waitFor();
     await find('#taxonomyQuery').fill('Testus example');
     await find('#taxonomyStatus').getByText(/Δεν βρέθηκε/).waitFor();
     assert.equal(await find('#taxonomyOptions [role=option]').count(), 0);
@@ -153,7 +161,7 @@ async function checkViewport(browser, width, height) {
     assert.equal((await view())[0], start[0]);
     assert.deepEqual(requests, []);
     assert.ok(network.every(target => ['server.arcgisonline.com', 'api.open-meteo.com', 'macrostrat.org',
-      'thumb.wikimedia.org'].includes(target.hostname)));
+      'thumb.wikimedia.org', 'upload.wikimedia.org'].includes(target.hostname)));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {
