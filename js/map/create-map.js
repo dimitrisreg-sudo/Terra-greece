@@ -10,7 +10,16 @@ export function createMap(leaflet) {
   resetMapView(map);
   leaflet.control.zoom({ position: 'bottomleft' }).addTo(map);
   if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(() => map.invalidateSize({ debounceMoveend: true }));
+    const observer = new ResizeObserver(() => {
+      // Leaflet rounds the old/new pixel centres on resize. Restore the exact
+      // geographical centre when the panel changes the map dimensions.
+      const centre = map.getCenter();
+      const zoom = map.getZoom();
+      map.invalidateSize({ debounceMoveend: true });
+      if (!map.getCenter().equals(centre, 0)) {
+        map.setView(centre, zoom, { animate: false, reset: true });
+      }
+    });
     observer.observe(map.getContainer());
     map.once('unload', () => observer.disconnect());
   }
