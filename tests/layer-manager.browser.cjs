@@ -46,6 +46,9 @@ async function check(browser, width, height) {
     });
     const el = id => page.locator('#' + id);
     const nav = async id => {
+      if (mobile && await page.locator('.atlas.species-reading').count()) {
+        await page.locator('#closeSheet').click();
+      }
       if (mobile) await el('menuToggle').click();
       await el(id).click();
     };

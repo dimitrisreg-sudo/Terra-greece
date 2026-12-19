@@ -202,7 +202,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   function exitPanel() {
     if (isLayerPanel(activeButton) && retainedFavorites) openFavorites();
     else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && retainedGps) openGps();
-    else closePanel(true);
+    else closePanel(true, !desktop.matches && activeButton === speciesButton);
   }
 
   document.getElementById('closeSheet').addEventListener('click', exitPanel);

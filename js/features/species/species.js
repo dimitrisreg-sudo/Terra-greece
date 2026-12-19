@@ -73,6 +73,12 @@ export function createSpeciesPanel(layers) {
     const reset = bindTaxonomySearch(explorer, item => {
       selectedItem = item;
       result.replaceChildren(makeCard(item));
+      if (matchMedia('(max-width: 799.98px)').matches) {
+        // Leave the search keyboard and bring the selected card into view.
+        result.tabIndex = -1;
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({ block: 'start' });
+      }
       void loadApprovedPhotographs().then(() => {
         if (result.firstElementChild?.dataset.speciesKey === item.key) result.replaceChildren(makeCard(item));
       });

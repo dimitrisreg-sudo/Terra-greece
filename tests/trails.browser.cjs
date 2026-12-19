@@ -43,6 +43,9 @@ async function checkViewport(browser, width, height) {
     });
     const find = selector => page.locator(selector);
     const nav = async id => {
+      if (mobile && await page.locator('.atlas.species-reading').count()) {
+        await page.locator('#closeSheet').click();
+      }
       if (mobile) await find('#menuToggle').click();
       await find(id).click();
     };
