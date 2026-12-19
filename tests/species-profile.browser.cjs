@@ -178,11 +178,28 @@ async function checkViewport(browser, width, height) {
     await find('#clearPersonalPhotos').click();
     await find('#personalPhotoStatus').getByText('0 προσωπικές φωτογραφίες στη συσκευή.').waitFor();
     await find('#taxonomyResult .local-photo-gallery').waitFor({state:'detached'});
+    // Fish cards use the existing full-screen species experience and local catalogue.
+    await find('#taxonomyQuery').fill('ΛΑΥΡΑΚΙ');
+    const fishOption = find('#taxonomyOptions [role=option]').filter({hasText:'Dicentrarchus labrax'});
+    await fishOption.waitFor();
+    await fishOption.click();
+    await find('#taxonomyResult i').getByText('Dicentrarchus labrax').waitFor();
+    await find('#taxonomyResult strong').getByText('Λαυράκι').waitFor();
+    await find('#taxonomyResult img').waitFor();
+    await find('#taxonomyResult .species-description').getByText(/ασημόγκρι/).waitFor();
+    if (mobile) assert.equal(await find('.map-stage').isVisible(), false);
+    await find('#taxonomyQuery').fill('Silurus glanis');
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Silurus glanis').waitFor();
+    await find('#taxonomyResult strong').getByText('Γουλιανός').waitFor();
+    await find('#taxonomyResult img').waitFor();
+    await find('#taxonomyResult summary').click();
+    await find('#taxonomyResult').getByRole('link',{name:'iNaturalist'}).waitFor();
     assert.equal(await find('.atlas').evaluate(element => element.scrollWidth === element.clientWidth), true);
     assert.equal((await view())[0], start[0]);
     assert.deepEqual(requests, []);
     assert.ok(network.every(target => ['server.arcgisonline.com', 'api.open-meteo.com', 'macrostrat.org',
-      'thumb.wikimedia.org', 'upload.wikimedia.org'].includes(target.hostname)));
+      'thumb.wikimedia.org', 'upload.wikimedia.org', 'inaturalist-open-data.s3.amazonaws.com'].includes(target.hostname)));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {
@@ -204,3 +221,4 @@ async function checkViewport(browser, width, height) {
   console.error(error);
   process.exitCode = 1;
 });
+

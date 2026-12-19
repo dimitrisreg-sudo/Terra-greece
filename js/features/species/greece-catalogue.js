@@ -1,3 +1,4 @@
+import { fishProfiles } from './fish-profiles.js';
 import { reviewedFauna } from './reviewed-fauna.js';
 import { normalizeName } from '../../services/gbif-taxonomy.js';
 
@@ -10,11 +11,16 @@ const label = item => item.commonName || item.name;
 const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
 
 export function indexGreekSpecies(rows) {
-  return rows.map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => ({
-    key, name, commonName, sources, lineage, synonyms, forms, note,
-    terms: [name, commonName, ...synonyms].filter(Boolean).map(normalizeName),
-    curated: sources.some(source => curated.has(source)),
-  })).sort((a, b) => Number(b.curated) - Number(a.curated)
+  return rows.map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => {
+    const candidate = Object.hasOwn(fishProfiles, name) ? fishProfiles[name] : null;
+    const profile = candidate?.speciesKey === String(key) ? candidate : null;
+    const greekName = commonName || profile?.commonName || null;
+    return {
+      key, name, commonName: greekName, sources, lineage, synonyms, forms, note,
+      terms: [name, greekName, ...synonyms, ...(profile?.aliases ?? [])].filter(Boolean).map(normalizeName),
+      curated: sources.some(source => curated.has(source)),
+    };
+  }).sort((a, b) => Number(b.curated) - Number(a.curated)
     || alphabetical.compare(label(a), label(b)) || alphabetical.compare(a.name, b.name));
 }
 
@@ -44,3 +50,4 @@ export function searchGreekSpecies(index, category, query = '') {
   return index.filter(item => (!category || inGreekCategory(item, category))
     && (!term || item.terms.some(name => name.includes(term))));
 }
+

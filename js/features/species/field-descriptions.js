@@ -1,3 +1,4 @@
+import { fishProfiles } from './fish-profiles.js';
 // Original Greek field-identification summaries; one reference per taxon.
 export const fieldDescriptions = Object.freeze({
   "Accipiter brevipes": {
@@ -863,5 +864,7 @@ export const fieldDescriptions = Object.freeze({
 });
 
 export function fieldDescription(name) {
-  return Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name] : null;
+  return Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name]
+    : Object.hasOwn(fishProfiles, name) ? fishProfiles[name] : null;
 }
+
