@@ -2,8 +2,16 @@
 const dbName = 'terra-personal-photos-v1';
 export const photoLimits = { files: 1500, bytes: 500 * 1024 * 1024, perFile: 20 * 1024 * 1024 };
 const normalize = value => String(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+// Spelling adjustments are not taxonomic synonyms and apply only to filename matching.
+const spelling = new Map([
+  ['cyrtopodium kotschyi','cyrtopodion kotschyi'],
+  ['felis sylvestris','felis silvestris'],
+  ['ovies aries musimon','ovis aries musimon'],
+  ['rupicarpa rupicapra','rupicapra rupicapra'],
+]);
 export function photoName(filename) {
-  return normalize(filename.replace(/\.(?:jpe?g|png|webp)$/i, '').replace(/\s*\d+$/, ''));
+  const name = normalize(filename.replace(/\.(?:jpe?g|png|webp)$/i, '').trim().replace(/\s*\d+$/, ''));
+  return spelling.get(name) ?? name;
 }
 export function photoMatches(rows) {
   const names = new Map();

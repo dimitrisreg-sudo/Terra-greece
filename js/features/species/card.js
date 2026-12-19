@@ -21,6 +21,11 @@ export function createSpeciesCard(item) {
     note.textContent = missingGreekName;
     card.append(note);
   }
+  if (item.note) {
+    const note = document.createElement('small');
+    note.textContent = item.note;
+    card.append(note);
+  }
   void readPersonalPhotos(item.key).then(photos => {
     if (!card.isConnected || !photos.length) return;
     const gallery = document.createElement('div');

@@ -1,3 +1,4 @@
+import { reviewedFauna } from './reviewed-fauna.js';
 import { normalizeName } from '../../services/gbif-taxonomy.js';
 
 export const missingGreekName = 'Δεν υπάρχει επαληθευμένη ελληνική ονομασία.';
@@ -9,8 +10,8 @@ const label = item => item.commonName || item.name;
 const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
 
 export function indexGreekSpecies(rows) {
-  return rows.map(([key, name, commonName, sources, lineage, synonyms, forms]) => ({
-    key, name, commonName, sources, lineage, synonyms, forms,
+  return rows.map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => ({
+    key, name, commonName, sources, lineage, synonyms, forms, note,
     terms: [name, commonName, ...synonyms].filter(Boolean).map(normalizeName),
     curated: sources.some(source => curated.has(source)),
   })).sort((a, b) => Number(b.curated) - Number(a.curated)
@@ -26,7 +27,7 @@ export function loadGreekSpecies(group) {
         if (!response.ok) throw new Error('Species catalogue HTTP ' + response.status);
         return response.json();
       })
-      .then(indexGreekSpecies)
+      .then(rows => indexGreekSpecies(group === 'fauna' ? reviewedFauna(rows) : rows))
       .catch(error => { loads.delete(group); throw error; }));
   }
   return loads.get(group);
