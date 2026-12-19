@@ -47,14 +47,15 @@ export function createSpeciesPanel(layers) {
     let results = [];
     let rendered = 0;
     let selectedItem;
+    const makeCard = item => createSpeciesCard(item, options?.onMap);
     bindPersonalPhotos(explorer, () => {
       if (!explorer.isConnected) return;
-      if (selectedItem && result.firstElementChild) result.replaceChildren(createSpeciesCard(selectedItem));
+      if (selectedItem && result.firstElementChild) result.replaceChildren(makeCard(selectedItem));
       if (!filter.disabled) renderResults();
     });
 
     function appendPage() {
-      list.append(...results.slice(rendered, rendered + pageSize).map(createSpeciesCard));
+      list.append(...results.slice(rendered, rendered + pageSize).map(makeCard));
       rendered = Math.min(results.length, rendered + pageSize);
       more.hidden = rendered >= results.length;
       status.textContent = results.length ? `Εμφανίζονται ${rendered} από ${results.length} είδη.`
@@ -71,9 +72,9 @@ export function createSpeciesPanel(layers) {
 
     const reset = bindTaxonomySearch(explorer, item => {
       selectedItem = item;
-      result.replaceChildren(createSpeciesCard(item));
+      result.replaceChildren(makeCard(item));
       void loadApprovedPhotographs().then(() => {
-        if (result.firstElementChild?.dataset.speciesKey === item.key) result.replaceChildren(createSpeciesCard(item));
+        if (result.firstElementChild?.dataset.speciesKey === item.key) result.replaceChildren(makeCard(item));
       });
     }, async term => {
       const all = allGroups.checked;

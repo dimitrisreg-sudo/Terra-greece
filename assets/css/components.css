@@ -613,3 +613,29 @@
 
 .species-description p { margin: .25rem 0; line-height: 1.45; }
 .species-description-source { font-size: .8rem; }
+
+.species-map-action { min-height: 44px; margin-top: .5rem; }
+.species-map-status {
+  position: absolute;
+  z-index: 500;
+  bottom: calc(38px + env(safe-area-inset-bottom));
+  left: calc(10px + env(safe-area-inset-left));
+  right: calc(10px + env(safe-area-inset-right));
+  max-width: 29rem;
+  padding: .65rem .8rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  box-shadow: 0 2px 8px #0002;
+  overflow-wrap: anywhere;
+}
+.species-map-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.species-map-status p { margin: .25rem 0 .55rem; }
+.species-map-status .action { min-height: 44px; }
+
+@media (max-width: 799.98px) {
+  .species-reading .panel-header { padding-block: .6rem; }
+  .species-reading .species-card { padding: .75rem; font-size: 1rem; gap: .5rem; }
+  .species-reading .species-card img { max-height: min(52dvh, 30rem); }
+  .species-reading .species-description p { line-height: 1.65; }
+}

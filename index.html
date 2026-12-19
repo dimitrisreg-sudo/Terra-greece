@@ -34,6 +34,14 @@
     <div class="map-stage">
       <div id="map" aria-label="Διαδραστικός χάρτης της Ελλάδας"></div>
       <span class="map-brand" aria-hidden="true">Terra Greece</span>
+      <section id="speciesMapStatus" class="species-map-status" aria-labelledby="mapSpeciesName" tabindex="-1" hidden>
+        <div class="species-map-heading">
+          <strong id="mapSpeciesName"></strong>
+          <button class="close" id="closeSpeciesMap" type="button" aria-label="Κλείσιμο καταγραφών">×</button>
+        </div>
+        <p role="status">Δεν υπάρχουν ακόμη εγκεκριμένες χωρικές καταγραφές προς προβολή. Αυτό δεν σημαίνει απουσία του είδους.</p>
+        <button class="action" id="backToSpecies" type="button">Επιστροφή στα είδη</button>
+      </section>
     </div>
     <section class="sheet panel" id="sheet" aria-labelledby="sheetTitle" hidden>
       <header class="panel-header">

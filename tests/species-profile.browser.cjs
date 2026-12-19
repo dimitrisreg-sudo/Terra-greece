@@ -62,6 +62,16 @@ async function checkViewport(browser, width, height) {
     const start = await view();
     await nav('#btnSpecies');
     assert.deepEqual(catalogueFiles, []);
+    if (mobile) {
+      const bounds = await find('#sheet').boundingBox();
+      assert.ok(Math.abs(bounds.x) < 1 && Math.abs(bounds.y) < 1);
+      assert.ok(Math.abs(bounds.width - width) < 1 && Math.abs(bounds.height - height) < 1);
+      assert.equal(await find('.map-stage').isVisible(), false);
+      assert.equal(await find('.navigation').isVisible(), false);
+    } else {
+      assert.equal(await find('.map-stage').isVisible(), true);
+      assert.ok((await find('#sheet').boundingBox()).width < width);
+    }
     await find('#loadSpecies').click();
     await find('#speciesList article').first().waitFor();
     assert.equal(await find('#speciesList article').count(), 24);
@@ -93,6 +103,17 @@ async function checkViewport(browser, width, height) {
     await find('#taxonomyOptions [role=option]').first().click();
     await find('#taxonomyResult img').waitFor();
     await find('#taxonomyResult .species-description').waitFor();
+    await find('#taxonomyResult .species-map-action').click();
+    await find('#speciesMapStatus').getByText(/Testudo marginata/).waitFor();
+    await find('#speciesMapStatus').getByText(/Δεν υπάρχουν ακόμη εγκεκριμένες/).waitFor();
+    assert.equal(await find('#sheet').isVisible(), false);
+    assert.equal(await find('.map-stage').isVisible(), true);
+    assert.equal(await find('.occurrence-marker').count(), 0);
+    assert.equal((await view())[0], start[0]);
+    await find('#backToSpecies').click();
+    await find('#taxonomyResult i').getByText('Testudo marginata').waitFor();
+    assert.equal(await find('#speciesMapStatus').isVisible(), false);
+    if (mobile) assert.equal(await find('.map-stage').isVisible(), false);
     await find('#taxonomyResult summary').getByText(/αντιστοίχιση καταλόγου/).waitFor();
     await find('#taxonomyResult summary').click();
     await find('#taxonomyResult').getByRole('link',{name:/CC BY|Public Domain|CC0/}).waitFor();

@@ -12,7 +12,10 @@ function renderAbout(content) {
 }
 
 export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
+  const atlas = document.querySelector('.atlas');
   const navigation = document.querySelector('.navigation');
+  const mapStatus = document.getElementById('speciesMapStatus');
+  const mapSpecies = document.getElementById('mapSpeciesName');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
   const sheet = document.getElementById('sheet');
@@ -64,6 +67,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
     }
     disposePanel = undefined;
     sheet.hidden = true;
+    atlas.classList.remove('species-reading');
     content.replaceChildren();
     activeButton?.setAttribute('aria-expanded', 'false');
     if (restoreFocus) {
@@ -75,6 +79,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   }
 
   function openPanel(button, label, render, trigger) {
+    exitSpeciesMap();
     const managing = isLayerPanel(button);
     if ((button === measurementsButton || managing) && activeButton === gpsButton && disposePanel?.isTracking?.()) {
       retainedGps = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
@@ -99,6 +104,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
     button.setAttribute('aria-expanded', 'true');
     title.textContent = label;
     disposePanel = render(content);
+    atlas.classList.toggle('species-reading', button === speciesButton);
     sheet.hidden = false;
     content.scrollTop = 0;
     title.focus();
@@ -111,10 +117,30 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
     openPanel(speciesButton, 'Εξερεύνηση ειδών', panel => {
       const body = !options && saved ? saved.body : document.createElement('div');
       panel.append(body);
-      return !options && saved ? saved.dispose : renderSpecies(body, options);
+      return !options && saved ? saved.dispose : renderSpecies(body, { ...options, onMap: showSpeciesOnMap });
     }, options?.trigger);
     if (!options && saved) content.scrollTop = saved.scrollTop;
   }
+
+  function exitSpeciesMap() {
+    atlas.classList.remove('species-map-only');
+    mapStatus.hidden = true;
+  }
+
+  function showSpeciesOnMap(item) {
+    // No reviewed aggregate release is available yet. Do not query or invent points.
+    closePanel(false, true);
+    atlas.classList.add('species-map-only');
+    mapSpecies.textContent = item.commonName ? item.commonName + ' · ' + item.name : item.name;
+    mapStatus.hidden = false;
+    mapStatus.focus();
+  }
+
+  document.getElementById('backToSpecies').addEventListener('click', () => openSpecies());
+  document.getElementById('closeSpeciesMap').addEventListener('click', () => {
+    exitSpeciesMap();
+    (desktop.matches ? speciesButton : menu).focus();
+  });
 
   function openFavorites(point, trigger) {
     const saved = retainedFavorites;
@@ -185,7 +211,10 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (menuOpen) collapseMobileMenu(true);
     else if (!sheet.hidden && (!desktop.matches || !document.getElementById('info').contains(document.activeElement))) exitPanel();
-    else return;
+    else if (!mapStatus.hidden) {
+      exitSpeciesMap();
+      (desktop.matches ? speciesButton : menu).focus();
+    } else return;
     event.preventDefault();
   });
   syncNavigation();

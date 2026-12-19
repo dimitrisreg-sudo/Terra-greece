@@ -3,7 +3,7 @@ import { readPersonalPhotos } from './personal-photos.js';
 import { fieldDescription } from './field-descriptions.js';
 import { approvedPhotograph } from './approved-photographs.js';
 
-export function createSpeciesCard(item) {
+export function createSpeciesCard(item, onMap) {
   const card = document.createElement('article');
   card.className = 'species-card';
   card.dataset.speciesKey = item.key;
@@ -42,6 +42,14 @@ export function createSpeciesCard(item) {
     source.textContent = 'Πηγή χαρακτηριστικών';
     profile.append(text, source);
     card.append(profile);
+  }
+  if (onMap) {
+    const mapButton = document.createElement('button');
+    mapButton.type = 'button';
+    mapButton.className = 'action species-map-action';
+    mapButton.textContent = 'Καταγραφές στον χάρτη';
+    mapButton.addEventListener('click', () => onMap(item));
+    card.append(mapButton);
   }
   void readPersonalPhotos(item.key).then(photos => {
     if (!card.isConnected || !photos.length) return;
