@@ -1,3 +1,4 @@
+import { bindPersonalPhotos, personalPhotoMarkup } from './personal-photo-panel.js';
 import { loadApprovedPhotographs } from './approved-photographs.js';
 import { createSpeciesCard } from './card.js';
 import { catalogueGroups, loadGreekSpecies, searchGreekSpecies } from './greece-catalogue.js';
@@ -25,6 +26,7 @@ export function createSpeciesPanel(layers) {
         <div id="taxonomyStatus" class="muted" role="status"></div>
         <div id="taxonomyResult" class="muted" aria-live="polite"></div>
       </section>
+      ${personalPhotoMarkup}
       <button class="action" id="loadSpecies">Φόρτωση καταλόγου ειδών</button>
       <label class="field">Φίλτρο στον φορτωμένο κατάλογο<input type="search" id="speciesSearch" disabled></label>
       <div id="speciesStatus" class="muted" role="status"></div>
@@ -44,6 +46,12 @@ export function createSpeciesPanel(layers) {
     let index = [];
     let results = [];
     let rendered = 0;
+    let selectedItem;
+    bindPersonalPhotos(explorer, () => {
+      if (!explorer.isConnected) return;
+      if (selectedItem && result.firstElementChild) result.replaceChildren(createSpeciesCard(selectedItem));
+      if (!filter.disabled) renderResults();
+    });
 
     function appendPage() {
       list.append(...results.slice(rendered, rendered + pageSize).map(createSpeciesCard));
@@ -62,6 +70,7 @@ export function createSpeciesPanel(layers) {
     }
 
     const reset = bindTaxonomySearch(explorer, item => {
+      selectedItem = item;
       result.replaceChildren(createSpeciesCard(item));
       void loadApprovedPhotographs().then(() => {
         if (result.firstElementChild?.dataset.speciesKey === item.key) result.replaceChildren(createSpeciesCard(item));

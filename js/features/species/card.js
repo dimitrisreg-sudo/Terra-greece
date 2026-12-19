@@ -1,4 +1,5 @@
 import { missingGreekName } from './greece-catalogue.js';
+import { readPersonalPhotos } from './personal-photos.js';
 import { approvedPhotograph } from './approved-photographs.js';
 
 export function createSpeciesCard(item) {
@@ -20,6 +21,24 @@ export function createSpeciesCard(item) {
     note.textContent = missingGreekName;
     card.append(note);
   }
+  void readPersonalPhotos(item.key).then(photos => {
+    if (!card.isConnected || !photos.length) return;
+    const gallery = document.createElement('div');
+    gallery.className = 'local-photo-gallery';
+    const label = document.createElement('small');
+    label.textContent = 'Προσωπικές φωτογραφίες';
+    gallery.append(label);
+    for (const {blob} of photos) {
+      const image = document.createElement('img');
+      image.alt = 'Προσωπική φωτογραφία ' + item.name;
+      const url = URL.createObjectURL(blob);
+      image.addEventListener('load', () => URL.revokeObjectURL(url), {once:true});
+      image.addEventListener('error', () => { URL.revokeObjectURL(url); image.remove(); }, {once:true});
+      image.src = url;
+      gallery.append(image);
+    }
+    card.append(gallery);
+  }).catch(() => {});
   const photo = approvedPhotograph(item);
   if (!photo) return card;
   const image = document.createElement('img');

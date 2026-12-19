@@ -122,6 +122,27 @@ async function checkViewport(browser, width, height) {
     await find('#taxonomyResult img').waitFor();
     await find('#taxonomyResult summary').click();
     await find('#taxonomyResult').getByRole('link', { name: 'CC BY 4.0' }).waitFor();
+    // Synthetic images only: private collection matches a catalogue name and persists.
+    await find('.personal-photos summary').click();
+    const localInput = find('#personalPhotoFiles');
+    const sample = { name: 'Pica pica 2.png', mimeType:'image/png', buffer: tile };
+    await localInput.setInputFiles([sample, { ...sample, name:'Unknown species.png' }]);
+    await find('#personalPhotoStatus').getByText(/Προστέθηκαν 1/).waitFor();
+    await find('#personalPhotoReport').getByText(/Χωρίς ασφαλή αντιστοίχιση \(1\)/).waitFor();
+    await find('#taxonomyResult .local-photo-gallery img').waitFor();
+    assert.ok(await find('#taxonomyResult .local-photo-gallery img').evaluate(img=>img.src.startsWith('blob:')));
+    await localInput.setInputFiles([sample]);
+    await find('#personalPhotoStatus').getByText(/διπλότυπα 1/).waitFor();
+    assert.equal(await find('#taxonomyResult .local-photo-gallery img').count(),1);
+    // Inspect persisted data through the same module.
+    assert.equal(await page.evaluate(async () => {
+      const m = await import(new URL('js/features/species/personal-photos.js', location.href));
+      return m.personalPhotoCount();
+    }), 1);
+    page.once('dialog', dialog => dialog.accept());
+    await find('#clearPersonalPhotos').click();
+    await find('#personalPhotoStatus').getByText('0 προσωπικές φωτογραφίες στη συσκευή.').waitFor();
+    await find('#taxonomyResult .local-photo-gallery').waitFor({state:'detached'});
     assert.equal(await find('.atlas').evaluate(element => element.scrollWidth === element.clientWidth), true);
     assert.equal((await view())[0], start[0]);
     assert.deepEqual(requests, []);
