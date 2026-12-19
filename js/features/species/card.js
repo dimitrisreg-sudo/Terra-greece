@@ -1,5 +1,6 @@
 import { missingGreekName } from './greece-catalogue.js';
 import { readPersonalPhotos } from './personal-photos.js';
+import { fieldDescription } from './field-descriptions.js';
 import { approvedPhotograph } from './approved-photographs.js';
 
 export function createSpeciesCard(item) {
@@ -26,6 +27,22 @@ export function createSpeciesCard(item) {
     note.textContent = item.note;
     card.append(note);
   }
+  const description = fieldDescription(item.name);
+  let profile = null;
+  if (description) {
+    profile = document.createElement('div');
+    profile.className = 'species-description';
+    const text = document.createElement('p');
+    text.textContent = description.text;
+    const source = document.createElement('a');
+    source.className = 'species-description-source';
+    source.href = description.source;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = 'Πηγή χαρακτηριστικών';
+    profile.append(text, source);
+    card.append(profile);
+  }
   void readPersonalPhotos(item.key).then(photos => {
     if (!card.isConnected || !photos.length) return;
     const gallery = document.createElement('div');
@@ -42,7 +59,7 @@ export function createSpeciesCard(item) {
       image.src = url;
       gallery.append(image);
     }
-    card.append(gallery);
+    card.insertBefore(gallery, profile);
   }).catch(() => {});
   const photo = approvedPhotograph(item);
   if (!photo) return card;
@@ -64,6 +81,7 @@ export function createSpeciesCard(item) {
   license.textContent = photo.license;
   credit.append(summary, photo.creator + ' · ', license, ' · ', original);
   card.prepend(image);
-  card.append(credit);
+  card.insertBefore(credit, profile);
   return card;
 }
+

@@ -610,3 +610,6 @@
 .species-card img { width: 100%; height: auto; max-height: 12rem; object-fit: contain; }
 .species-card details { font-size: .85rem; }
 #speciesList { display: grid; gap: .45rem; }
+
+.species-description p { margin: .25rem 0; line-height: 1.45; }
+.species-description-source { font-size: .8rem; }

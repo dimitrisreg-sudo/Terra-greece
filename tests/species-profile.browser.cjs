@@ -114,12 +114,16 @@ async function checkViewport(browser, width, height) {
     await fungi.locator('i').getByText('Boletus edulis').waitFor();
     await fungi.getByText('Βασιλομανίταρο', { exact: true }).waitFor();
     await fungi.locator('img').waitFor();
+    assert.equal(await fungi.locator('.species-description').count(), 0);
     await find('#speciesAllGroups').check();
     await find('#taxonomyQuery').fill('Pica pica');
     await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Pica pica').waitFor();
     await find('#taxonomyOptions [role=option]').first().click();
     await find('#taxonomyResult i').getByText('Pica pica').waitFor();
     await find('#taxonomyResult img').waitFor();
+    const description = find('#taxonomyResult .species-description');
+    await description.getByText(/πολύ μακριά ουρά/).waitFor();
+    assert.match(await description.getByRole('link', {name:'Πηγή χαρακτηριστικών'}).getAttribute('href'), /^https:\/\//);
     await find('#taxonomyResult summary').click();
     await find('#taxonomyResult').getByRole('link', { name: 'CC BY 4.0' }).waitFor();
     // Synthetic images only: private collection matches a catalogue name and persists.
@@ -131,6 +135,8 @@ async function checkViewport(browser, width, height) {
     await find('#personalPhotoReport').getByText(/Χωρίς ασφαλή αντιστοίχιση \(1\)/).waitFor();
     await find('#taxonomyResult .local-photo-gallery img').waitFor();
     assert.ok(await find('#taxonomyResult .local-photo-gallery img').evaluate(img=>img.src.startsWith('blob:')));
+    await description.getByText(/πολύ μακριά ουρά/).waitFor();
+    assert.ok(await description.evaluate(el=>Boolean(el.previousElementSibling?.classList.contains('local-photo-gallery'))));
     await localInput.setInputFiles([sample]);
     await find('#personalPhotoStatus').getByText(/διπλότυπα 1/).waitFor();
     assert.equal(await find('#taxonomyResult .local-photo-gallery img').count(),1);
