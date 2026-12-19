@@ -459,7 +459,7 @@ export const fishProfiles = Object.freeze({
       "Σαλαριά",
       "Σαλιάρα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://contentarchive.wwf.gr/images/pdfs/fishes.pdf#page=40"
   },
   "Ctenopharyngodon idella": {
     "speciesKey": "2362030",
@@ -996,15 +996,15 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2395803",
     "text": "Ατρακτοειδές σώμα, 11 ραχιαίες άκανθες και 21 μαλακές ραχιαίες ακτίνες. Απαντά σε θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Parablennius-sanguinolentus.html",
-    "commonName": "Γλινός",
+    "commonName": "Στικτοσαλιάρα",
     "aliases": [
+      "Γλινός",
       "Λεβέρα",
       "Σαλιάρα",
       "Σαλιάρης",
-      "Σαλιακούδα",
-      "Στικτοσαλιάρα"
+      "Σαλιακούδα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.wwf.gr/images/pdfs/fishes.pdf#page=41"
   },
   "Parabramis pekinensis": {
     "speciesKey": "2362839",
@@ -1164,13 +1164,13 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "5211367",
     "text": "Τα ώριμα αρσενικά αναπτύσσουν εμφανές λοφίο στο κεφάλι· τα μικρότερα αρσενικά μπορεί να μοιάζουν με θηλυκά. Απαντά σε υφάλμυρα και θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Salaria-pavo.html",
-    "commonName": "Γλινός",
+    "commonName": "Λειροσαλιάρα",
     "aliases": [
-      "Λειροσαλιάρα",
+      "Γλινός",
       "Παπαγάλος",
       "Σαλιάρα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.fishbase.se/FieldGuide/FieldGuideSummary.php?c_code=300&genusname=Salaria&speciesname=pavo"
   },
   "Salmo labrax": {
     "speciesKey": "2351566",

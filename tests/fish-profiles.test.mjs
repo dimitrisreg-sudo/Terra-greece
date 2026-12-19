@@ -50,3 +50,11 @@ test('licensed fish photos have exact keys/names, authors, accepted sources and 
   assert.ok(photos[fish.find(i=>i.name==='Dicentrarchus labrax').key]);
   assert.ok(photos[fish.find(i=>i.name==='Mullus barbatus').key]);
 });
+
+test('shared name Γλινός retains all three distinct fish with specific Greek display names',()=>{
+  const matches=searchGreekSpecies(catalogue,fishCategory,'Γλινός');
+  assert.deepEqual(matches.map(i=>i.name).sort(),['Coryphoblennius galerita','Parablennius sanguinolentus','Salaria pavo']);
+  const labels=Object.fromEntries(matches.map(i=>[i.name,i.commonName]));
+  assert.deepEqual(labels,{'Coryphoblennius galerita':'Γλινός','Parablennius sanguinolentus':'Στικτοσαλιάρα','Salaria pavo':'Λειροσαλιάρα'});
+  for(const [name,label] of Object.entries(labels)) assert.ok(searchGreekSpecies(catalogue,fishCategory,label).some(i=>i.name===name));
+});
