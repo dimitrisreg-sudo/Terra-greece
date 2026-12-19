@@ -19,7 +19,14 @@ test('versioned country shards are unique, sourced and exactly described by thei
     assert.equal(bytes.length, info.bytes);
     const items = searchGreekSpecies(index, { taxonKey: kingdom });
     assert.equal(items.length, info.species);
-    assert.equal(items.filter(row => row.commonName).length, info.greekNames);
+    // The manifest describes immutable source bytes, not runtime enrichment.
+    const raw = JSON.parse(bytes);
+    assert.equal(raw.filter(row => row[2]).length, info.greekNames);
+    const originalNames = new Map(raw.filter(row => row[2]).map(row => [String(row[0]),row[2]]));
+    for (const item of items) {
+      if (originalNames.has(String(item.key))) assert.equal(item.commonName, originalNames.get(String(item.key)));
+    }
+    assert.equal(items.filter(row => row.commonName).length, info.greekNames + (group === 'fauna' ? 152 : 0));
     assert.ok(items.length > 1000 && items.every(row => row.sources.length));
   }
   assert.equal(searchGreekSpecies(index, { taxonKey: 1 }, 'Ursus maritimus').length, 0);
