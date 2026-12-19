@@ -58,3 +58,34 @@ test('shared name Γλινός retains all three distinct fish with specific Gre
   assert.deepEqual(labels,{'Coryphoblennius galerita':'Γλινός','Parablennius sanguinolentus':'Στικτοσαλιάρα','Salaria pavo':'Λειροσαλιάρα'});
   for(const [name,label] of Object.entries(labels)) assert.ok(searchGreekSpecies(catalogue,fishCategory,label).some(i=>i.name===name));
 });
+
+test('all 153 sourced primary Greek fish labels are unique after accent and case normalization',()=>{
+  const norm = n => n.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('el').replace(/ς/g,'σ').trim();
+  const labels=fish.filter(item=>item.commonName).map(item=>norm(item.commonName));
+  assert.equal(labels.length,153);
+  assert.equal(new Set(labels).size,labels.length);
+  const expected={
+  "Hippocampus guttulatus": "Στικτός ιππόκαμπος",
+  "Hippocampus hippocampus": "Βραχύρυγχος ιππόκαμπος",
+  "Leucos basak": "Πλατίκα Πρέσπας",
+  "Squalius cephalus": "Τυλινάρι",
+  "Pelasgus stymphalicus": "Ντάσκα",
+  "Syngnathus acus": "Σακοράφα",
+  "Alosa fallax": "Σαρδελομάνα",
+  "Aidablennius sphynx": "Σφιγγοσαλιάρα",
+  "Barbus cyclolepis": "Θρακική μπριάνα",
+  "Barbus euboicus": "Ευβοϊκή μπριάνα",
+  "Barbus peloponnesius": "Πελοποννησιακή μπριάνα",
+  "Gobius fallax": "Γωβιός του Σαράτο",
+  "Carassius gibelio": "Αγριοχρυσόψαρο Ευρώπης",
+  "Tropidophoxinellus spartiaticus": "Χρυσή μενίδα"
+};
+  for(const [name,label] of Object.entries(expected)) {
+    assert.equal(fish.find(item=>item.name===name).commonName,label);
+    assert.ok(searchGreekSpecies(catalogue,fishCategory,label).some(item=>item.name===name));
+  }
+  for (const [query,names] of Object.entries({"Ιππόκαμπος":["Hippocampus guttulatus","Hippocampus hippocampus"],"Δροσίνα":["Leucos basak","Squalius cephalus"],"Μαρίδα":["Pelasgus stymphalicus","Spicara smaris"],"Κατουρλίδα":["Syngnathus acus","Syngnathus typhle"]})) {
+    const results=searchGreekSpecies(catalogue,fishCategory,query);
+    for (const name of names) assert.ok(results.some(item=>item.name===name),query+' '+name);
+  }
+});

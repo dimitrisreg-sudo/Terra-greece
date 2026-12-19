@@ -57,11 +57,12 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2395596",
     "text": "Μικρό ψάρι που ζει σε πολύ ρηχούς βράχους καλυμμένους με φύκη, εκτεθειμένους στον κυματισμό. Τρέφεται με βενθικά ασπόνδυλα και φύκη. Απαντά σε θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Aidablennius-sphynx.html",
-    "commonName": "Σαλιάρα",
+    "commonName": "Σφιγγοσαλιάρα",
     "aliases": [
+      "Σαλιάρα",
       "Σφυγγοσαλιάρα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://contentarchive.wwf.gr/images/pdfs/fishes.pdf#page=40"
   },
   "Alburnus alburnus": {
     "speciesKey": "2362925",
@@ -107,12 +108,12 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2412623",
     "text": "Μέτρια ψηλό, συμπιεσμένο σώμα με οστέινες φολίδες στην κοιλιά· χαρακτηριστικές σκούρες κηλίδες συχνά σχηματίζουν σειρά στα πλευρά. Απαντά σε γλυκά, υφάλμυρα και θαλάσσια νερά. Κινείται στη στήλη του νερού. Μέγιστο αναφερόμενο μήκος: 60 εκ. (χωρίς το ουραίο πτερύγιο).",
     "source": "https://www.fishbase.se/summary/Alosa-fallax.html",
-    "commonName": "Κέππα",
+    "commonName": "Σαρδελομάνα",
     "aliases": [
-      "Σαρδελομάνα",
+      "Κέππα",
       "Φρίσσα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://fish-commercial-names.ec.europa.eu/fish-names/species/alosa-fallax_en"
   },
   "Alosa macedonica": {
     "speciesKey": "2412619",
@@ -190,23 +191,25 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "5739556",
     "text": "Η τελευταία απλή ακτίνα του ραχιαίου πτερυγίου έχει οδοντώσεις πίσω. Η πλευρική γραμμή φέρει συνήθως 64–71 λέπια πριν από την ουρά. Απαντά σε γλυκά νερά. Κινείται κυρίως κοντά στον πυθμένα. Μέγιστο αναφερόμενο μήκος: 30 εκ. (ολικό).",
     "source": "https://www.fishbase.se/summary/Barbus-cyclolepis.html",
-    "commonName": "Βιργιάνα",
+    "commonName": "Θρακική μπριάνα",
     "aliases": [
+      "Βιργιάνα",
       "Μπράνα",
       "Μπριάνα",
       "Μπριγιάνα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.wwf.gr/images/pdfs/fishes.pdf#page=114"
   },
   "Barbus euboicus": {
     "speciesKey": "5739534",
     "text": "Η τελευταία απλή ακτίνα του ραχιαίου είναι λεπτή και συνήθως οδοντωτή πίσω, ιδίως στο κάτω μισό στα μικρά άτομα. Απαντά σε γλυκά νερά. Κινείται κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Barbus-euboicus.html",
-    "commonName": "Κεφαλόπουλο",
+    "commonName": "Ευβοϊκή μπριάνα",
     "aliases": [
+      "Κεφαλόπουλο",
       "Πετρόψαρο"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.eu-nomen.eu/portal/taxon.php?GUID=urn%3Alsid%3Afaunaeur.org%3Ataxname%3A304402"
   },
   "Barbus meridionalis": {
     "speciesKey": "5739559",
@@ -217,14 +220,15 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "5206714",
     "text": "Λεπτή τελευταία απλή ραχιαία ακτίνα χωρίς οδόντωση πίσω και 47–53 λέπια στην πλευρική γραμμή πριν από την ουρά. Απαντά σε γλυκά νερά. Κινείται κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Barbus-peloponnesius.html",
-    "commonName": "Μουστακάτο",
+    "commonName": "Πελοποννησιακή μπριάνα",
     "aliases": [
+      "Μουστακάτο",
       "Μπριάνα",
       "Μυλωνάς",
       "Χαμοσούρτης",
       "Χαμουζαίος"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.vliz.be/imisdocs/publications/307718.pdf#page=49"
   },
   "Belone belone": {
     "speciesKey": "2369178",
@@ -298,11 +302,12 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2366634",
     "text": "Ασημοκάστανο σώμα, έντονα οδοντωτές τελευταίες απλές ακτίνες ραχιαίου και εδρικού πτερυγίου. Απαντά σε γλυκά και υφάλμυρα νερά. Κινείται κυρίως κοντά στον πυθμένα. Μέγιστο αναφερόμενο μήκος: 46,6 εκ. (ολικό).",
     "source": "https://www.fishbase.se/summary/Carassius-gibelio.html",
-    "commonName": "Ιταλικό",
+    "commonName": "Αγριοχρυσόψαρο Ευρώπης",
     "aliases": [
+      "Ιταλικό",
       "Πεταλούδα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.wwf.gr/images/pdfs/fishes.pdf#page=114"
   },
   "Centrolabrus melanocercus": {
     "speciesKey": "9632251",
@@ -641,12 +646,13 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2376484",
     "text": "Ατρακτοειδές βενθικό ψάρι· οι μειωμένες βεντούζες αποτελούν διαγνωστικό γνώρισμα. Απαντά σε θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Gobius-fallax.html",
-    "commonName": "Γωβιός",
+    "commonName": "Γωβιός του Σαράτο",
     "aliases": [
+      "Γωβιός",
       "Γωβιός Σαράτο",
       "Κωβιός"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://contentarchive.wwf.gr/images/pdfs/fishes.pdf#page=39"
   },
   "Hemiramphus far": {
     "speciesKey": "2368968",
@@ -662,23 +668,26 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "5201064",
     "text": "Ιππόκαμπος με σχετικά μακρύ ρύγχος, συχνά με δερματικά εξαρτήματα και 17–20 ραχιαίες ακτίνες. Ύψος ενηλίκων 8,5–18 εκ. Απαντά σε υφάλμυρα και θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Hippocampus-guttulatus.html",
-    "commonName": "Ιππόκαμπος",
+    "commonName": "Στικτός ιππόκαμπος",
     "aliases": [
+      "Ιππόκαμπος",
       "Αλογάκι της θάλασσας",
-      "Αλογατάκι"
+      "Αλογατάκι",
+      "Μακρόρυγχος ιππόκαμπος"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://necca.gov.gr/apeiloumena-eidi/ippokampos/"
   },
   "Hippocampus hippocampus": {
     "speciesKey": "5201134",
     "text": "Ιππόκαμπος με κοντό ρύγχος και 16–19 ραχιαίες ακτίνες. Το ύψος των ενηλίκων είναι περίπου 7–13 εκ. Απαντά σε θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Hippocampus-hippocampus.html",
-    "commonName": "Ιππόκαμπος",
+    "commonName": "Βραχύρυγχος ιππόκαμπος",
     "aliases": [
+      "Ιππόκαμπος",
       "Αλογάκι της θάλασσας",
       "Αλογατάκι"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://necca.gov.gr/apeiloumena-eidi/ippokampos/"
   },
   "Huso huso": {
     "speciesKey": "2402105",
@@ -806,13 +815,13 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2359671",
     "text": "Ομοιόμορφο ασημόχρωμο σώμα χωρίς μεσοπλευρική ζώνη. Συνήθως 12–14 εκ. χωρίς την ουρά. Απαντά σε γλυκά νερά. Κινείται κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Leucos-basak.html",
-    "commonName": "Δροσίνα",
+    "commonName": "Πλατίκα Πρέσπας",
     "aliases": [
+      "Δροσίνα",
       "Πλατίκα",
-      "Πλατίκα Οχρίδας",
-      "Πλατίκα Πρέσπας"
+      "Πλατίκα Οχρίδας"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.gbif.org/taxon/725Z3"
   },
   "Leucos ylikiensis": {
     "speciesKey": "8536369",
@@ -1034,14 +1043,14 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2359836",
     "text": "Μικρό, βραχύβιο ψάρι ήρεμων γλυκών νερών· τρέφεται με ασπόνδυλα και φυτική ύλη και προτιμά περιοχές με ασθενή ροή. Απαντά σε γλυκά νερά. Κινείται κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Pelasgus-stymphalicus.html",
-    "commonName": "Μαρίδα",
+    "commonName": "Ντάσκα",
     "aliases": [
-      "Ντάσκα",
+      "Μαρίδα",
       "Τσίμα",
       "Τσιρωνάκι",
       "Ψαρίδα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.fishbase.se/ComNames/CommonNameSummary.php?autoctr=249200"
   },
   "Pempheris rhomboidea": {
     "speciesKey": "2374391",
@@ -1403,8 +1412,9 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2365685",
     "text": "Στιβαρό σώμα με μεγάλο κεφάλι και 7–9 μαλακές ραχιαίες ακτίνες. Απαντά σε γλυκά και υφάλμυρα νερά. Κινείται κυρίως κοντά στον πυθμένα. Μέγιστο αναφερόμενο μήκος: 60 εκ. (χωρίς το ουραίο πτερύγιο).",
     "source": "https://www.fishbase.se/summary/Squalius-cephalus.html",
-    "commonName": "Δροσίνα",
+    "commonName": "Τυλινάρι",
     "aliases": [
+      "Δροσίνα",
       "Κέφαλος",
       "Κεφάλι",
       "Κλένι",
@@ -1412,11 +1422,10 @@ export const fishProfiles = Object.freeze({
       "Τριχαίος",
       "Τσαϊλάκι",
       "Τυλιανός",
-      "Τυλινάρι",
       "Χασκώνα",
       "Ψαρίδα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=300&genusname=Squalius&speciesname=cephalus"
   },
   "Squalius ghigii": {
     "speciesKey": "7193633",
@@ -1522,11 +1531,12 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "2332927",
     "text": "Μακρύ, λεπτό σώμα με οστέινους δακτυλίους, κυλινδρικό ρύγχος και χρώμα από ανοιχτό πράσινο έως σκούρο καστανό. Απαντά σε υφάλμυρα και θαλάσσια νερά. Ζει κυρίως κοντά στον πυθμένα. Μέγιστο αναφερόμενο μήκος: 50 εκ. (ολικό).",
     "source": "https://www.fishbase.se/summary/Syngnathus-acus.html",
-    "commonName": "Κατουρλίδα",
+    "commonName": "Σακοράφα",
     "aliases": [
+      "Κατουρλίδα",
       "Σακκοράφα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://eur-lex.europa.eu/legal-content/EL/TXT/?uri=CELEX%3A32016D1251"
   },
   "Syngnathus typhle": {
     "speciesKey": "2332908",
@@ -1608,11 +1618,12 @@ export const fishProfiles = Object.freeze({
     "speciesKey": "9685146",
     "text": "Τελικό στόμα με ελαφρώς προεξέχουσα άνω γνάθο και 40–44 λέπια στην κύρια πλευρική γραμμή. Απαντά σε γλυκά νερά. Ζει κυρίως κοντά στον πυθμένα.",
     "source": "https://www.fishbase.se/summary/Tropidophoxinellus-spartiaticus.html",
-    "commonName": "Μενίδα",
+    "commonName": "Χρυσή μενίδα",
     "aliases": [
+      "Μενίδα",
       "Μπάφα"
     ],
-    "nameSource": "https://www.fishbase.se/ComNames/scriptlist.php?script=Greek"
+    "nameSource": "https://imbriw.hcmr.gr/wp-content/uploads/2014/01/FINAL-EcoQuality-EVROTAS-REPORT-HCMR-FINAL_FINAL.pdf#page=146"
   },
   "Tylerius spinosissimus": {
     "speciesKey": "2407916",
