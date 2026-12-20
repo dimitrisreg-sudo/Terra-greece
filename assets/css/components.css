@@ -517,9 +517,11 @@
 .trail-panel { overflow-wrap: anywhere; }
 .trail-panel #exploreTrails, .trail-panel .entry { min-height: 44px; }
 .trail-panel .entry[aria-pressed="true"] { border-color: #77502a; background: #f5ebd9; }
-.trail-panel dl { margin-block: .5rem; }
-.trail-panel dt { font-weight: 650; }
-.trail-panel dd { margin: .15rem 0 .45rem; }
+.trail-panel fieldset { min-width: 0; margin: .55rem 0; padding: .5rem; border: 1px solid var(--border, #b9c3b4); }
+.trail-panel legend { font-weight: 650; padding-inline: .25rem; }
+.trail-panel .option { min-height: 36px; margin: .15rem 0; }
+.trail-panel #trailResultsSummary { cursor: pointer; min-height: 44px; align-content: center; }
+.trail-panel #trailDetails h3 { margin-bottom: .3rem; }
 
 .trail-elevation { margin-block: 1rem; overflow-wrap: anywhere; }
 .trail-elevation button, .trail-elevation summary { min-height: 44px; }

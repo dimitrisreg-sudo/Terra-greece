@@ -1,11 +1,11 @@
 export function registerWorkspaceLayers(registry, { trails, routeEditor, routeLayer, gpsLayer, measurements, places }) {
   registry.register({
-    id: 'manager-trails', group: 'routes', kind: 'toggle', label: 'Μονοπάτια OpenStreetMap',
+    id: 'manager-trails', group: 'routes', kind: 'toggle', label: 'Μονοπάτια',
     read: () => {
       const { enabled, status, limited, previousArea } = trails.state();
-      const messages = { idle: 'Αναζήτηση από την ενότητα Μονοπάτια', loading: 'loading',
+      const messages = { idle: 'Επίλεξε περιοχή από τη καρτέλα Μονοπάτια', loading: 'loading',
         ready: limited ? 'Μερικά αποτελέσματα' : previousArea ? 'Προβολή προηγούμενης περιοχής' : 'ready',
-        limited: 'Προσωρινός περιορισμός του Overpass', error: 'Το Overpass δεν είναι διαθέσιμο' };
+        limited: 'Προσωρινός περιορισμός του Overpass', error: 'Αποτυχία φόρτωσης μονοπατιών' };
       return { checked: enabled, status: enabled ? messages[status] : '' };
     },
     set: visible => trails.setEnabled(visible),
@@ -35,3 +35,4 @@ export function registerWorkspaceLayers(registry, { trails, routeEditor, routeLa
   });
   for (const owner of [trails, routeEditor, places, measurements]) owner.subscribe(registry.refresh);
 }
+

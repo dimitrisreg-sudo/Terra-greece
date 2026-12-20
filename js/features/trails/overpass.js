@@ -2,15 +2,15 @@ import { withRequestDeadline } from '../../services/request-signal.js';
 import { boundedTrailArea, normalizeTrails, pathLimit, routeLimit } from './trail-data.js';
 
 export const overpassEndpoint = 'https://ovp.dresel.systems/api/interpreter';
-const maxBytes = 2 * 1024 * 1024;
+const maxBytes = 4 * 1024 * 1024;
 
 function queryFor(bbox) {
   return `[out:json][timeout:8][maxsize:33554432];
 (way["highway"="path"](${bbox});way["highway"="footway"]["sac_scale"](${bbox});
 way["highway"="footway"]["hiking"="yes"](${bbox}););
-out geom(${bbox}) ${pathLimit + 1};
+out geom ${pathLimit + 1};
 relation["type"="route"]["route"="hiking"](${bbox});
-out geom(${bbox}) ${routeLimit + 1};`;
+out geom ${routeLimit + 1};`;
 }
 
 async function boundedJSON(response) {
@@ -68,3 +68,4 @@ export function createOverpassProvider({ fetcher = (...args) => fetch(...args), 
     return data;
   };
 }
+

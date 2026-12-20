@@ -103,7 +103,10 @@ async function check(browser, width, height) {
     await find('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
     await nav('btnTrails');
     await find('trailVisibility').check();
+    await find('trailScopeLocal').check();
     await find('exploreTrails').click();
+    await find('trailStatus').getByText(/χαρτογραφημένα στοιχεία/).waitFor();
+    await find('trailResultsSummary').click();
     await page.locator('[data-trail-key="way/21"]').click();
     const planner = page.getByRole('button', { name: 'Σχεδιασμός διαδρομής', exact: true });
     const mapped = page.getByRole('button', { name: 'Χαρτογραφημένα μονοπάτια', exact: true });
@@ -208,3 +211,4 @@ async function check(browser, width, height) {
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
