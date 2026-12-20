@@ -7,12 +7,6 @@ const vendor = path.join(__dirname, '../vendor/leaflet');
 const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
 const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
 const species = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
-const features = Array.from({ length: 1000 }, (_, i) => ({
-  type: 'Feature', properties: { name: 'Δοκιμή ' + i },
-  geometry: { type: 'LineString', coordinates: [[22.35, 40.09 + i / 100000], [22.36, 40.09 + i / 100000]] },
-}));
-const shape = (name, selected) => ({ name: name + '.geojson', mimeType: 'application/geo+json',
-  buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: selected })) });
 const viewports = [[1440, 900], [800, 600], [390, 844], [320, 568], [740, 390]];
 
 async function check(browser, width, height) {
@@ -74,7 +68,7 @@ async function check(browser, width, height) {
     const saved = await view();
     await nav('btnLayers');
     assert.deepEqual(await manager.getByRole('group').all().then(groups => Promise.all(groups.map(group => group.locator('legend').textContent()))),
-      ['Υπόβαθρα', 'Φυσικό περιβάλλον', 'Μονοπάτια και διαδρομές', 'Προσωπικά και εισαγόμενα δεδομένα', 'Προσωρινά εργαλεία']);
+      ['Υπόβαθρα', 'Φυσικό περιβάλλον', 'Μονοπάτια και διαδρομές', 'Προσωρινά εργαλεία']);
     assert.equal(await manager.locator('input[name=base]').count(), 4);
     await el('base-topo').check();
     await sameView(saved);
@@ -89,35 +83,15 @@ async function check(browser, width, height) {
     assert.equal(await el('manager-published-trails').count(), 0);
     await el('manager-trails').check();
     await el('manager-route').uncheck();
-    await el('manager-places').uncheck();
-
-    await el('gisFiles').setInputFiles(shape('regional', features));
-    await el('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
-    await el('gisFiles').setInputFiles(shape('other', features.slice(0, 1)));
-    await el('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
-    const rows = el('gisLayers').locator(':scope > section');
-    assert.equal(await rows.count(), 2);
-    const first = rows.first();
-    await first.getByText('Μεταδεδομένα και εμφάνιση', { exact: true }).click();
-    await first.getByLabel('Χρώμα επιπέδου').fill('#cc0000');
-    await first.getByLabel('Αδιαφάνεια γραμμής (%)').fill('45');
-    await first.getByRole('button', { name: 'Πιο μπροστά' }).click();
-    await rows.last().getByText(/regional\.geojson · EPSG/).waitFor();
+    assert.equal(await el('manager-places').count(), 0);
+    assert.equal(await el('gisFiles').count(), 0);
+    assert.equal(await manager.getByText('Προσωπικά και εισαγόμενα δεδομένα',{exact:true}).count(),0);
     const stacking = await page.evaluate(() => {
       const ids = ['atlas-basemap', 'atlas-geology', 'local-gis', 'hiking-trails', 'planned-route',
         'personal-places', 'measurements', 'gps-location'];
-      let count = 0;
-      let top;
-      testMap.eachLayer(layer => {
-        if (layer.options?.pane === 'local-gis' && layer.feature) {
-          count++;
-          top = layer._renderer._drawLast.layer.options;
-        }
-      });
-      return { values: ids.map(id => Number(testMap.getPane(id).style.zIndex)), count, color: top.color, opacity: top.opacity };
+      return ids.map(id => Number(testMap.getPane(id).style.zIndex));
     });
-    assert.deepEqual(stacking, { values: [200, 250, 410, 415, 425, 430, 445, 470], count: 1001, color: '#cc0000', opacity: .45 });
-    await rows.last().getByRole('checkbox').uncheck();
+    assert.deepEqual(stacking, [200, 250, 410, 415, 425, 430, 445, 470]);
     await nav('btnTrails');
     assert.equal(await el('trailVisibility').isChecked(), true);
     await el('trailVisibility').uncheck();
@@ -125,7 +99,8 @@ async function check(browser, width, height) {
     assert.equal(await el('routeVisible').isChecked(), false);
     await el('routeVisible').check();
     await nav('btnFavorites');
-    assert.equal(await el('placeVisibility').isChecked(), false);
+    assert.equal(await el('placeVisibility').isChecked(), true);
+    await el('placeVisibility').uncheck();
     await el('placeVisibility').check();
     await el('placeNew').click();
     await el('placeName').fill('Ιδιωτικό δοκιμαστικό');
@@ -140,9 +115,8 @@ async function check(browser, width, height) {
     await sameView(privatePosition);
     assert.equal(await el('manager-trails').isChecked(), false);
     assert.equal(await el('manager-route').isChecked(), true);
-    assert.equal(await el('manager-places').isChecked(), true);
-    assert.equal(await rows.last().getByRole('checkbox').isChecked(), false);
-    assert.equal(await rows.last().getByRole('button', { name: 'Μετάβαση: regional.geojson' }).isDisabled(), true);
+    assert.equal(await el('manager-places').count(), 0);
+    assert.equal(await el('gisFiles').count(), 0);
     await el('base-osm').check();
     await el('geocheck').check();
     await el('geocheck-layer-status').getByText(/Αναστολή/).waitFor();

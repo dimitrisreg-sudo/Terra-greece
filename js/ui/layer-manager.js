@@ -16,7 +16,7 @@ export function renderLayerManager(content, registry, { renderGis, privateView, 
   panel.append(privacy);
   const groups = new Map();
   for (const [key, title] of Object.entries(layerGroups)) {
-    if (basemapsOnly && key !== 'basemaps') continue;
+    if (key === 'personal' || (basemapsOnly && key !== 'basemaps')) continue;
     const field = document.createElement('fieldset');
     const legend = document.createElement('legend');
     legend.textContent = title;
@@ -67,6 +67,7 @@ export function renderLayerManager(content, registry, { renderGis, privateView, 
     }
   }
   const unsubscribe = registry.subscribe(update);
-  const disposeGis = renderGis?.(groups.get('personal'));
+  const personal = groups.get('personal');
+  const disposeGis = personal ? renderGis?.(personal) : undefined;
   return () => { unsubscribe(); disposeGis?.(); };
 }

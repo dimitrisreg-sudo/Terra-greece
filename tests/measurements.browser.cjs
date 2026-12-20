@@ -8,8 +8,6 @@ const vendor = path.join(__dirname, '../vendor/leaflet');
 const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
 const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
 const line = [[22.3575, 40.09], [22.3625, 40.09]];
-const feature = { type: 'Feature', properties: { name: 'Συνθετική γραμμή' },
-  geometry: { type: 'LineString', coordinates: line } };
 const trail = { elements: [{ type: 'way', id: 21, tags: { highway: 'path', name: 'Συνθετικό μονοπάτι' },
   geometry: line.map(([lon, lat]) => ({ lat, lon })) }] };
 const species = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
@@ -99,8 +97,7 @@ async function check(browser, width, height) {
     await page.locator('[data-species-key="5231190"]').waitFor();
 
     await nav('btnLayers');
-    await find('gisFiles').setInputFiles({ name: 'synthetic.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(feature)) });
-    await find('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
+    assert.equal(await find('gisFiles').count(), 0);
     await nav('btnTrails');
     await find('trailVisibility').check();
     await find('trailScopeLocal').check();
@@ -179,7 +176,7 @@ async function check(browser, width, height) {
     await planner.click();
     await find('routeSummary').getByText(/2 σημεία · 1 τμήμα/).waitFor();
     await nav('btnLayers');
-    assert.equal(await page.locator('#gisLayers input[type=checkbox]').isChecked(), true);
+    assert.equal(await find('gisFiles').count(), 0);
     await find('btnLocate').click();
     await find('startGps').click();
     await page.evaluate(() => testGps.fix({ coords: { latitude: 40.09, longitude: 22.36, accuracy: 5 }, timestamp: Date.now() }));

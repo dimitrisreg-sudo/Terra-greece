@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
+const { enableGisFixture } = require('./gis-ui-fixture.cjs');
 
 const url = process.env.TERRA_TEST_URL || 'http://127.0.0.1:8798/Terra-greece/';
 const kml = '<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>Περιοχή δοκιμής</name><Point><coordinates>24,38</coordinates></Point></Placemark></kml>';
@@ -20,6 +21,7 @@ const gpx = '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creato
           remote.push(route.request().url());
           return route.abort();
         });
+        await enableGisFixture(page);
         await page.goto(url);
         if (width < 800) await page.locator('#menuToggle').click();
         await page.locator('#btnLayers').click();
