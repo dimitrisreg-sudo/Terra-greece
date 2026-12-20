@@ -60,7 +60,10 @@ async function checkViewport(browser, width, height) {
     await find('#closeInfo').click();
     await nav('#btnAbout');
     await find('.about-group').getByText('Ανάγλυφο και γεωλογία', {exact:true}).click();
-    await find('#sheetContent').getByText(/Μαυρομμάτης.*1978.*1:1.000.000/).waitFor();
+    await find('.about-group').getByText('Υπόβαθρα χάρτη', {exact:true}).click();
+    const vegetationSource = find('#sheetContent').locator('li').filter({hasText:'Χάρτης βλάστησης Ελλάδος – Γ. Μαυρομμάτης, 1978'});
+    await vegetationSource.getByText('Χάρτης βλάστησης Ελλάδος – Γ. Μαυρομμάτης, 1978', {exact:true}).waitFor();
+    await vegetationSource.getByText(/1:1\.000\.000/).waitFor();
     await find('#closeSheet').click();
     const start = await view();
     await nav('#btnSpecies');
