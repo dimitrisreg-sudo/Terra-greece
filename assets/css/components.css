@@ -641,3 +641,13 @@
   .species-reading .species-card img { max-height: min(52dvh, 30rem); }
   .species-reading .species-description p { line-height: 1.65; }
 }
+
+/* Central information panel */
+.about-panel h3 { margin: .9rem 0 .45rem; }
+.about-group { border: 1px solid var(--border, #b9c3b4); border-radius: 6px; margin: .5rem 0; padding: .5rem .65rem; overflow-wrap: anywhere; min-width: 0; }
+.about-group > summary { cursor: pointer; min-height: 36px; align-content: center; font-weight: 650; }
+.about-group .sources { padding-inline-start: 1.15rem; }
+.about-group .sources li { margin-block: .6rem; }
+.about-group .sources p { margin: .2rem 0; }
+.about-group h4 { margin: .65rem 0 .2rem; }
+.photo-credit { align-self: flex-start; font: inherit; font-size: .73rem; border: 0; padding: .15rem 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }

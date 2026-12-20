@@ -20,7 +20,7 @@ export const BASEMAPS = {
     attribution: '© OpenTopoMap, © OpenStreetMap',
   },
   geology: {
-    name: 'Γεωλογικός χάρτης (Macrostrat)',
+    name: 'Γεωλογικός χάρτης',
     url: GEOLOGY_TILES,
     maxZoom: 18,
     attribution: '© Macrostrat / source maps',

@@ -12,19 +12,19 @@ export function renderRouteAnalysis(container, source, group, loadElevation) {
     return renderTrailElevation(container, trail, loadElevation, {
       geometry: analyzeTrailGeometry(trail, { deduplicate: false }),
       lengthPrefix: 'Οριζόντιο μήκος χειροκίνητης γραμμής: ',
-      requestNotice: 'Με την επιλογή υπολογισμού, αποστέλλονται μόνο συντεταγμένες δειγμάτων της χειροκίνητης χάραξης στο Open-Meteo.',
+      requestNotice: 'Ο υπολογισμός αποστέλλει μόνο συντεταγμένες δειγμάτων.',
     });
   }
   const note = document.createElement('p');
   if (source === 'gis') {
     note.textContent = 'Οριζόντιο μήκος αντιγράφου GIS: ' + formatRouteLength(routeLength(group.segments))
-      + ' · Τα τμήματα παραμένουν χωριστά και η δυνατότητα διέλευσης δεν έχει επαληθευτεί.';
+      + '';
     container.append(note);
     return;
   }
   note.textContent = (group.type === 'track' ? 'Μήκος εισαγμένου ίχνους GPX: ' : 'Μήκος εισαγμένης διαδρομής GPX: ')
-    + formatRouteLength(routeLength(group.segments)) + ' · Τα τμήματα παραμένουν χωριστά.';
+    + formatRouteLength(routeLength(group.segments)) + '';
   const text = document.createElement('p');
-  text.textContent = 'Τα καταγεγραμμένα υψόμετρα διατηρούνται στο αρχείο. Η προέλευση και η ακρίβειά τους δεν έχουν επαληθευτεί. Οι εισαγμένες συντεταγμένες δεν αποστέλλονται για υπολογισμό DEM.';
+  text.textContent = 'Διατηρούνται τα καταγεγραμμένα υψόμετρα. Δεν αποστέλλονται συντεταγμένες.';
   container.append(note, text);
 }

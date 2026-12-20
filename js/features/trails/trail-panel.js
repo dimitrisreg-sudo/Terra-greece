@@ -1,28 +1,21 @@
 import { minimumTrailZoom } from './trail-data.js';
 import { renderTrailElevation } from './elevation-panel.js';
-import { ANKO_LINK, ANKO_LICENSE, ANKO_SOURCE, OSM_SOURCE } from './national-provider.js';
+import { registerTrailReference } from '../../ui/about.js';
 
 function element(tag,text){
   const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;
-}
-function reference(label,url){
-  const link=element('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link;
 }
 const trailLabel=item=>item.name||item.ref||(item.route?'Ανώνυμη πεζοπορική διαδρομή':'Ανώνυμο μονοπάτι');
 function details(panel,item,controller){
   panel.replaceChildren();
   if(!item)return;
-  const source=item.source||OSM_SOURCE;
+  registerTrailReference(item);
   panel.append(element('h3',trailLabel(item)),element('p',item.route?'Καταχωρισμένη πεζοπορική διαδρομή':'Μεμονωμένο μονοπάτι'));
   const actions=element('div');
   actions.className='route-controls';
   const fit=element('button','Προβολή ολόκληρης της διαδρομής');fit.type='button';fit.className='action';fit.onclick=()=>controller.fitSelection();
   const close=element('button','Καθαρισμός επιλογής');close.type='button';close.className='action';close.onclick=()=>controller.clearSelection();
   actions.append(fit,close);panel.append(actions);
-  const cite=element('p');cite.className='muted';
-  cite.append(reference(source,item.sourceUrl||'https://www.openstreetmap.org/'+item.key));
-  if(item.licenseUrl)cite.append(' · ',reference('Άδεια χρήσης',item.licenseUrl));
-  panel.append(cite);
 }
 
 export function renderTrailPanel(content,controller,loadElevation){
@@ -45,16 +38,12 @@ export function renderTrailPanel(content,controller,loadElevation){
     <p id="trailStatus" class="muted" role="status"></p>
     <button class="action" id="retryTrails" type="button" hidden>Επανάληψη φόρτωσης</button>
     <section id="trailDetails" aria-label="Πληροφορίες επιλεγμένου μονοπατιού" hidden></section>
-    <details id="trailResultsList" hidden><summary id="trailResultsSummary">Διαδρομές της περιοχής</summary><div id="trailResults" aria-label="Αποτελέσματα μονοπατιών"></div></details>
-    <p class="notice">Οι καταγραφές δεν επιβεβαιώνουν τη βατότητα ή τη σημερινή κατάσταση των μονοπατιών.</p>`;
+    <details id="trailResultsList" hidden><summary id="trailResultsSummary">Διαδρομές της περιοχής</summary><div id="trailResults" aria-label="Αποτελέσματα μονοπατιών"></div></details>`;
   const q=id=>panel.querySelector('#'+id);
   const toggle=q('trailVisibility'),options=q('trailOptions'),paths=q('trailPaths'),routes=q('trailRoutes'),
     national=q('trailScopeNational'),local=q('trailScopeLocal'),explore=q('exploreTrails'),status=q('trailStatus'),
     retry=q('retryTrails'),results=q('trailResults'),list=q('trailResultsList'),summary=q('trailResultsSummary'),info=q('trailDetails');
-  const source=element('p');source.className='muted';
-  source.append(reference('OpenStreetMap · ODbL','https://www.openstreetmap.org/copyright'),' · ',
-    reference(ANKO_SOURCE,ANKO_LINK),' · ',reference('CC BY-SA 3.0',ANKO_LICENSE));
-  panel.append(source);content.append(panel);
+  content.append(panel);
   toggle.onchange=()=>controller.setEnabled(toggle.checked);
   paths.onchange=()=>controller.setFilter('paths',paths.checked);
   routes.onchange=()=>controller.setFilter('routes',routes.checked);

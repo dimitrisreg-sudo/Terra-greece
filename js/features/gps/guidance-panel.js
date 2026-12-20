@@ -27,14 +27,14 @@ export function renderGuidancePanel(content, map, layer, editor) {
   panel.className = 'gps-guidance';
   panel.setAttribute('aria-label', 'Θέση και καθοδήγηση');
   panel.innerHTML = `
-    <p class="notice">Η ακρίβεια GPS ποικίλλει. Οι διαδρομές μπορεί να είναι ελλιπείς ή απρόσιτες. Η ένδειξη είναι βοηθητική. Για πλοήγηση χρησιμοποίησε χάρτες εκτός σύνδεσης, σήμανση, κατάλληλο εξοπλισμό και καθιερωμένες πρακτικές.</p>
+    <p class="notice">GPS: μόνο βοηθητική καθοδήγηση.</p>
     <div class="route-controls">
       <button class="action" id="startGps" type="button">Έναρξη GPS</button>
       <button class="action" id="stopGps" type="button">Διακοπή GPS</button>
     </div>
     <label class="field">Σχέδιο για καθοδήγηση<select id="gpsRoute"></select></label>
     <label class="option"><input id="gpsFollow" type="checkbox"> Κεντράρισμα στη θέση μου</label>
-    <p class="muted" id="gpsPrivacy" hidden>Στην προβολή θέσης αναστέλλονται απομακρυσμένα υπόβαθρα και χωρικά ερωτήματα. Με τη διακοπή, επανέρχεται η προηγούμενη προβολή.</p>
+    <p class="muted" id="gpsPrivacy" hidden>Ιδιωτική προβολή · χωρίς απομακρυσμένα υπόβαθρα.</p>
     <p id="gpsSessionStatus" role="status"></p>
     <dl>
       <dt>Αναφερόμενες συντεταγμένες</dt><dd id="gpsCoordinates">Μη διαθέσιμες</dd>

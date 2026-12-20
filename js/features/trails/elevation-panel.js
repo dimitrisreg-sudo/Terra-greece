@@ -1,4 +1,3 @@
-import { ELEVATION_SOURCE } from '../location/fields.js';
 import { analyzeTrailGeometry, planTrailSamples } from './trail-geometry.js';
 import { createTrailElevationRequest } from './trail-elevation.js';
 
@@ -89,7 +88,7 @@ export function renderTrailElevation(container, trail, load, {
   button.type = 'button';
   button.className = 'action';
   button.disabled = !plan;
-  const status = node('p', plan ? 'Το υψόμετρο υπολογίζεται κατόπιν επιλογής.' : 'Η γεωμετρία δεν επιτρέπει δειγματοληψία εντός των ορίων.');
+  const status = node('p', plan ? '' : 'Η γεωμετρία δεν επιτρέπει δειγματοληψία εντός των ορίων.');
   status.setAttribute('role', 'status');
   const metrics = node('dl');
   const cells = ['Εύρος δειγμάτων', 'Συνολική ανάβαση', 'Συνολική κατάβαση'].map(label => {
@@ -98,16 +97,12 @@ export function renderTrailElevation(container, trail, load, {
     return cell;
   });
   const output = node('div');
-  const hint = node('p');
-  const source = node('a', ELEVATION_SOURCE.label + ' (περ. 90 m)');
-  source.href = ELEVATION_SOURCE.url;
-  hint.append(source, ' · Εκτιμήσεις εδάφους, όχι μετρήσεις στο μονοπάτι. Μικρές υψομετρικές μεταβολές μπορεί να εξομαλύνονται.');
   panel.append(node('h4', 'Μήκος και υψόμετρο'),
     node('p', lengthPrefix + lengthLabel(geometry.length)));
   if (requestNotice) panel.append(node('p', requestNotice));
-  if (geometry.incomplete) panel.append(node('p', 'Η γεωμετρία είναι τμηματική ή μη επαληθευμένη ως συνεχής. Η προβολή δεν τεκμηριώνει πλήρη διέλευση.'));
-  if (geometry.duplicates) panel.append(node('p', 'Επαναλαμβανόμενες ακμές αφαιρέθηκαν από το άθροισμα μήκους.'));
-  panel.append(button, status, metrics, output, hint, node('small', ELEVATION_SOURCE.citation));
+  if (geometry.incomplete) panel.append(node('p', 'Μη επιβεβαιωμένη συνέχεια διαδρομής.'));
+  if (geometry.duplicates) panel.append(node('p', 'Χωρίς διπλές ακμές στο μήκος.'));
+  panel.append(button, status, metrics, output);
   container.append(panel);
   const request = createTrailElevationRequest(load, ({ status: state, result, retryAfter }) => {
     button.disabled = state === 'loading';

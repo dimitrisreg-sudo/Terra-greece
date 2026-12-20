@@ -87,7 +87,7 @@ async function checkViewport(browser, width, height) {
     await page.keyboard.press('Enter');
     assert.equal(await relation.getAttribute('aria-pressed'), 'true');
     await find('#trailDetails').getByText('Καταχωρισμένη πεζοπορική διαδρομή', { exact: true }).waitFor();
-    assert.equal(await find('#trailDetails').getByRole('link', { name: 'OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
+    assert.equal(await find('#trailDetails a').count(),0);
     assert.equal(await selectedCount(), 1);
     assert.deepEqual(await view(), currentView);
     await find('#trailVisibility').uncheck();
@@ -114,8 +114,12 @@ async function checkViewport(browser, width, height) {
     });
     if (mobile) await page.touchscreen.tap(...clickPoint);
     else await page.mouse.click(...clickPoint);
-    await find('#trailDetails').getByRole('link', { name: 'OpenStreetMap' }).waitFor();
-    assert.equal(await find('#trailDetails').getByRole('link', { name: 'OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
+    await find('#trailDetails').getByText('Καταχωρισμένη πεζοπορική διαδρομή',{exact:true}).waitFor();
+    assert.equal(await find('#trailDetails a').count(),0);
+    await nav('#btnAbout');
+    await find('.about-group').getByText('Πηγές επιλεγμένων μονοπατιών',{exact:true}).click();
+    assert.equal(await find('#sheetContent a[href="https://www.openstreetmap.org/relation/55"]').count(),1);
+    await find('#closeSheet').click();
     assert.equal(overpass.length, 1);
     assert.deepEqual(gbif, []);
     assert.deepEqual(errors, []);

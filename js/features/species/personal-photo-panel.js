@@ -48,7 +48,7 @@ export function bindPersonalPhotos(container, onChange) {
 export const personalPhotoMarkup = `
   <details class="personal-photos">
     <summary>Προσωπικές φωτογραφίες</summary>
-    <p class="notice">Αποσυμπίεσε πρώτα το αρχείο σου (7z ή ZIP). Επίλεξε φάκελο ή φωτογραφίες JPG, PNG, WebP με το επιστημονικό όνομα στο αρχείο. Αποθηκεύονται μόνο σε αυτόν τον browser· δεν ανεβαίνουν στο διαδίκτυο. Κράτησε το αρχικό αντίγραφο.</p>
+    <p class="notice">JPG, PNG, WebP με επιστημονικό όνομα στο αρχείο. Μόνο τοπική αποθήκευση.</p>
     <label class="field">Εισαγωγή φακέλου <input id="personalPhotoFolder" type="file" webkitdirectory multiple></label>
     <label class="field">Επιλογή φωτογραφιών <input id="personalPhotoFiles" type="file" accept=".jpg,.jpeg,.png,.webp" multiple></label>
     <div id="personalPhotoStatus" class="muted" role="status"></div>

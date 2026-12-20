@@ -14,7 +14,6 @@ export function createSpeciesPanel(layers) {
     content.replaceChildren(explorer);
     explorer.innerHTML = `
       <div id="speciesCategories"></div>
-      <p class="notice">Τεκμηριωμένα είδη Ελλάδας. Ο κατάλογος είναι μερικός για ζώα, φυτά και μύκητες.</p>
       <section class="species-taxonomy" aria-labelledby="taxonomyTitle">
         <h3 id="taxonomyTitle">Αναζήτηση στον κατάλογο Ελλάδας</h3>
         <label class="field">Επιστημονικό ή ελληνικό όνομα

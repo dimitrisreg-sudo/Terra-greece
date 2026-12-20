@@ -24,9 +24,8 @@ export function renderRoutePanel(content, editor, layer, loadElevation) {
   panel.className = 'route-planner';
   panel.setAttribute('aria-label', 'Σχεδιασμός διαδρομής');
   panel.innerHTML = `
-    <h3>Σχεδιασμός διαδρομής</h3>
-    <p class="notice">Χειροκίνητη χάραξη — οι συνδέσεις μεταξύ σημείων δεν ακολουθούν απαραίτητα υπαρκτά μονοπάτια.</p>
-    <p>Το σχέδιο διατηρείται όσο παραμένει ανοιχτή η σελίδα. Αποθήκευσέ το με λήψη GPX πριν την ανανέωση ή το κλείσιμο.</p>
+    <p class="notice">Χειροκίνητη χάραξη, χωρίς αυτόματη δρομολόγηση.</p>
+    <p>Αποθήκευσε το σχέδιο με λήψη GPX πριν κλείσεις.</p>
     <label class="option"><input id="routeVisible" type="checkbox"> Εμφάνιση σχεδίου στον χάρτη</label>
     <label class="field" id="routeGroupField">Ίχνος ή διαδρομή<select id="routeGroup"></select></label>
     <label class="field">Όνομα διαδρομής <input id="routeName" type="text" maxlength="120"></label>

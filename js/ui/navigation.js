@@ -1,15 +1,4 @@
-import { ELEVATION_SOURCE, GBIF_SOURCE, GEOLOGY_SOURCE } from '../features/location/fields.js';
-
-function renderAbout(content) {
-  content.innerHTML = `
-    <p>Διαδραστικός επιστημονικός άτλαντας του φυσικού περιβάλλοντος της Ελλάδας.</p>
-    <h3>Πηγές δεδομένων</h3>
-    <ul class="sources">
-      ${[ELEVATION_SOURCE, GEOLOGY_SOURCE, GBIF_SOURCE].map(({ url, label }) => `<li><a href="${url}">${label}</a></li>`).join('')}
-    </ul>
-    <p class="muted">Οι πηγές των υποβάθρων αναγράφονται στον χάρτη.</p>
-  `;
-}
+import { renderAbout } from './about.js';
 
 export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
   const atlas = document.querySelector('.atlas');
@@ -30,6 +19,8 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   let retainedSpecies;
   let retainedGps;
   let retainedFavorites;
+  const aboutButton = document.getElementById('btnAbout');
+  let aboutReturn = false;
   const speciesButton = document.getElementById('btnSpecies');
   const trailsButton = document.getElementById('btnTrails');
   const measurementsButton = document.getElementById('btnMeasurements');
@@ -97,7 +88,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
       retainedFavorites?.dispose();
       retainedFavorites = undefined;
     }
-    closePanel(false, managing || button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton);
+    closePanel(false, managing || button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton || button === aboutButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
@@ -164,13 +155,18 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
     ['btnBase', 'Υπόβαθρο χάρτη', panel => renderLayers(panel, true)],
     ['btnLayers', 'Θεματικές ενότητες', panel => renderLayers(panel, false)],
     ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, Boolean(retainedGps))],
-    ['btnAbout', 'Πληροφορίες', renderAbout],
   ];
   for (const [id, label, render] of panels) {
     const button = document.getElementById(id);
     button.addEventListener('click', () => openPanel(button, label, render));
   }
 
+  function openAbout(options) {
+    aboutReturn = activeButton === speciesButton;
+    openPanel(aboutButton, 'Πληροφορίες', panel => renderAbout(panel, options));
+  }
+  aboutButton.addEventListener('click', () => openAbout());
+  document.addEventListener('terra:information', event => openAbout(event.detail));
   speciesButton.addEventListener('click', () => openSpecies());
   trailsButton.addEventListener('click', openTrails);
 
@@ -200,6 +196,9 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   }
 
   function exitPanel() {
+    if (activeButton === aboutButton && aboutReturn && retainedSpecies) {
+      aboutReturn = false; openSpecies(); return;
+    }
     if (isLayerPanel(activeButton) && retainedFavorites) openFavorites();
     else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && retainedGps) openGps();
     else closePanel(true, !desktop.matches && activeButton === speciesButton);

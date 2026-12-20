@@ -1,5 +1,4 @@
 import { createCompactLocationData } from './compact-location-data.js';
-import { ELEVATION_SOURCE, GEOLOGY_SOURCE } from './fields.js';
 
 const metres = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
 
@@ -11,14 +10,8 @@ export function bindLocation(leaflet, map, canSelectOnMap = () => true, openFavo
       <dt>Υψόμετρο</dt><dd id="compactElevation" aria-live="polite"></dd>
       <dt>Λιθολογία</dt><dd id="compactLithology" aria-live="polite"></dd>
       <dt>Βλαστητικός σχηματισμός</dt>
-      <dd>Μη διαθέσιμος. Εκκρεμεί η γεωαναφορά, επαλήθευση και άδεια αναδιανομής του ιστορικού χάρτη.</dd>
-    </dl>
-    <details class="compact-sources">
-      <summary>Πηγές και ακρίβεια</summary>
-      <p><a href="${ELEVATION_SOURCE.url}">Open-Meteo · Copernicus DEM GLO-90</a>. Προσεγγιστικό υψόμετρο σημείου από μοντέλο ανάλυσης 90 m.</p>
-      <p><a href="${GEOLOGY_SOURCE.url}">Macrostrat</a>. Η ακρίβεια και κάλυψη εξαρτώνται από την κλίμακα του χάρτη πηγής.</p>
-      <p>Γ. Μαυρομμάτης, Υπουργείο Γεωργίας, 1978, 1:1.000.000. Προβλεπόμενη πηγή βλάστησης.</p>
-    </details>`;
+      <dd>Μη διαθέσιμος</dd>
+    </dl>`;
   const outputs = { elevation: content.querySelector('#compactElevation'), lithology: content.querySelector('#compactLithology') };
   const data = createCompactLocationData((field, { status, value }) => {
     outputs[field].textContent = status === 'ready'

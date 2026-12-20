@@ -15,14 +15,14 @@ export function renderMeasurementPanel(content, controller, exit, gpsActive) {
       <option value="coordinates">Συντεταγμένες</option>
     </select>
     <p id="measureHelp"></p>
-    <p id="measureGps" class="muted" hidden>Η συνεδρία GPS διατηρείται. Το αυτόματο κεντράρισμα είναι ανενεργό και μπορείς να το ενεργοποιήσεις ξανά στο GPS.</p>
+    <p id="measureGps" class="muted" hidden>GPS ενεργό · αυτόματο κεντράρισμα ανενεργό.</p>
     <form class="measurement-form" novalidate>
       <label>Γεωγραφικό πλάτος<input id="measureLat" type="text" inputmode="decimal" autocomplete="off"></label>
       <label>Γεωγραφικό μήκος<input id="measureLon" type="text" inputmode="decimal" autocomplete="off"></label>
       <button class="action" id="measureSubmit" type="submit">Προσθήκη</button>
       <button class="action" id="measureReplace" type="button">Αντικατάσταση επιλεγμένης κορυφής</button>
     </form>
-    <p id="measureReference" class="muted">Δεκαδικές μοίρες WGS84 (EPSG:4326).</p>
+    <p id="measureReference" class="muted">WGS84 (EPSG:4326)</p>
     <div id="measureVertexRow">
       <label for="measureVertex">Επιλεγμένη κορυφή</label>
       <select id="measureVertex"></select>
@@ -113,9 +113,7 @@ export function renderMeasurementPanel(content, controller, exit, gpsActive) {
     const hiddenGeometry = points.some(p => Math.abs(p.lat) > mercatorLimit)
       || (points.length > 1 && !displayPath(points, area && Boolean(result), points[0].lon).length && !message);
     show('measureMessage', message || (hiddenGeometry ? 'Μέρος της γεωμετρίας βρίσκεται εκτός της απεικόνισης Web Mercator.' : ''));
-    show('measureLimits', inspecting ? 'Οι συντεταγμένες προέρχονται από τον χάρτη ή από χειροκίνητη εισαγωγή.'
-      : 'Έως ' + maxVertices + ' κορυφές. Οριζόντια εκτίμηση σε σφαίρα, ακατάλληλη για κτηματολογική ή νομική χρήση.'
-        + (area ? ' Ένα απλό περίγραμμα χωρίς οπές.' : ' Οι ακμές δεν ακολουθούν μονοπάτια.'));
+    show('measureLimits', inspecting ? '' : 'Ενδεικτική μέτρηση · όχι για νομική χρήση.');
   });
   return () => {
     unsubscribe();

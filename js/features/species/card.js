@@ -2,6 +2,7 @@ import { missingGreekName } from './greece-catalogue.js';
 import { readPersonalPhotos } from './personal-photos.js';
 import { fieldDescription } from './field-descriptions.js';
 import { approvedPhotograph } from './approved-photographs.js';
+import { registerSpeciesReference, informationCredit } from '../../ui/about.js';
 
 export function createSpeciesCard(item, onMap) {
   const card = document.createElement('article');
@@ -22,11 +23,7 @@ export function createSpeciesCard(item, onMap) {
     note.textContent = missingGreekName;
     card.append(note);
   }
-  if (item.note) {
-    const note = document.createElement('small');
-    note.textContent = item.note;
-    card.append(note);
-  }
+  registerSpeciesReference(item);
   const description = fieldDescription(item.name);
   let profile = null;
   if (description) {
@@ -34,13 +31,7 @@ export function createSpeciesCard(item, onMap) {
     profile.className = 'species-description';
     const text = document.createElement('p');
     text.textContent = description.text;
-    const source = document.createElement('a');
-    source.className = 'species-description-source';
-    source.href = description.source;
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    source.textContent = 'Πηγή χαρακτηριστικών';
-    profile.append(text, source);
+    profile.append(text);
     card.append(profile);
   }
   if (onMap) {
@@ -72,27 +63,13 @@ export function createSpeciesCard(item, onMap) {
   const photo = approvedPhotograph(item);
   if (!photo) return card;
   const image = document.createElement('img');
-  const credit = document.createElement('details');
-  const summary = document.createElement('summary');
-  const original = document.createElement('a');
-  const license = document.createElement('a');
+  const credit = informationCredit(item, photo);
   image.alt = photo.alt;
   if (photo.width && photo.height) { image.width = photo.width; image.height = photo.height; }
   image.loading = 'lazy';
   image.referrerPolicy = 'no-referrer';
   image.addEventListener('error', () => { image.remove(); credit.remove(); }, { once: true });
   image.src = photo.url;
-  summary.textContent = photo.sourceMatched ? 'Πηγή φωτογραφίας · αντιστοίχιση καταλόγου' : 'Πηγή φωτογραφίας';
-  original.href = photo.source.url;
-  original.textContent = photo.source.name.split(' · ')[0];
-  license.href = photo.licenseUrl;
-  license.textContent = photo.license;
-  credit.append(summary, photo.creator + ' · ', license, ' · ', original);
-  if (photo.sourceScientificName && photo.sourceScientificName !== item.name) {
-    const sourceName = document.createElement('small');
-    sourceName.textContent = 'Ονομασία στην πηγή: ' + photo.sourceScientificName;
-    credit.append(sourceName);
-  }
   card.prepend(image);
   card.insertBefore(credit, profile);
   return card;
