@@ -16,6 +16,7 @@ import { createTrailController } from './features/trails/trail-controller.js';
 import { createTrailElevationProvider } from './features/trails/trail-elevation.js';
 import { createTrailLayer } from './features/trails/trail-layer.js';
 import { renderTrailPanel } from './features/trails/trail-panel.js';
+import { createPublishedTrails, renderPublishedTrails } from './features/trails/published-trails.js';
 import { createRouteEditor } from './features/routes/route-editor.js';
 import { createRouteLayer } from './features/routes/route-layer.js';
 import { renderTrailsWorkspace } from './features/routes/trails-workspace.js';
@@ -71,6 +72,7 @@ function boot() {
     });
     const trails = createTrailController({ map, layer: trailLayer, loadTrails: createOverpassProvider() });
     const loadTrailElevation = createTrailElevationProvider();
+    const publishedTrails = createPublishedTrails({ leaflet, map, registry, ownsMapClick });
     registerWorkspaceLayers(registry, { trails, routeEditor, routeLayer, gpsLayer, measurements, places });
     const renderGis = createGisPanel(leaflet, map, async model => {
       if (routeEditor.state().metrics.count
@@ -81,7 +83,11 @@ function boot() {
       }
     }, ownsMapClick, registry, () => layers.privateView);
     const navigation = bindNavigation(species, panel => {
-      trailWorkspace = renderTrailsWorkspace(panel, body => renderTrailPanel(body, trails, loadTrailElevation),
+      trailWorkspace = renderTrailsWorkspace(panel, body => {
+        const disposePublished = renderPublishedTrails(body, publishedTrails);
+        const disposeOsm = renderTrailPanel(body, trails, loadTrailElevation);
+        return () => { disposePublished(); disposeOsm(); };
+      },
         routeEditor, routeLayer, loadTrailElevation);
       return () => {
         trailWorkspace.dispose();
@@ -98,3 +104,4 @@ function boot() {
 }
 
 boot();
+
