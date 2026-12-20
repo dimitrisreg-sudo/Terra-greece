@@ -703,11 +703,39 @@
 }
 
 
-/* Legend is shown only while the historical vegetation base is selected. */
-.vegetation-legend { margin: .35rem 0 .45rem 1.55rem; min-width: 0; font-size: .82rem; }
-.vegetation-legend summary { cursor: pointer; font-weight: 600; }
-.vegetation-legend small { display: block; margin: .35rem 0; line-height: 1.35; }
-.vegetation-legend ul { list-style: none; margin: .45rem 0 0; padding: 0; }
-.vegetation-legend li { display: flex; align-items: flex-start; gap: .38rem; margin: .3rem 0; overflow-wrap: anywhere; }
-.vegetation-swatch { display: inline-block; flex: 0 0 1.05rem; width: 1.05rem; height: .85rem; border: 1px solid #718071; margin-top: .13rem; }
-.vegetation-legend[hidden] { display: none; }
+/* Historical vegetation legend travels with the active map layer. */
+.vegetation-map-legend {
+  box-sizing: border-box;
+  width: min(17rem, 42vw);
+  background: var(--white, #fff);
+  color: var(--forest, #263728);
+  border: 1px solid var(--line, #bcc5bd);
+  border-radius: .5rem;
+  box-shadow: 0 2px 8px #0003;
+  font: .82rem/1.35 system-ui, sans-serif;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.leaflet-top .vegetation-map-legend { margin-top: 10px; }
+.leaflet-right .vegetation-map-legend { margin-right: calc(10px + env(safe-area-inset-right)); }
+.vegetation-map-legend summary {
+  cursor: pointer; font-weight: 700; padding: .65rem .7rem;
+  min-height: 36px; box-sizing: border-box;
+}
+.vegetation-map-legend:not([open]) { width: auto; }
+.vegetation-legend-content {
+  padding: .2rem .7rem .65rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(48vh, 360px);
+  max-height: min(48dvh, 360px);
+}
+.vegetation-legend-content small { display: block; opacity: .8; font-size: .73rem; }
+.vegetation-legend-content ul { list-style: none; margin: .45rem 0 0; padding: 0; }
+.vegetation-legend-content li { display: flex; align-items: flex-start; gap: .45rem; margin: .38rem 0; overflow-wrap: anywhere; }
+.vegetation-swatch { display: inline-block; flex: 0 0 1.15rem; width: 1.15rem; height: .9rem; border: 1px solid #718071; margin-top: .13rem; }
+@media (max-width: 799px) {
+  .vegetation-map-legend { width: min(14.5rem, calc(100vw - 76px)); }
+  .leaflet-top .vegetation-map-legend { margin-top: calc(60px + env(safe-area-inset-top)); }
+  .vegetation-legend-content { max-height: min(32vh, 250px); max-height: min(32dvh, 250px); }
+}

@@ -81,10 +81,23 @@ async function check(browser, width, height) {
       const sample=c.getContext('2d').getImageData(128,128,1,1).data;
       return sample[3]===255;
     })));
-    await manager.getByText('Υπόμνημα βλάστησης',{exact:true}).click();
-    assert.equal(await manager.locator('.vegetation-legend li').count(),10);
-    await manager.getByText('Υπόμνημα βλάστησης',{exact:true}).click();
+    const legend = page.locator('#map .vegetation-map-legend');
+    await el('closeSheet').click();
+    await legend.waitFor({state:'visible'});
+    assert.equal(await legend.getAttribute('open'), '');
+    assert.equal(await legend.locator('li').count(), 10);
+    assert.ok(await legend.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+    }), 'Legend fits inside viewport');
+    await legend.locator('summary').click();
+    assert.equal(await legend.getAttribute('open'), null);
+    await legend.locator('summary').click();
+    assert.equal(await legend.getAttribute('open'), '');
+    await sameView(saved);
+    await nav('btnLayers');
     await el('base-topo').check();
+    await legend.waitFor({state:'detached'});
     await sameView(saved);
     assert.deepEqual(await manager.locator('input[name=base]:checked').evaluateAll(nodes => nodes.map(node => node.value)), ['topo']);
     await el('geocheck').check();
@@ -131,6 +144,8 @@ async function check(browser, width, height) {
     assert.equal(await el('manager-route').isChecked(), true);
     assert.equal(await el('manager-places').count(), 0);
     assert.equal(await el('gisFiles').count(), 0);
+    await el('base-vegetation').check();
+    assert.equal(await legend.count(), 0);
     await el('base-osm').check();
     await el('geocheck').check();
     await el('geocheck-layer-status').getByText(/Αναστολή/).waitFor();

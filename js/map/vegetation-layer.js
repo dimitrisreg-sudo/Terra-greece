@@ -1,3 +1,4 @@
+import { createVegetationLegendControl } from './vegetation-legend.js';
 import { IMAGE_SIZE, VEGETATION_IMAGE, buildVegetationMesh, affineTransform } from './vegetation-georeferencing.js';
 let triangles;
 const intersects=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
@@ -47,6 +48,16 @@ export function createVegetationLayer(leaflet, options) {
     return imagePromise;
   }
   const Grid=leaflet.GridLayer.extend({
+    onAdd(map) {
+      leaflet.GridLayer.prototype.onAdd.call(this, map);
+      this._vegetationLegend = createVegetationLegendControl(leaflet);
+      this._vegetationLegend.addTo(map);
+    },
+    onRemove(map) {
+      this._vegetationLegend?.remove();
+      this._vegetationLegend = null;
+      leaflet.GridLayer.prototype.onRemove.call(this, map);
+    },
     createTile(coords,done) {
       const tile=document.createElement('canvas'),size=this.getTileSize().x;
       tile.width=size;tile.height=size;
