@@ -51,7 +51,14 @@ function openPhoto(trigger, preview, { title, blob }) {
   media.append(image);
   dialog.append(header, media);
   close.addEventListener('click', () => dialog.close());
-  // Native Escape/cancel also fires the close event.
+  // Handle Escape before the map's global navigation shortcut sees it.
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    dialog.close();
+  });
+  // Native cancel (e.g. platform back gestures) also fires the close event.
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
