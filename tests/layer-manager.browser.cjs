@@ -86,6 +86,18 @@ async function check(browser, width, height) {
     assert.equal((await panes())[1], 0);
     assert.equal(await manager.getByText(/Κελιά καταγραφών/).count(), 0);
     assert.equal(await manager.evaluate(node => node.scrollWidth === node.clientWidth), true);
+    await el('manager-published-trails').check();
+    await el('manager-published-trails-layer-status').getByText(/40 τμήματα/).waitFor();
+    assert.equal(await page.evaluate(() => {
+      let count = 0;
+      testMap.eachLayer(layer => { if (layer.options?.pane === 'published-trails' && layer.feature && layer.options.interactive) count++; });
+      return count;
+    }), 40);
+    await el('manager-published-trails').uncheck();
+    assert.equal(await page.evaluate(() => {
+      let count = 0; testMap.eachLayer(layer => { if (layer.options?.pane === 'published-trails' && layer.feature) count++; });
+      return count;
+    }), 0);
     await el('manager-trails').check();
     await el('manager-route').uncheck();
     await el('manager-places').uncheck();
@@ -103,7 +115,7 @@ async function check(browser, width, height) {
     await first.getByRole('button', { name: 'Πιο μπροστά' }).click();
     await rows.last().getByText(/regional\.geojson · EPSG/).waitFor();
     const stacking = await page.evaluate(() => {
-      const ids = ['atlas-basemap', 'atlas-geology', 'local-gis', 'hiking-trails', 'planned-route',
+      const ids = ['atlas-basemap', 'atlas-geology', 'local-gis', 'hiking-trails', 'published-trails', 'planned-route',
         'personal-places', 'measurements', 'gps-location'];
       let count = 0;
       let top;
@@ -115,7 +127,7 @@ async function check(browser, width, height) {
       });
       return { values: ids.map(id => Number(testMap.getPane(id).style.zIndex)), count, color: top.color, opacity: top.opacity };
     });
-    assert.deepEqual(stacking, { values: [200, 250, 410, 415, 425, 430, 445, 470], count: 1001, color: '#cc0000', opacity: .45 });
+    assert.deepEqual(stacking, { values: [200, 250, 410, 415, 416, 425, 430, 445, 470], count: 1001, color: '#cc0000', opacity: .45 });
     await rows.last().getByRole('checkbox').uncheck();
     await nav('btnTrails');
     assert.equal(await el('trailVisibility').isChecked(), true);

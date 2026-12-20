@@ -25,7 +25,7 @@ test('registry rejects conflicting identities and invalid groups and unsubscribe
 });
 
 test('pane ordering keeps remote tiles below independent local layers and controls', () => {
-  assert.deepEqual(Object.values(paneOrder), [200, 250, 410, 415, 425, 430, 445, 470]);
+  assert.deepEqual(Object.values(paneOrder), [200, 250, 410, 415, 416, 425, 430, 445, 470]);
   assert.ok(paneOrder['gps-location'] < 600);
 });
 
