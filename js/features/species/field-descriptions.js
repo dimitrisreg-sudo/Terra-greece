@@ -1,3 +1,4 @@
+import { coniferProfiles } from './conifer-profiles.js';
 import { fishProfiles } from './fish-profiles.js';
 // Original Greek field-identification summaries; one reference per taxon.
 export const fieldDescriptions = Object.freeze({
@@ -865,6 +866,7 @@ export const fieldDescriptions = Object.freeze({
 
 export function fieldDescription(name) {
   return Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name]
-    : Object.hasOwn(fishProfiles, name) ? fishProfiles[name] : null;
+    : Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
+    : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name] : null;
 }
 

@@ -1,3 +1,4 @@
+import { coniferProfiles } from './conifer-profiles.js';
 import { fishProfiles } from './fish-profiles.js';
 import { reviewedFauna } from './reviewed-fauna.js';
 import { normalizeName } from '../../services/gbif-taxonomy.js';
@@ -12,7 +13,8 @@ const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
 
 export function indexGreekSpecies(rows) {
   return rows.map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => {
-    const candidate = Object.hasOwn(fishProfiles, name) ? fishProfiles[name] : null;
+    const candidate = Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
+      : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name] : null;
     const profile = candidate?.speciesKey === String(key) ? candidate : null;
     const greekName = commonName || profile?.commonName || null;
     return {

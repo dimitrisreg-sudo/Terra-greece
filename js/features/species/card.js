@@ -29,9 +29,22 @@ export function createSpeciesCard(item, onMap) {
   if (description) {
     profile = document.createElement('div');
     profile.className = 'species-description';
-    const text = document.createElement('p');
-    text.textContent = description.text;
-    profile.append(text);
+    if (description.sections && description.speciesKey === String(item.key)) {
+      const characteristics = document.createElement('dl');
+      characteristics.className = 'conifer-characteristics';
+      for (const section of description.sections) {
+        const heading = document.createElement('dt');
+        heading.textContent = section.label;
+        const text = document.createElement('dd');
+        text.textContent = section.text;
+        characteristics.append(heading, text);
+      }
+      profile.append(characteristics);
+    } else {
+      const text = document.createElement('p');
+      text.textContent = description.text;
+      profile.append(text);
+    }
     card.append(profile);
   }
   if (onMap) {

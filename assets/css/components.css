@@ -614,6 +614,10 @@
 #speciesList { display: grid; gap: .45rem; }
 
 .species-description p { margin: .25rem 0; line-height: 1.45; }
+.conifer-characteristics { margin: .25rem 0; }
+.conifer-characteristics dt { font-weight: 650; margin: .6rem 0 .1rem; }
+.conifer-characteristics dt:first-child { margin-top: 0; }
+.conifer-characteristics dd { margin: 0; line-height: 1.5; }
 .species-description-source { font-size: .8rem; }
 
 .species-map-action { min-height: 44px; margin-top: .5rem; }

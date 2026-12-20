@@ -137,6 +137,21 @@ async function checkViewport(browser, width, height) {
     await plantSuggestion.click();
     await find('#taxonomyResult i').getByText('Quercus coccifera').waitFor();
 
+    await find('#speciesCategories input[value=conifers]').check();
+    await find('#taxonomyQuery').fill('ΡΟΜΠΟΛΟ');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Pinus heldreichii').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Pinus heldreichii').waitFor();
+    await find('#taxonomyResult img').waitFor();
+    assert.deepEqual(await find('#taxonomyResult .conifer-characteristics dt').allTextContents(),
+      ['Μορφολογία','Φύλλωμα','Κώνοι / σπέρματα','Εξάπλωση']);
+    assert.match(await find('#taxonomyResult .conifer-characteristics').innerText(),/Πίνδο/);
+    assert.equal(await find('#taxonomyResult .species-description a').count(),0);
+    await find('#taxonomyResult .photo-credit').click();
+    await find('#aboutSpeciesResults').getByRole('link',{name:'Χαρακτηριστικά'}).first().waitFor();
+    await find('#aboutSpeciesResults').getByRole('link',{name:/CC BY|CC0/}).first().waitFor();
+    await find('#closeSheet').click();
+
     await find('#speciesCategories summary').getByText('Μύκητες', { exact: true }).click();
     await find('#speciesCategories input[value=fungi]').check();
     await find('#taxonomyQuery').fill('ΒΑΣΙΛΟΜΑΝΙΤΑΡΟ');

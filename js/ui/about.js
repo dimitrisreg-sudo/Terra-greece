@@ -1,5 +1,6 @@
 import { ELEVATION_SOURCE, GEOLOGY_SOURCE, GBIF_SOURCE, FIELDS, SOIL_SOURCE, WRB_SOURCE, ERA5_SOURCE, KOPPEN_SOURCE, CORINE_SOURCE } from '../features/location/fields.js';
 import { fieldDescriptions } from '../features/species/field-descriptions.js';
+import { coniferProfiles } from '../features/species/conifer-profiles.js';
 import { fishProfiles } from '../features/species/fish-profiles.js';
 import { catalogueVersion } from '../features/species/greece-catalogue.js';
 import { reviewedFaunaSources } from '../features/species/reviewed-fauna.js';
@@ -154,7 +155,7 @@ export function informationCredit(item, photo) {
 }
 let photoData;
 async function allPhotoReferences(){
-  photoData ??= Promise.all(['photos.json','source-matched-photos.json','fish-photos.json'].map(async name=>{
+  photoData ??= Promise.all(['photos.json','source-matched-photos.json','fish-photos.json','conifer-photos.json'].map(async name=>{
     const response=await fetch(new URL('../../data/species/'+catalogueVersion+'/'+name,import.meta.url));
     if(!response.ok)throw new Error('Photo catalogue unavailable');
     return response.json();
@@ -181,16 +182,17 @@ function speciesReferences(parent, initial=''){
   let photos=[], token=0;
   function paint(){
     const term=input.value.trim().toLocaleLowerCase('el');
-    const names=new Set([...Object.keys(fieldDescriptions),...Object.keys(fishProfiles),...seenSpecies.keys(),...photos.map(p=>p.scientificName)].filter(Boolean));
-    const matches=[...names].filter(name=>name.toLowerCase().includes(term)||(seenSpecies.get(name)?.commonName||fishProfiles[name]?.commonName||'').toLocaleLowerCase('el').includes(term)).sort();
+    const names=new Set([...Object.keys(fieldDescriptions),...Object.keys(fishProfiles),...Object.keys(coniferProfiles),...seenSpecies.keys(),...photos.map(p=>p.scientificName)].filter(Boolean));
+    const matches=[...names].filter(name=>name.toLowerCase().includes(term)||(seenSpecies.get(name)?.commonName||fishProfiles[name]?.commonName||coniferProfiles[name]?.commonName||'').toLocaleLowerCase('el').includes(term)).sort();
     const shown=term?matches.slice(0,40):[...seenSpecies.keys()].slice(-15).reverse();
     results.replaceChildren();
     for(const name of shown){
-      const seen=seenSpecies.get(name), data=fieldDescriptions[name]||fishProfiles[name];
-      const heading=node('h4',[seen?.commonName||fishProfiles[name]?.commonName,name].filter(Boolean).join(' · '));
+      const seen=seenSpecies.get(name), data=fieldDescriptions[name]||fishProfiles[name]||coniferProfiles[name];
+      const heading=node('h4',[seen?.commonName||fishProfiles[name]?.commonName||coniferProfiles[name]?.commonName,name].filter(Boolean).join(' · '));
       const list=node('ul','','sources');
       if(data?.source){const li=node('li');li.append(link('Χαρακτηριστικά',data.source));list.append(li);}
-      if(fishProfiles[name]?.nameSource){const li=node('li');li.append(link('Ελληνική ονομασία',fishProfiles[name].nameSource));list.append(li);}
+      if(data?.nameSource){const li=node('li');li.append(link('Ελληνική ονομασία',data.nameSource));list.append(li);}
+      if(data?.rangeSource){const li=node('li');li.append(link('Εξάπλωση και ταξινομία',data.rangeSource));list.append(li);}
       if(seen?.note) list.append(node('li',seen.note));
       const seenUrl=seen?.photo?.source?.url;
       if(seen?.photo)appendPhoto(list,seen.photo);
@@ -233,6 +235,11 @@ export function renderAbout(content,{species}={}){
     GBIF_SOURCE,...catalogueSources,
     ...Object.entries(reviewedFaunaSources).map(([key,url])=>({label:({bird:'Ελληνική Ορνιθολογική Εταιρεία',herp:'Atlas of Amphibians and Reptiles of Greece',mammals:'WWF Ελλάς – Θηλαστικά',newt:'Amphibian Species of the World',mouflon:'Γεωπονικό Πανεπιστήμιο Αθηνών'})[key]||key,url})),
     {label:'FishBase',url:'https://www.fishbase.se/'},
+    {label:'The Gymnosperm Database',url:'https://www.conifers.org/',text:'Βοτανικά χαρακτηριστικά και φυσική εξάπλωση κωνοφόρων.'},
+    {label:'Plants of the World Online · Royal Botanic Gardens, Kew',url:'https://powo.science.kew.org/',text:'Ταξινομία και διάκριση αυτοφυών και εισαγόμενων ειδών.'},
+    {label:'Τα δάση της Ελλάδας',url:'https://greekforests.gr/images/assets/Forest_Book.pdf',text:'Δασικά είδη και εξάπλωση στην Ελλάδα.'},
+    {label:'NatureBank · ΕΜΠ',url:'https://filotis.itia.ntua.gr/species/',text:'Ελληνικές ονομασίες ειδών.'},
+    {label:'Εθνικός Κήπος',url:'https://green-athens.gr/',text:'Βοτανική περιγραφή και εξάπλωση στην Ελλάδα.'},
     {label:'Wikimedia Commons',url:'https://commons.wikimedia.org/'},
     {label:'iNaturalist',url:'https://www.inaturalist.org/'}
   ]);
