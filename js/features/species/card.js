@@ -1,6 +1,7 @@
 import { missingGreekName } from './greece-catalogue.js';
 import { readPersonalPhotos } from './personal-photos.js';
 import { fieldDescription } from './field-descriptions.js';
+import { photoTrigger } from './photo-viewer.js';
 import { approvedPhotograph } from './approved-photographs.js';
 import { registerSpeciesReference, informationCredit } from '../../ui/about.js';
 
@@ -66,10 +67,11 @@ export function createSpeciesCard(item, onMap) {
       const image = document.createElement('img');
       image.alt = 'Προσωπική φωτογραφία ' + item.name;
       const url = URL.createObjectURL(blob);
+      const trigger = photoTrigger(image, {title:name || item.name, blob});
       image.addEventListener('load', () => URL.revokeObjectURL(url), {once:true});
-      image.addEventListener('error', () => { URL.revokeObjectURL(url); image.remove(); }, {once:true});
+      image.addEventListener('error', () => { URL.revokeObjectURL(url); trigger.remove(); }, {once:true});
       image.src = url;
-      gallery.append(image);
+      gallery.append(trigger);
     }
     card.insertBefore(gallery, profile);
   }).catch(() => {});
@@ -81,9 +83,10 @@ export function createSpeciesCard(item, onMap) {
   if (photo.width && photo.height) { image.width = photo.width; image.height = photo.height; }
   image.loading = 'lazy';
   image.referrerPolicy = 'no-referrer';
-  image.addEventListener('error', () => { image.remove(); credit.remove(); }, { once: true });
+  const trigger = photoTrigger(image, {title:name || item.name});
+  image.addEventListener('error', () => { trigger.remove(); credit.remove(); }, { once: true });
   image.src = photo.url;
-  card.prepend(image);
+  card.prepend(trigger);
   card.insertBefore(credit, profile);
   return card;
 }
