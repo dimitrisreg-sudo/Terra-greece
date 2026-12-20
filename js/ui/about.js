@@ -220,11 +220,13 @@ export function renderAbout(content,{species}={}){
     {label:'Esri World Imagery · Esri, Maxar, Earthstar Geographics',url:'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9'},
     {label:'OpenStreetMap contributors',url:'https://www.openstreetmap.org/copyright',license:'ODbL 1.0'},
     {label:'OpenTopoMap',url:'https://opentopomap.org/'},GEOLOGY_SOURCE,
+    {label:'Χάρτης βλάστησης Ελλάδος – Γ. Μαυρομμάτης, 1978',url:'https://opendata.fdlmes.gr/en/dataset/chartis_vlastisis_tis_ellados_g_mavrommatis_1978',text:'Υπουργείο Γεωργίας / ΙΔΕ Αθηνών, 1:1.000.000. Ιστορικός χάρτης βλαστητικών σχηματισμών. Στο πρωτότυπο PDF δεν δηλώνεται ειδική άδεια αναδιανομής.'},
+    {label:'GeoGreece – Ελληνική βλάστηση',url:'https://www.geogreece.gr/vegit.php',text:'Η εμφανιζόμενη εικόνα φορτώνεται απευθείας από την αναπαραγωγή του χάρτη στη GeoGreece (η σελίδα επιτρέπει αντιγραφή με αναφορά). Γεωαναφορά με ενδεικτικά όρια, χωριστή προσαρμογή ενθέτων Δωδεκανήσων και Καστελλορίζου. Περιορισμένη ακρίβεια, όχι κατάλληλη για λεπτομερή επιτόπια ταυτοποίηση. Δεν παράγεται αυτόματη αναγνώριση ζώνης βλάστησης ανά σημείο από την εικόνα.'},
+    {label:'Natural Earth',url:'https://www.naturalearthdata.com/',text:'Ακτογραμμή 1:10m για τον ενδεικτικό έλεγχο της γεωαναφοράς.'},
     {label:'Leaflet',url:'https://leafletjs.com/'}
   ]);
   group(panel,'Ανάγλυφο και γεωλογία',[
-    ELEVATION_SOURCE,GEOLOGY_SOURCE,
-    {label:'Γ. Μαυρομμάτης, Υπουργείο Γεωργίας, 1978, 1:1.000.000',text:'Προβλεπόμενη πηγή βλαστητικών σχηματισμών. Εκκρεμεί η γεωαναφορά, επαλήθευση και άδεια αναδιανομής.'}
+    ELEVATION_SOURCE,GEOLOGY_SOURCE
   ]);
   group(panel,'Μονοπάτια και διαδρομές',[
     {label:'OpenStreetMap contributors – Geofabrik Greece',url:'https://download.geofabrik.de/europe/greece.html',text:'Εξαγωγή 20/12/2026 · 47.864 μεμονωμένα μονοπάτια, 1.409 καταχωρισμένες διαδρομές.',license:'https://www.openstreetmap.org/copyright'},
@@ -266,4 +268,5 @@ export function renderAbout(content,{species}={}){
   ]);
   content.append(panel);
 }
+
 

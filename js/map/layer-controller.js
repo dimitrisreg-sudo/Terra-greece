@@ -1,6 +1,7 @@
 import { createOccurrenceLayer } from './occurrence-layer.js';
 import { BASEMAPS, GEOLOGY_OVERLAY } from './layer-catalog.js';
 import { atlasPane } from './panes.js';
+import { createVegetationLayer } from './vegetation-layer.js';
 
 export function createLayerController(leaflet, map, registry) {
   const observations = createOccurrenceLayer(leaflet, map);
@@ -16,7 +17,10 @@ export function createLayerController(leaflet, map, registry) {
   function tiles(options, pane) {
     const { url, maxZoom, attribution, opacity } = options;
     // Keep the map's supported zoom range. Leaflet scales the last native tile above it.
-    const layer = leaflet.tileLayer(url, { pane, maxNativeZoom: maxZoom, maxZoom: 19, attribution, opacity: opacity ?? 1 });
+    const layerOptions = { pane, maxNativeZoom: maxZoom, maxZoom: 19, attribution, opacity: opacity ?? 1 };
+    const layer = options.kind === 'historical-vegetation'
+      ? createVegetationLayer(leaflet, layerOptions)
+      : leaflet.tileLayer(url, layerOptions);
     const entry = { layer, status: 'idle' };
     let failed = false;
     function status(value) {
@@ -90,3 +94,4 @@ export function createLayerController(leaflet, map, registry) {
     showObservations: observations.show,
   };
 }
+

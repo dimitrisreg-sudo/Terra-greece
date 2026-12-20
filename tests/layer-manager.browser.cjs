@@ -35,6 +35,9 @@ async function check(browser, width, height) {
       if (target.origin === new URL(url).origin) return route.fallback();
       remote.push(target);
       if (target.hostname === 'api.gbif.org') return route.fulfill({ json: target.pathname.endsWith('/parents') ? [{ key: 1 }] : { results: [species], endOfRecords: true } });
+      if (target.hostname === 'www.geogreece.gr' && target.pathname === '/images/vlastisi0.jpg') {
+        return route.fulfill({ contentType:'image/svg+xml', headers:{'access-control-allow-origin':'*'}, body:'<svg xmlns="http://www.w3.org/2000/svg" width="1757" height="2208"><rect width="1757" height="2208" fill="#9dbf70"/></svg>' });
+      }
       if (target.hostname === 'tiles.macrostrat.org') return route.fulfill({ status: 503, body: '' });
       return route.fulfill({ body: tile, contentType: 'image/png' });
     });
@@ -69,7 +72,18 @@ async function check(browser, width, height) {
     await nav('btnLayers');
     assert.deepEqual(await manager.getByRole('group').all().then(groups => Promise.all(groups.map(group => group.locator('legend').textContent()))),
       ['Υπόβαθρα', 'Φυσικό περιβάλλον', 'Μονοπάτια και διαδρομές', 'Προσωρινά εργαλεία']);
-    assert.equal(await manager.locator('input[name=base]').count(), 4);
+    assert.equal(await manager.locator('input[name=base]').count(), 5);
+    await el('base-vegetation').check();
+    await sameView(saved);
+    await el('base-vegetation-layer-status').getByText('Διαθέσιμο',{exact:true}).waitFor();
+    await page.locator('.vegetation-map-tile.leaflet-tile-loaded').first().waitFor();
+    assert.ok(await page.locator('.vegetation-map-tile.leaflet-tile-loaded').evaluateAll(nodes=>nodes.some(c=>{
+      const sample=c.getContext('2d').getImageData(128,128,1,1).data;
+      return sample[3]===255;
+    })));
+    await manager.getByText('Υπόμνημα βλάστησης',{exact:true}).click();
+    assert.equal(await manager.locator('.vegetation-legend li').count(),10);
+    await manager.getByText('Υπόμνημα βλάστησης',{exact:true}).click();
     await el('base-topo').check();
     await sameView(saved);
     assert.deepEqual(await manager.locator('input[name=base]:checked').evaluateAll(nodes => nodes.map(node => node.value)), ['topo']);
@@ -168,4 +182,5 @@ async function check(browser, width, height) {
   try { for (const [width, height] of viewports) await check(browser, width, height); }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
 

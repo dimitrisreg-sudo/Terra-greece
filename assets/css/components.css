@@ -701,3 +701,13 @@
   }
   .species-photo-viewer-header { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(.6rem, env(safe-area-inset-right)); }
 }
+
+
+/* Legend is shown only while the historical vegetation base is selected. */
+.vegetation-legend { margin: .35rem 0 .45rem 1.55rem; min-width: 0; font-size: .82rem; }
+.vegetation-legend summary { cursor: pointer; font-weight: 600; }
+.vegetation-legend small { display: block; margin: .35rem 0; line-height: 1.35; }
+.vegetation-legend ul { list-style: none; margin: .45rem 0 0; padding: 0; }
+.vegetation-legend li { display: flex; align-items: flex-start; gap: .38rem; margin: .3rem 0; overflow-wrap: anywhere; }
+.vegetation-swatch { display: inline-block; flex: 0 0 1.05rem; width: 1.05rem; height: .85rem; border: 1px solid #718071; margin-top: .13rem; }
+.vegetation-legend[hidden] { display: none; }

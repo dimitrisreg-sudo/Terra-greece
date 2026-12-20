@@ -19,6 +19,12 @@ export const BASEMAPS = {
     maxZoom: 17,
     attribution: '© OpenTopoMap, © OpenStreetMap',
   },
+  vegetation: {
+    name: 'Βλάστηση – Μαυρομμάτης (1978)',
+    kind: 'historical-vegetation',
+    maxZoom: 10,
+    attribution: 'Γ. Μαυρομμάτης · Υπ. Γεωργίας (1978) · <a href="https://www.geogreece.gr/vegit.php" target="_blank" rel="noopener noreferrer">GeoGreece</a>',
+  },
   geology: {
     name: 'Γεωλογικός χάρτης',
     url: GEOLOGY_TILES,
@@ -33,3 +39,4 @@ export const GEOLOGY_OVERLAY = {
   maxZoom: 18,
   attribution: '© Macrostrat',
 };
+
