@@ -82,60 +82,6 @@ const data = {
     "source": "https://www.conifers.org/pi/Abies_cephalonica.php",
     "rangeSource": "https://powo.science.kew.org/taxon/261486-1"
   },
-  "Cedrus atlantica": {
-    "speciesKey": "5284702",
-    "commonName": "Κέδρος του Άτλαντα",
-    "aliases": [
-      "Άτλαντας",
-      "Ατλαντικός κέδρος"
-    ],
-    "sections": [
-      {
-        "label": "Μορφολογία",
-        "text": "Δέντρο έως 40 m με ισχυρά κλαδιά, πλατιά κωνική και αργότερα ακανόνιστη κόμη. Φλοιός σκουρόγκριζος με ρωγμές."
-      },
-      {
-        "label": "Φύλλωμα",
-        "text": "Σκληρές, κοντές βελόνες 1,5–2,5 cm, σε πυκνές δέσμες στους βραχυκλάδους, πράσινες έως γλαυκές."
-      },
-      {
-        "label": "Κώνοι / σπέρματα",
-        "text": "Όρθιοι, ωοειδείς έως κυλινδρικοί κώνοι 5–8 cm· διαλύονται όταν ωριμάσουν, με πτερυγωτά σπέρματα."
-      },
-      {
-        "label": "Εξάπλωση",
-        "text": "Αυτοφυής στα ορεινά του Άτλαντα και του Ριφ στο Μαρόκο και την Αλγερία. Εισαγόμενο είδος στην Ελλάδα, που χρησιμοποιείται σε φυτεύσεις."
-      }
-    ],
-    "source": "https://www.conifers.org/pi/Cedrus_atlantica.php",
-    "rangeSource": "https://powo.science.kew.org/taxon/50881822-1"
-  },
-  "Cedrus deodara": {
-    "speciesKey": "5284698",
-    "commonName": "Κέδρος των Ιμαλαΐων",
-    "aliases": [
-      "Ιμαλαϊκός κέδρος"
-    ],
-    "sections": [
-      {
-        "label": "Μορφολογία",
-        "text": "Ψηλό δέντρο έως 50 m με κωνική κόμη και χαρακτηριστικά κρεμάμενη κορυφή και άκρες κλαδιών."
-      },
-      {
-        "label": "Φύλλωμα",
-        "text": "Μαλακότερες, γλαυκοπράσινες βελόνες 3–5 cm, συχνά σε πυκνές ροζέτες στους βραχυκλάδους."
-      },
-      {
-        "label": "Κώνοι / σπέρματα",
-        "text": "Όρθιοι βαρελοειδείς κώνοι 7–10 cm, αρχικά γλαυκοί, στη συνέχεια καστανέρυθροι· πτερυγωτά σπέρματα."
-      },
-      {
-        "label": "Εξάπλωση",
-        "text": "Αυτοφυής στα δυτικά Ιμαλάια και το Χίντου Κους. Στην Ελλάδα είναι ξενικό, καλλιεργούμενο κυρίως ως καλλωπιστικό."
-      }
-    ],
-    "source": "https://www.conifers.org/pi/Cedrus_deodara.php"
-  },
   "Cupressus sempervirens": {
     "speciesKey": "2684030",
     "commonName": "Κυπαρίσσι",
@@ -572,32 +518,6 @@ const data = {
     "source": "https://www.conifers.org/pi/Pinus_pinea.php",
     "rangeSource": "https://green-athens.gr/en/pinus-pinea/"
   },
-  "Pinus ponderosa": {
-    "speciesKey": "5285053",
-    "commonName": "Πεύκη ποντερόζα",
-    "aliases": [
-      "Πεύκη ponderosa"
-    ],
-    "sections": [
-      {
-        "label": "Μορφολογία",
-        "text": "Μεγάλο δέντρο, συχνά έως 50 m, με ευθύ κορμό. Ο ώριμος φλοιός σχηματίζει μεγάλες κιτρινοκάστανες πλάκες."
-      },
-      {
-        "label": "Φύλλωμα",
-        "text": "Μακριές βελόνες 13–25 cm, συνήθως ανά τρεις, σχετικά εύκαμπτες και αιχμηρές."
-      },
-      {
-        "label": "Κώνοι / σπέρματα",
-        "text": "Ξυλώδεις ωοειδείς κώνοι με χαρακτηριστική αιχμηρή προεξοχή στα λέπια· πτερυγωτά σπέρματα."
-      },
-      {
-        "label": "Εξάπλωση",
-        "text": "Αυτοφυής στη δυτική Βόρεια Αμερική. Ξενικό είδος στην Ελλάδα· οι καταγραφές δεν αντιστοιχούν σε φυσική ελληνική εξάπλωση."
-      }
-    ],
-    "source": "https://www.conifers.org/pi/Pinus_ponderosa.php"
-  },
   "Pinus sylvestris": {
     "speciesKey": "5285637",
     "commonName": "Δασική πεύκη",
@@ -623,33 +543,6 @@ const data = {
       }
     ],
     "source": "https://www.conifers.org/pi/Pinus_sylvestris.php"
-  },
-  "Pseudotsuga menziesii": {
-    "speciesKey": "2685796",
-    "commonName": "Ψευδοτσούγκα",
-    "aliases": [
-      "Έλατο Douglas",
-      "Ψευδοτσούγκα του Μένζις"
-    ],
-    "sections": [
-      {
-        "label": "Μορφολογία",
-        "text": "Πολύ ψηλό δέντρο (στη φυσική του περιοχή μπορεί να φθάσει περίπου 100 m) με ευθύ κορμό, κωνική κόμη και βαθιά αυλακωμένο φλοιό στα ώριμα δέντρα."
-      },
-      {
-        "label": "Φύλλωμα",
-        "text": "Μονήρεις, σχετικά μαλακές και επίπεδες βελόνες μήκους 1,5–3 cm, πράσινες έως γλαυκοπράσινες."
-      },
-      {
-        "label": "Κώνοι / σπέρματα",
-        "text": "Κρεμάμενοι κώνοι 4–10 cm, με χαρακτηριστικά τρίλοβα βράκτια που προεξέχουν ανάμεσα στα λέπια."
-      },
-      {
-        "label": "Εξάπλωση",
-        "text": "Αυτοφυής στη δυτική Βόρεια Αμερική. Στην Ελλάδα ξενικό είδος που χρησιμοποιείται σε φυτεύσεις."
-      }
-    ],
-    "source": "https://www.conifers.org/pi/Pseudotsuga_menziesii.php"
   },
   "Taxus baccata": {
     "speciesKey": "5284517",
@@ -679,3 +572,4 @@ const data = {
   }
 };
 export const coniferProfiles = Object.freeze(Object.fromEntries(Object.entries(data).map(([name, profile]) => [name, Object.freeze({...profile, text:profile.sections.map(section => section.text).join(' ')})])));
+

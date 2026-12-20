@@ -127,9 +127,12 @@ async function checkViewport(browser, width, height) {
     await find('#speciesCategories summary').getByText('Χλωρίδα', { exact: true }).click();
     await find('#speciesCategories input[value=flora]').check();
     await find('#loadSpecies').click();
-    await card('2878688').locator('i').getByText('Quercus robur').waitFor();
-    await card('2878688').locator('img').waitFor({ state: 'detached' });
-    await card('2878688').getByText('Δεν υπάρχει επαληθευμένη ελληνική ονομασία.').waitFor();
+    await find('#taxonomyQuery').fill('Quercus robur');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Quercus robur').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Quercus robur').waitFor();
+    await find('#taxonomyResult img').waitFor({ state: 'detached' });
+    assert.equal(await find('#taxonomyResult .species-description dl dt').count(),4);
     await find('#taxonomyQuery').fill('ΠΟΥΡΝΑΡΙ');
     const plantSuggestion = find('#taxonomyOptions [role=option]').first();
     await plantSuggestion.locator('i').getByText('Quercus coccifera').waitFor();
@@ -137,6 +140,17 @@ async function checkViewport(browser, width, height) {
     await plantSuggestion.click();
     await find('#taxonomyResult i').getByText('Quercus coccifera').waitFor();
 
+    await find('#speciesCategories input[value=broadleaf-trees]').check();
+    await find('#taxonomyQuery').fill('Fagus sylvatica');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Fagus sylvatica').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Fagus sylvatica').waitFor();
+    assert.deepEqual(await find('#taxonomyResult .conifer-characteristics dt').allTextContents(),
+      ['Μορφολογία','Φύλλωμα','Καρπός / σπέρματα','Εξάπλωση']);
+    await find('#taxonomyResult .species-photo-trigger').click();
+    await find('dialog.species-photo-viewer[open]').getByRole('img').waitFor();
+    await find('dialog.species-photo-viewer[open]').getByRole('button',{name:'Κλείσιμο φωτογραφίας'}).click();
+    await find('dialog.species-photo-viewer[open]').waitFor({state:'detached'});
     await find('#speciesCategories input[value=conifers]').check();
     await find('#taxonomyQuery').fill('ΡΟΜΠΟΛΟ');
     await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Pinus heldreichii').waitFor();
@@ -264,4 +278,5 @@ async function checkViewport(browser, width, height) {
   console.error(error);
   process.exitCode = 1;
 });
+
 

@@ -6,6 +6,8 @@ let fishPhotos = {};
 let fishLoad;
 let coniferPhotos = {};
 let coniferLoad;
+let broadleafPhotos = {};
+let broadleafLoad;
 
 function secureURL(value, hosts) {
   try {
@@ -60,11 +62,17 @@ export function loadSourceMatchedPhotographs() {
     if (!response.ok) throw new Error('Conifer photo catalogue HTTP ' + response.status);
     return response.json();
   }).then(data => { coniferPhotos = data; }).catch(() => { coniferLoad = undefined; });
-  return Promise.all([load, fishLoad, coniferLoad]);
+  const broadleafURL = new URL(`../../../data/species/${catalogueVersion}/broadleaf-photos.json`, import.meta.url);
+  broadleafLoad ??= fetch(broadleafURL).then(response => {
+    if (!response.ok) throw new Error('Broadleaf photo catalogue HTTP ' + response.status);
+    return response.json();
+  }).then(data => { broadleafPhotos = data; }).catch(() => { broadleafLoad = undefined; });
+  return Promise.all([load, fishLoad, coniferLoad, broadleafLoad]);
 }
 
 export function sourceMatchedPhotograph(item) {
   return sourceMatchedRecord(photos[item.key], item) ?? sourceMatchedRecord(fishPhotos[item.key], item)
-    ?? sourceMatchedRecord(coniferPhotos[item.key], item);
+    ?? sourceMatchedRecord(coniferPhotos[item.key], item) ?? sourceMatchedRecord(broadleafPhotos[item.key], item);
 }
+
 

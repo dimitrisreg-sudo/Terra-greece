@@ -9,9 +9,10 @@ import { indexGreekSpecies, searchGreekSpecies } from '../js/features/species/gr
 const data=name=>JSON.parse(readFileSync(new URL('../data/species/v2026-12-07/'+name+'.json',import.meta.url)));
 const conifers=indexGreekSpecies(data('flora')).filter(item=>item.lineage.includes(194));
 const photos=data('conifer-photos');
-test('all 25 conifers have exact-key Greek profiles, four characteristics, and distinct licensed photographs',()=>{
-  assert.equal(conifers.length,25);
+test('all 21 remaining conifers have exact-key Greek profiles, four characteristics, and distinct licensed photographs',()=>{
+  assert.equal(conifers.length,21);
   assert.equal(Object.keys(coniferProfiles).length,conifers.length);
+  for(const name of ['Cedrus atlantica','Cedrus deodara','Pinus ponderosa','Pseudotsuga menziesii']){assert.equal(searchGreekSpecies(indexGreekSpecies(data('flora')),null,name).length,0);assert.ok(!coniferProfiles[name]);}
   assert.equal(Object.keys(photos).length,conifers.length);
   const images=new Set();
   for(const item of conifers){
@@ -33,3 +34,4 @@ test('all 25 conifers have exact-key Greek profiles, four characteristics, and d
   assert.match(coniferProfiles['Pinus pinaster'].sections[3].text,/εισαγόμενο/);
   assert.match(coniferProfiles['Taxus baccata'].sections[2].text,/τοξικό/);
 });
+

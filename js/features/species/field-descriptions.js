@@ -1,3 +1,4 @@
+import { broadleafProfiles } from './broadleaf-profiles.js';
 import { coniferProfiles } from './conifer-profiles.js';
 import { fishProfiles } from './fish-profiles.js';
 // Original Greek field-identification summaries; one reference per taxon.
@@ -867,6 +868,7 @@ export const fieldDescriptions = Object.freeze({
 export function fieldDescription(name) {
   return Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name]
     : Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
-    : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name] : null;
+    : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name]
+    : Object.hasOwn(broadleafProfiles, name) ? broadleafProfiles[name] : null;
 }
 

@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { broadleafProfiles } from '../js/features/species/broadleaf-profiles.js';
+import { coniferProfiles } from '../js/features/species/conifer-profiles.js';
 import { catalogueGroups, catalogueVersion, indexGreekSpecies, inGreekCategory, searchGreekSpecies } from '../js/features/species/greece-catalogue.js';
 
 const root = new URL(`../data/species/${catalogueVersion}/`, import.meta.url);
@@ -18,7 +20,7 @@ test('versioned country shards are unique, sourced and exactly described by thei
     assert.equal(createHash('sha256').update(bytes).digest('hex'), info.sha256);
     assert.equal(bytes.length, info.bytes);
     const items = searchGreekSpecies(index, { taxonKey: kingdom });
-    assert.equal(items.length, info.species);
+    assert.equal(items.length, info.species - (group==='flora' ? 4 : 0));
     // The manifest describes immutable source bytes, not runtime enrichment.
     const raw = JSON.parse(bytes);
     assert.equal(raw.filter(row => row[2]).length, info.greekNames);
@@ -26,7 +28,8 @@ test('versioned country shards are unique, sourced and exactly described by thei
     for (const item of items) {
       if (originalNames.has(String(item.key))) assert.equal(item.commonName, originalNames.get(String(item.key)));
     }
-    assert.equal(items.filter(row => row.commonName).length, info.greekNames + (group === 'fauna' ? 152 : group === 'flora' ? 24 : 0));
+    const expectedNames=group==='flora' ? items.filter(item=>originalNames.has(String(item.key))||coniferProfiles[item.name]?.commonName||broadleafProfiles[item.name]?.commonName).length : info.greekNames+(group==='fauna'?152:0);
+    assert.equal(items.filter(row => row.commonName).length, expectedNames);
     assert.ok(items.length > 1000 && items.every(row => row.sources.length));
   }
   assert.equal(searchGreekSpecies(index, { taxonKey: 1 }, 'Ursus maritimus').length, 0);
@@ -45,3 +48,4 @@ test('both names, synonyms and recorded life forms respect scope and normalizati
   assert.ok(searchGreekSpecies(index, { taxonKey: 6, form: 'herbs' }).length > 100);
   assert.equal(searchGreekSpecies(index, { taxonKey: 6, form: 'herbs' }, 'Quercus robur').length, 0);
 });
+

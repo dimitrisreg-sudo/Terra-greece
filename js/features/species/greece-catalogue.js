@@ -1,3 +1,5 @@
+import { broadleafProfiles } from './broadleaf-profiles.js';
+import { reviewedFloraRows } from './reviewed-flora.js';
 import { coniferProfiles } from './conifer-profiles.js';
 import { fishProfiles } from './fish-profiles.js';
 import { reviewedFauna } from './reviewed-fauna.js';
@@ -12,9 +14,10 @@ const label = item => item.commonName || item.name;
 const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
 
 export function indexGreekSpecies(rows) {
-  return rows.map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => {
+  return reviewedFloraRows(rows).map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => {
     const candidate = Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
-      : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name] : null;
+      : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name]
+      : Object.hasOwn(broadleafProfiles, name) ? broadleafProfiles[name] : null;
     const profile = candidate?.speciesKey === String(key) ? candidate : null;
     const greekName = commonName || profile?.commonName || null;
     return {
@@ -52,4 +55,5 @@ export function searchGreekSpecies(index, category, query = '') {
   return index.filter(item => (!category || inGreekCategory(item, category))
     && (!term || item.terms.some(name => name.includes(term))));
 }
+
 

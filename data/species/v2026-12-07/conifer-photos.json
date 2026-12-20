@@ -45,52 +45,6 @@
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
   },
-  "5284702": {
-    "speciesKey": "5284702",
-    "scientificName": "Cedrus atlantica",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/C%C3%A8dre_du_Ch%C3%A9lia_10_%28Algeria%29.jpg/500px-C%C3%A8dre_du_Ch%C3%A9lia_10_%28Algeria%29.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/20/C%C3%A8dre_du_Ch%C3%A9lia_10_%28Algeria%29.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A8dre_du_Ch%C3%A9lia_10_(Algeria).jpg",
-    "creator": "Credits to Reda Kerbush / Wikimedia Commons",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q623489",
-      "scientificName": "Cedrus atlantica",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Cèdre du Chélia 10 (Algeria).jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
-  "5284698": {
-    "speciesKey": "5284698",
-    "scientificName": "Cedrus deodara",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Cedrus_deodara_Manali_2.jpg/500px-Cedrus_deodara_Manali_2.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Cedrus_deodara_Manali_2.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cedrus_deodara_Manali_2.jpg",
-    "creator": "Paul Evans from London, United Kingdom",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q146935",
-      "scientificName": "Cedrus deodara",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Cedrus deodara Manali 2.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
   "2684030": {
     "speciesKey": "2684030",
     "scientificName": "Cupressus sempervirens",
@@ -381,29 +335,6 @@
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
   },
-  "5285053": {
-    "speciesKey": "5285053",
-    "scientificName": "Pinus ponderosa",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Pinus_ponderosa_8144t.jpg/500px-Pinus_ponderosa_8144t.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Pinus_ponderosa_8144t.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinus_ponderosa_8144t.jpg",
-    "creator": "Walter Siegmund (talk)",
-    "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q460523",
-      "scientificName": "Pinus ponderosa",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Pinus ponderosa 8144t.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
   "5285637": {
     "speciesKey": "5285637",
     "scientificName": "Pinus sylvestris",
@@ -423,29 +354,6 @@
       ],
       "gbifIdMatches": true,
       "commonsFile": "File:Pinus sylvestris Glenmuick.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
-  "2685796": {
-    "speciesKey": "2685796",
-    "scientificName": "Pseudotsuga menziesii",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/DouglasFir_7491t.jpg/500px-DouglasFir_7491t.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/30/DouglasFir_7491t.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:DouglasFir_7491t.jpg",
-    "creator": "Walter Siegmund (talk)",
-    "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q156687",
-      "scientificName": "Pseudotsuga menziesii",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:DouglasFir 7491t.jpg"
     },
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
