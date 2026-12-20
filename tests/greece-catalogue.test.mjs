@@ -26,7 +26,7 @@ test('versioned country shards are unique, sourced and exactly described by thei
     for (const item of items) {
       if (originalNames.has(String(item.key))) assert.equal(item.commonName, originalNames.get(String(item.key)));
     }
-    assert.equal(items.filter(row => row.commonName).length, info.greekNames + (group === 'fauna' ? 152 : 0));
+    assert.equal(items.filter(row => row.commonName).length, info.greekNames + (group === 'fauna' ? 152 : group === 'flora' ? 24 : 0));
     assert.ok(items.length > 1000 && items.every(row => row.sources.length));
   }
   assert.equal(searchGreekSpecies(index, { taxonKey: 1 }, 'Ursus maritimus').length, 0);
