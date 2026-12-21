@@ -22,6 +22,9 @@ export const GBIF_TAXA = Object.freeze({
   Bryophyta: 35, Marchantiophyta: 9, Anthocerotophyta: 13, Ascomycota: 95,
 });
 
+// Exclude all three non-vascular land-plant divisions from the flora catalogue.
+export const excludedBryophyteTaxonKeys = Object.freeze([GBIF_TAXA.Bryophyta, GBIF_TAXA.Marchantiophyta, GBIF_TAXA.Anthocerotophyta]);
+
 const diurnalRaptors = ['Accipitriformes', 'Falconiformes'];
 const waterBirds = ['Anseriformes', 'Gaviiformes', 'Podicipediformes', 'Pelecaniformes', 'Suliformes',
   'Ciconiiformes', 'Phoenicopteriformes', 'Procellariiformes', 'Scolopacidae', 'Charadriidae',
@@ -45,10 +48,10 @@ function mapped(id, label, include, { exclude = [], note, children, selectLabel 
   };
 }
 
-function kingdom(id, label, selectLabel, taxon, children) {
+function kingdom(id, label, selectLabel, taxon, children, excludedTaxonKeys = []) {
   return {
     id, label, selectLabel, children, coverage: 'supported',
-    query: { taxonKey: String(GBIF_TAXA[taxon]) },
+    query: { taxonKey: String(GBIF_TAXA[taxon]), ...(excludedTaxonKeys.length ? { excludedTaxonKeys } : {}) },
   };
 }
 
@@ -60,7 +63,7 @@ function growthForm(id, label) {
   return {
     id, label, coverage: 'partial',
     note: 'Μόνο είδη με καταγεγραμμένη μορφή ανάπτυξης στο WCVP.',
-    query: { taxonKey: '6', form: id },
+    query: { taxonKey: '6', form: id, excludedTaxonKeys: excludedBryophyteTaxonKeys },
   };
 }
 
@@ -117,8 +120,7 @@ export const SPECIES_CATEGORIES = [
     mapped('ferns', 'Φτέρες', ['Polypodiopsida'], {
       exclude: ['Equisetales'], note: 'Χρησιμοποιείται η κλάση Polypodiopsida, με εξαίρεση τα ιππουριδοειδή (Equisetales).',
     }),
-    mapped('bryophytes', 'Βρυόφυτα', ['Bryophyta', 'Marchantiophyta', 'Anthocerotophyta']),
-  ]),
+  ], excludedBryophyteTaxonKeys),
   kingdom('fungi', 'Μύκητες', 'Όλοι οι μύκητες', 'Fungi', [
     awaiting('gilled-fungi', 'Ελασματοφόροι', 'Απαιτείται τεκμηρίωση της μορφής του καρποσώματος ανά είδος.'),
     awaiting('boletes', 'Βωλίτες', 'Η τάξη Boletales περιλαμβάνει διαφορετικές μορφές καρποσωμάτων.'),

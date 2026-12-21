@@ -128,6 +128,8 @@ async function checkViewport(browser, width, height) {
     assert.equal(await find('#taxonomyOptions [role=option]').count(), 0);
 
     await find('#speciesCategories summary').getByText('Χλωρίδα', { exact: true }).click();
+    assert.equal(await find('#speciesCategories input[value=bryophytes]').count(), 0);
+    assert.equal(await find('#speciesCategories').getByText('Βρυόφυτα', {exact:true}).count(), 0);
     await find('#speciesCategories input[value=flora]').check();
     await find('#loadSpecies').click();
     await find('#taxonomyQuery').fill('Quercus robur');

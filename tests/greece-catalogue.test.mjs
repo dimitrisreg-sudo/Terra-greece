@@ -49,3 +49,16 @@ test('both names, synonyms and recorded life forms respect scope and normalizati
   assert.equal(searchGreekSpecies(index, { taxonKey: 6, form: 'herbs' }, 'Quercus robur').length, 0);
 });
 
+
+
+test('all bryophyte divisions are excluded even from cross-group searches and life-form filters', () => {
+  const examples = [35, 9, 13].map((phylum, i) => [String(90000000 + i), 'Synthetic moss ' + i,
+    null, ['backbone'], [6, phylum], [], ['herbs']]);
+  const other = ['90000003', 'Synthetic vascular plant', null, ['backbone'], [6, 7707728], [], ['herbs']];
+  const filtered = indexGreekSpecies([...examples, other]);
+  assert.deepEqual(filtered.map(item => item.key), [other[0]]);
+  assert.equal(searchGreekSpecies(filtered, undefined, 'Synthetic moss').length, 0);
+  assert.equal(searchGreekSpecies(filtered, { taxonKey: 6 }).length, 1);
+  assert.equal(searchGreekSpecies(filtered, { taxonKey: 6, form: 'herbs' }).length, 1);
+  assert.ok(index.every(item => !item.lineage.some(key => [35, 9, 13].includes(key))));
+});
