@@ -10,6 +10,8 @@ let broadleafPhotos = {};
 let broadleafLoad;
 let fungiPhotos = {};
 let fungiLoad;
+let snakePhotos = {};
+let snakeLoad;
 
 function secureURL(value, hosts) {
   try {
@@ -79,11 +81,16 @@ export function loadSourceMatchedPhotographs() {
     if (!response.ok) throw new Error('Fungi photo catalogue HTTP ' + response.status);
     return response.json();
   }).then(data => { fungiPhotos = data; }).catch(() => { fungiLoad = undefined; });
-  return Promise.all([load, fishLoad, coniferLoad, broadleafLoad, fungiLoad]);
+  const snakeURL = new URL(`../../../data/species/${catalogueVersion}/snake-photos.json`, import.meta.url);
+  snakeLoad ??= fetch(snakeURL).then(response => {
+    if (!response.ok) throw new Error('Snake photo catalogue HTTP ' + response.status);
+    return response.json();
+  }).then(data => { snakePhotos = data; }).catch(() => { snakeLoad = undefined; });
+  return Promise.all([load, fishLoad, coniferLoad, broadleafLoad, fungiLoad, snakeLoad]);
 }
 
 export function sourceMatchedPhotograph(item) {
-  return sourceMatchedRecord(photos[item.key], item) ?? sourceMatchedRecord(fishPhotos[item.key], item)
+  return sourceMatchedRecord(snakePhotos[item.key], item) ?? sourceMatchedRecord(photos[item.key], item) ?? sourceMatchedRecord(fishPhotos[item.key], item)
     ?? sourceMatchedRecord(coniferPhotos[item.key], item) ?? sourceMatchedRecord(broadleafPhotos[item.key], item) ?? sourceMatchedRecord(fungiPhotos[item.key], item);
 }
 

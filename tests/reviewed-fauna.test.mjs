@@ -8,10 +8,13 @@ import { photoMatches, photoName } from '../js/features/species/personal-photos.
 const base = JSON.parse(readFileSync(new URL('../data/species/v2026-12-07/fauna.json',import.meta.url)));
 const rows = indexGreekSpecies(reviewedFauna(base));
 const find = name => rows.find(row=>row.name===name);
-test('reviewed fauna extends rather than removes or renumbers the baseline',()=>{
-  assert.equal(rows.length,base.length+20);
+test('reviewed fauna preserves baseline identities outside intentional snake checklist corrections',()=>{
+  assert.equal(rows.length,base.length+21);
   assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
-  for(const [key,name] of base) assert.equal(find(name).key,key);
+  for(const [key,name] of base) {
+    if (['Coronella girondica','Hemorrhois ravergieri','Macrovipera lebetinus','Malpolon monspessulanus'].includes(name)) assert.equal(find(name),undefined);
+    else assert.equal(find(name).key,key);
+  }
   assert.equal(find('Ursus arctos').commonName,'Καφέ αρκούδα');
   assert.ok(inGreekCategory(find('Ursus arctos'),{taxonKey:359}));
   assert.ok(inGreekCategory(find('Aegithalos caudatus'),{taxonKey:212}));

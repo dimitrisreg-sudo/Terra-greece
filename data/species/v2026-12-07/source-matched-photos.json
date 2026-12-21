@@ -341,29 +341,6 @@
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
   },
-  "2444308": {
-    "speciesKey": "2444308",
-    "scientificName": "Vipera ammodytes",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Vipera_ammodytes_070901_1.jpg/500px-Vipera_ammodytes_070901_1.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/82/Vipera_ammodytes_070901_1.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vipera_ammodytes_070901_1.jpg",
-    "creator": "BS Thurner Hof",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q583923",
-      "scientificName": "Vipera ammodytes",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Vipera ammodytes 070901 1.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
   "2447858": {
     "speciesKey": "2447858",
     "scientificName": "Mediodactylus kotschyi",
@@ -383,29 +360,6 @@
       ],
       "gbifIdMatches": true,
       "commonsFile": "File:Benny Trapp Mediodactylus kotschyi Peloponnes.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
-  "2458538": {
-    "speciesKey": "2458538",
-    "scientificName": "Zamenis longissimus",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Zamenis_longissimus.jpg/500px-Zamenis_longissimus.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Zamenis_longissimus.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zamenis_longissimus.jpg",
-    "creator": "FelixReimann",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q256791",
-      "scientificName": "Zamenis longissimus",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Zamenis longissimus.jpg"
     },
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
@@ -3242,29 +3196,6 @@
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
   },
-  "5223135": {
-    "speciesKey": "5223135",
-    "scientificName": "Platyceps najadum",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Benny_Trapp_Schlanknatter_Platyceps_najadum.JPG/500px-Benny_Trapp_Schlanknatter_Platyceps_najadum.JPG",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Benny_Trapp_Schlanknatter_Platyceps_najadum.JPG",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Benny_Trapp_Schlanknatter_Platyceps_najadum.JPG",
-    "creator": "Benny Trapp",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q901168",
-      "scientificName": "Platyceps najadum",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Benny Trapp Schlanknatter Platyceps najadum.JPG"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
   "5228199": {
     "speciesKey": "5228199",
     "scientificName": "Gallinula chloropus",
@@ -3702,52 +3633,6 @@
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
   },
-  "6161327": {
-    "speciesKey": "6161327",
-    "scientificName": "Natrix tessellata",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Dice_Snake_-_Natrix_Tessellata_with_a_Ocellated_Wrasse_-_Symphodus_Ocellatus_01.jpg/500px-Dice_Snake_-_Natrix_Tessellata_with_a_Ocellated_Wrasse_-_Symphodus_Ocellatus_01.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Dice_Snake_-_Natrix_Tessellata_with_a_Ocellated_Wrasse_-_Symphodus_Ocellatus_01.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dice_Snake_-_Natrix_Tessellata_with_a_Ocellated_Wrasse_-_Symphodus_Ocellatus_01.jpg",
-    "creator": "Jip Bosch",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q750237",
-      "scientificName": "Natrix tessellata",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Dice Snake - Natrix Tessellata with a Ocellated Wrasse - Symphodus Ocellatus 01.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
-  "6161347": {
-    "speciesKey": "6161347",
-    "scientificName": "Natrix natrix",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/2017.07.17.-17-Tiefer_See_oder_Grubensee-Storkow_%28Mark%29--Ringelnatter.jpg/500px-2017.07.17.-17-Tiefer_See_oder_Grubensee-Storkow_%28Mark%29--Ringelnatter.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f6/2017.07.17.-17-Tiefer_See_oder_Grubensee-Storkow_%28Mark%29--Ringelnatter.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017.07.17.-17-Tiefer_See_oder_Grubensee-Storkow_(Mark)--Ringelnatter.jpg",
-    "creator": "Andreas Eichler",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q170713",
-      "scientificName": "Natrix natrix",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:2017.07.17.-17-Tiefer See oder Grubensee-Storkow (Mark)--Ringelnatter.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
   "7745240": {
     "speciesKey": "7745240",
     "scientificName": "Lanius collurio",
@@ -4047,29 +3932,6 @@
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false
   },
-  "8796529": {
-    "speciesKey": "8796529",
-    "scientificName": "Malpolon monspessulanus",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Couleuvre_montpellier.jpg/500px-Couleuvre_montpellier.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Couleuvre_montpellier.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Couleuvre_montpellier.jpg",
-    "creator": "Hubert Laroche",
-    "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "wikidata": "Q1324701",
-      "scientificName": "Malpolon monspessulanus",
-      "wikidataProperties": [
-        "P225",
-        "P18"
-      ],
-      "gbifIdMatches": true,
-      "commonsFile": "File:Couleuvre montpellier.jpg"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
   "8909809": {
     "speciesKey": "8909809",
     "scientificName": "Emys orbicularis",
@@ -4113,28 +3975,6 @@
       "commonsFile": "File:PicoidesMinorBack.jpg",
       "sourceScientificName": "Dryobates minor",
       "matchMethod": "exact name and included GBIF key"
-    },
-    "reviewStatus": "source-matched",
-    "fungalReviewRequired": false
-  },
-  "9099408": {
-    "speciesKey": "9099408",
-    "scientificName": "Elaphe quatuorlineata",
-    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Elaphe_quatuorlineata.jpg/500px-Elaphe_quatuorlineata.jpg",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Elaphe_quatuorlineata.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elaphe_quatuorlineata.jpg",
-    "creator": "Carlo Catoni",
-    "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
-    "matchingEvidence": {
-      "provider": "Wikimedia Commons",
-      "scientificName": "Elaphe quatuorlineata",
-      "wikidata": "Q854499",
-      "wikidataProperties": [],
-      "gbifIdMatches": false,
-      "commonsFile": "File:Elaphe quatuorlineata.jpg",
-      "sourceScientificName": "Elaphe quatuorlineata",
-      "matchMethod": "direct Commons file page and description"
     },
     "reviewStatus": "source-matched",
     "fungalReviewRequired": false

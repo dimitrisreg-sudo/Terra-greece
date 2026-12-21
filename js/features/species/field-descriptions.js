@@ -1,3 +1,4 @@
+import { snakeProfiles } from './snake-profiles.js';
 import { broadleafProfiles } from './broadleaf-profiles.js';
 import { coniferProfiles } from './conifer-profiles.js';
 import { fishProfiles } from './fish-profiles.js';
@@ -315,10 +316,6 @@ export const fieldDescriptions = Object.freeze({
     "text": "Κομψός, κατάλευκος ερωδιός με λεπτό μαύρο ράμφος, μαύρα πόδια και έντονα κίτρινα δάχτυλα. Στην αναπαραγωγική περίοδο εμφανίζει μακριά διακοσμητικά φτερά στον αυχένα και τη ράχη.",
     "source": "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=130381"
   },
-  "Elaphe quatuorlineata": {
-    "text": "Μεγάλο, γεροδεμένο φίδι. Τα ενήλικα έχουν κιτρινοκάστανη ή γκριζοκάστανη ράχη με τέσσερις χαρακτηριστικές σκούρες επιμήκεις γραμμές. Τα νεαρά διαφέρουν, με μεγάλες σκούρες κηλίδες.",
-    "source": "https://www.herpetofauna.gr/species/elaphe-quatuorlineata/"
-  },
   "Emys orbicularis": {
     "text": "Νεροχελώνα με σκούρο, σχετικά οβάλ κέλυφος και πολυάριθμα μικρά κίτρινα στίγματα στον λαιμό, το κεφάλι και τα πόδια. Το καβούκι συχνά εμφανίζει κιτρινωπές γραμμές.",
     "source": "https://www.herpetofauna.gr/species/emys-orbicularis/"
@@ -475,10 +472,6 @@ export const fieldDescriptions = Object.freeze({
     "text": "Το αρσενικό είναι γυαλιστερά μαύρο με έντονα κόκκινα φρύδια, λευκή ζώνη στις φτερούγες και χαρακτηριστική ουρά σαν λύρα. Το θηλυκό έχει καφεκόκκινο, ραβδωτό φτέρωμα και λιγότερο έντονη διχαλωτή ουρά.",
     "source": "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/nsr_taxon.php?epi=207&id=130527"
   },
-  "Malpolon monspessulanus": {
-    "text": "Μεγάλο, λεπτό φίδι με έντονη υπερόφρυα προεξοχή, που δίνει χαρακτηριστική «αυστηρή» όψη. Τα ενήλικα είναι συχνά ελαιοκάστανα, ενώ τα νεαρά έχουν περισσότερες κηλίδες. Στην Ελλάδα το σύμπλεγμα έχει ταξινομικά αναθεωρηθεί.",
-    "source": "https://reptile-database.reptarium.cz/Malpolon/monspessulanus"
-  },
   "Mareca penelope": {
     "text": "Πάπια με κοντό ράμφος και στρογγυλό κεφάλι. Το αρσενικό έχει κοκκινοκάστανο κεφάλι με κρεμ μέτωπο, ροζ στήθος και γκριζωπό σώμα· το θηλυκό είναι καστανό με σχετικά κοντό γκριζωπό ράμφος.",
     "source": "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=130422"
@@ -534,14 +527,6 @@ export const fieldDescriptions = Object.freeze({
   "Mustela putorius": {
     "text": "Επίμηκες σαρκοφάγο με σκούρο καστανό τρίχωμα και πιο ανοιχτό υπόστρωμα. Το πρόσωπο συχνά έχει ανοιχτόχρωμες περιοχές γύρω από τα μάτια, το ρύγχος και τα αυτιά, που σχηματίζουν χαρακτηριστική μάσκα.",
     "source": "https://secem.es/mamiferos/atlas/mustela-putorius"
-  },
-  "Natrix natrix": {
-    "text": "Φίδι με γκριζοπράσινο ή καστανό σώμα, συχνά με σκούρες κηλίδες. Πολλά άτομα έχουν ανοιχτόχρωμες κηλίδες στον αυχένα σαν κολάρο, οι οποίες ενδέχεται να εξασθενούν με την ηλικία.",
-    "source": "https://www.herpetofauna.gr/species/natrix-natrix/"
-  },
-  "Natrix tessellata": {
-    "text": "Υδρόβιο φίδι με ελαιοκάστανο ή γκρι σώμα, συχνά με σκούρες τετράγωνες κηλίδες σε διάταξη σκακιέρας. Το κεφάλι είναι σχετικά στενό και το χαρακτηριστικό κολάρο του νερόφιδου συνήθως απουσιάζει.",
-    "source": "https://www.herpetofauna.gr/species/natrix-tessellata/"
   },
   "Neophron percnopterus": {
     "text": "Μικρότερος γύπας με λευκό φτέρωμα, μαύρα ερετικά φτερά, σφηνοειδή ουρά και κίτρινο γυμνό πρόσωπο. Τα νεαρά είναι κυρίως σκούρα καστανά και αποκτούν το λευκό φτέρωμα σταδιακά.",
@@ -662,10 +647,6 @@ export const fieldDescriptions = Object.freeze({
   "Platalea leucorodia": {
     "text": "Μεγάλο λευκό παρυδάτιο με μαύρα πόδια και χαρακτηριστικό μακρύ, επίπεδο ράμφος που πλαταίνει σαν κουτάλι. Στην αναπαραγωγική περίοδο τα ενήλικα αναπτύσσουν λοφίο και κιτρινωπή απόχρωση στον λαιμό.",
     "source": "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?id=130394"
-  },
-  "Platyceps najadum": {
-    "text": "Πολύ λεπτό και γρήγορο φίδι με μακριά ουρά, ελαιοκάστανη ή γκριζωπή ράχη και χαρακτηριστικές στρογγυλές σκούρες κηλίδες στα πλάγια του μπροστινού τμήματος του σώματος.",
-    "source": "https://reptile-database.reptarium.cz/Platyceps/najadum"
   },
   "Plegadis falcinellus": {
     "text": "Λεπτό παρυδάτιο πτηνό με μακριά πόδια και μακρύ ράμφος κυρτό προς τα κάτω. Τα ενήλικα έχουν βαθυκάστανο έως πορφυρό φτέρωμα με πράσινες και χάλκινες μεταλλικές ανταύγειες στις φτερούγες.",
@@ -847,10 +828,6 @@ export const fieldDescriptions = Object.freeze({
     "text": "Παρυδάτιο με μακριά λεπτή τούφα κεφαλιού, μεταλλική πράσινη ράχη και ασπρόμαυρο στήθος. Οι πλατιές στρογγυλεμένες φτερούγες και το εναλλασσόμενο ασπρόμαυρο σχέδιο είναι ευδιάκριτα στην πτήση.",
     "source": "https://birds-europe.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/taxon.php?epi=207&id=130597"
   },
-  "Vipera ammodytes": {
-    "text": "Στιβαρό φίδι με ευδιάκριτη κεράτινη προεξοχή στην άκρη του ρύγχους και σκούρο τεθλασμένο σχέδιο κατά μήκος της ράχης. Ο βασικός χρωματισμός ποικίλλει από γκρι έως καστανός. Είναι δηλητηριώδες· παρατηρείται μόνο από απόσταση.",
-    "source": "https://www.herpetofauna.gr/species/vipera-ammodytes/"
-  },
   "Vormela peregusna": {
     "text": "Μικρό σαρκοφάγο με εντυπωσιακή κιτρινοκάστανη ράχη γεμάτη σκούρες ακανόνιστες κηλίδες, μαύρη κοιλιά και αντίθετο ασπρόμαυρο σχέδιο στο πρόσωπο. Η ουρά έχει πλούσιο τρίχωμα.",
     "source": "https://animaldiversity.org/accounts/Vormela_peregusna/"
@@ -859,14 +836,11 @@ export const fieldDescriptions = Object.freeze({
     "text": "Κυνοειδές με λεπτό ρύγχος, μεγάλα τριγωνικά αυτιά, κοκκινοκάστανο τρίχωμα και μακριά φουντωτή ουρά, συχνά με λευκή άκρη. Τα πόδια και η πίσω πλευρά των αυτιών είναι συνήθως πιο σκουρόχρωμα.",
     "source": "https://www.animaldiversity.org/accounts/Vulpes_vulpes/"
   },
-  "Zamenis longissimus": {
-    "text": "Επιμήκες, λεπτό φίδι με αρκετά ομοιόμορφο ελαιοκάστανο ή σκούρο καστανό σώμα και ανοιχτόχρωμη κοιλιά. Τα νεαρά έχουν συχνά κιτρινωπές κηλίδες στον αυχένα.",
-    "source": "https://www.herpetofauna.gr/species/zamenis-longissimus/"
-  }
 });
 
 export function fieldDescription(name) {
-  return Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name]
+  return Object.hasOwn(snakeProfiles, name) ? snakeProfiles[name]
+    : Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name]
     : Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
     : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name]
     : Object.hasOwn(broadleafProfiles, name) ? broadleafProfiles[name] : null;

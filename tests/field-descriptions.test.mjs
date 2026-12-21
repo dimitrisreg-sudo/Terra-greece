@@ -5,10 +5,10 @@ import { fieldDescriptions, fieldDescription } from '../js/features/species/fiel
 import { reviewedFauna } from '../js/features/species/reviewed-fauna.js';
 import { indexGreekSpecies } from '../js/features/species/greece-catalogue.js';
 
-test('215 identification summaries resolve to named Greek catalogue taxa and cited HTTPS references', () => {
+test('208 identification summaries resolve to named Greek catalogue taxa and cited HTTPS references', () => {
   const base = JSON.parse(readFileSync(new URL('../data/species/v2026-12-07/fauna.json', import.meta.url)));
   const catalogue = new Map(indexGreekSpecies(reviewedFauna(base)).map(item => [item.name, item]));
-  assert.equal(Object.keys(fieldDescriptions).length, 215);
+  assert.equal(Object.keys(fieldDescriptions).length, 208);
   for (const [name, profile] of Object.entries(fieldDescriptions)) {
     assert.ok(catalogue.get(name)?.commonName, name);
     assert.ok(profile.text.length >= 100 && profile.text.length <= 400, name);

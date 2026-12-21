@@ -127,6 +127,16 @@ async function checkViewport(browser, width, height) {
     await find('#taxonomyStatus').getByText(/Δεν βρέθηκε/).waitFor();
     assert.equal(await find('#taxonomyOptions [role=option]').count(), 0);
 
+    await find('#taxonomyQuery').fill('Vipera graeca');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Vipera graeca').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Vipera graeca').waitFor();
+    assert.deepEqual(await find('#taxonomyResult .conifer-characteristics dt').allTextContents(),
+      ['Μορφολογία','Μέγεθος','Βιότοπος','Εξάπλωση στην Ελλάδα','Διατροφή','Δηλητήριο']);
+    await find('#taxonomyResult .species-photo-trigger').click();
+    await find('dialog.species-photo-viewer[open]').getByRole('img').waitFor();
+    await find('dialog.species-photo-viewer[open]').getByRole('button',{name:'Κλείσιμο φωτογραφίας'}).click();
+
     await find('#speciesCategories summary').getByText('Χλωρίδα', { exact: true }).click();
     assert.equal(await find('#speciesCategories input[value=bryophytes]').count(), 0);
     assert.equal(await find('#speciesCategories').getByText('Βρυόφυτα', {exact:true}).count(), 0);

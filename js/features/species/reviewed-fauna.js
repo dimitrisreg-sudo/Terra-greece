@@ -1,3 +1,4 @@
+import { reviewedSnakeRows } from './snake-profiles.js';
 // Individual factual names from Greek checklists; no photos, paths, or private collection metadata.
 export const reviewedFaunaSources = {
   "bird": "https://ornithologiki.gr/el/ta-poulia-ths-elladas/katalogos-ton-poulion-tis-elladas",
@@ -34,5 +35,5 @@ export function reviewedFauna(rows) {
     result.push(['gr-checklist:'+name.toLowerCase().replaceAll(' ','-'),name,common,
       ['reviewed-'+source],[1,44,...lineage],aliases,[],note || undefined]);
   }
-  return result;
+  return reviewedSnakeRows(result);
 }

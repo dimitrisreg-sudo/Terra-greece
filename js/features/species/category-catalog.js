@@ -96,7 +96,7 @@ export const SPECIES_CATEGORIES = [
     ] }),
     mapped('reptiles', 'Ερπετά', ['Squamata', 'Testudines', 'Crocodylia', 'Sphenodontia', ...snakes],
       { selectLabel: 'Όλα τα ερπετά', note: 'Ένωση επαληθευμένων κλάδων. Ορισμένες οικογένειες φιδιών συνδέονται απευθείας με τα Χορδωτά στο GBIF.', children: [
-        mapped('snakes', 'Φίδια', snakes, { note: 'Επιλεγμένες επαληθευμένες οικογένειες φιδιών.' }),
+        mapped('snakes', 'Φίδια', snakes),
         mapped('lizards', 'Σαύρες', lizards, { note: 'Επιλεγμένες οικογένειες σαυρών. Οι αμφίσβαινες μένουν εκτός.' }),
         mapped('turtles', 'Χελώνες', ['Testudines']),
       ] }),
