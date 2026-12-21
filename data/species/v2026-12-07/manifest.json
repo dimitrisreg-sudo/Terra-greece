@@ -113,6 +113,12 @@
       "license": "CC BY 4.0",
       "version": "2023-08-28",
       "scope": "taxonomy only"
+    },
+    "inat-gr-rg-2026-12-21": {
+      "url": "https://api.inaturalist.org/v1/observations/species_counts?place_id=7094&taxon_id=47170&quality_grade=research&per_page=200",
+      "version": "2026-12-21",
+      "scope": "Greece (iNaturalist place 7094), Research Grade; aggregated species counts only",
+      "title": "iNaturalist observations, aggregate species frequency; macrofungi selection"
     }
   },
   "files": {
@@ -142,5 +148,18 @@
     "crosswalk": "220812d02172ad9157b870ec166370885b308e4f96a2be21a743360b1f8c14f5",
     "aggregates": "2faabdcc3e858c170100fd9eedd974a28142328adff148747767d51ccb1a9264",
     "greekNames": "98027b42bce0973ef54b9937f786ad448f9b253932da6b5ef0cfe1b46f598784"
+  },
+  "selections": {
+    "macrofungi": {
+      "file": "macrofungi.json",
+      "species": 150,
+      "greekNames": 12,
+      "bytes": 102372,
+      "sha256": "7c4d729112509278620999c1042fd4e4220f95c5e8d4e3f15c3c800a9fde6efc",
+      "photos": 149,
+      "photoFile": "fungi-photos.json",
+      "photoSha256": "b207c90883860e8c0850e40e1ac953fb409c7e6ca09f15543579f47e41dc0250",
+      "method": "Highest research-grade Greek observation counts among exact accepted/synonym-mapped macrofungi, plus 22 designated priority taxa (not all below the cutoff); no lichens or microscopic fungi; no individual occurrence coordinates."
+    }
   }
 }

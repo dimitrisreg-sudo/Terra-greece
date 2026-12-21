@@ -137,7 +137,7 @@ export function registerSpeciesReference(item, photo) {
   if (!item?.name) return;
   const existing = seenSpecies.get(item.name);
   seenSpecies.set(item.name, { ...existing, name:item.name, commonName:item.commonName || existing?.commonName, photo:photo || existing?.photo,
-    note:item.note || existing?.note });
+    note:item.note || existing?.note, macrofungus:item.macrofungus || existing?.macrofungus });
 }
 export function registerTrailReference(item) {
   if(!item?.key) return;
@@ -156,7 +156,7 @@ export function informationCredit(item, photo) {
 }
 let photoData;
 async function allPhotoReferences(){
-  photoData ??= Promise.all(['photos.json','source-matched-photos.json','fish-photos.json','conifer-photos.json','broadleaf-photos.json'].map(async name=>{
+  photoData ??= Promise.all(['photos.json','source-matched-photos.json','fish-photos.json','conifer-photos.json','broadleaf-photos.json','fungi-photos.json'].map(async name=>{
     const response=await fetch(new URL('../../data/species/'+catalogueVersion+'/'+name,import.meta.url));
     if(!response.ok)throw new Error('Photo catalogue unavailable');
     return response.json();
@@ -196,6 +196,12 @@ function speciesReferences(parent, initial=''){
       if(data?.rangeSource){const li=node('li');li.append(link('Εξάπλωση και ταξινομία',data.rangeSource));list.append(li);}
       if(data?.regionalSource){const li=node('li');li.append(link('Εξάπλωση στην Ελλάδα',data.regionalSource));list.append(li);}
       if(seen?.note) list.append(node('li',seen.note));
+      if (seen?.macrofungus) {
+        const macro=seen.macrofungus;
+        for (const [label,url] of [['Καταγραφές στην Ελλάδα',macro.sourceUrl],['Ελληνική ονομασία',macro.nameSource],['Ταξινομική αντιστοίχιση',macro.nomenclatureSource],['Βιότοπος και εξάπλωση',macro.regionalSource],['Τοξικότητα',macro.riskSource]]) {
+          if(url) {const li=node('li');li.append(link(label,url));list.append(li);}
+        }
+      }
       const seenUrl=seen?.photo?.source?.url;
       if(seen?.photo)appendPhoto(list,seen.photo);
       for(const p of photos.filter(p=>p.scientificName===name&&p.sourceUrl!==seenUrl))appendPhoto(list,p);
@@ -237,6 +243,11 @@ export function renderAbout(content,{species}={}){
   if(seenTrails.size)group(panel,'Πηγές επιλεγμένων μονοπατιών',[...seenTrails.values()].reverse());
   group(panel,'Κατάλογος ειδών Ελλάδας',[
     GBIF_SOURCE,...catalogueSources,
+    {label:'Επιλογή 150 μακρομυκήτων της Ελλάδας · iNaturalist',url:'https://www.inaturalist.org/observations?place_id=7094&taxon_id=47170&quality_grade=research&view=species',text:'Συγκεντρωτικά δεδομένα Research Grade στις 21/12/2026. Φθίνουσα συχνότητα καταγραφών, με επιλεγμένες εξαιρέσεις για σημαντικά δηλητηριώδη είδη και υποεκπροσωπούμενες μορφές. Εξαιρούνται λειχήνες και μικροσκοπικοί μύκητες. Οι αριθμοί δεν είναι μετρήσεις αφθονίας ή απόδειξη σημερινής εξάπλωσης. Τα ονόματα αντιστοιχίστηκαν στο GBIF Backbone.'},
+    {label:'Australian National Botanic Gardens · μορφές καρποσωμάτων μυκήτων',url:'https://anbg.gov.au/fungi/types-of-fungi.html',text:'Μορφολογικές ομάδες για πρακτική περιήγηση, όχι ταξινομικές βαθμίδες ούτε κλειδί ταυτοποίησης.'},
+    {label:'Agricultural University of Athens Mycological Collections',url:'https://doi.org/10.15468/fqkbkf',text:'Συλλογή μακρομυκήτων Ελλάδας για περαιτέρω διασταύρωση.'},
+    {label:'Μανιταρόφιλοι Ελλάδας · ευρετήριο',url:'https://www.mycohellas.gr/mch/viewindex.asp',text:'Ελληνικό ευρετήριο, συμπληρωματική αναφορά.'},
+    {label:'National Poisons Centre · Wild mushrooms',url:'https://poisons.co.nz/articles-and-info/seasonal-poisonings/view/poisonous-mushrooms-in-new-zealand/',text:'Η ομοιότητα ειδών μπορεί να οδηγήσει σε σοβαρή δηλητηρίαση. Οι καρτέλες δεν πιστοποιούν την καταλληλότητα για κατανάλωση.'},
     ...Object.entries(reviewedFaunaSources).map(([key,url])=>({label:({bird:'Ελληνική Ορνιθολογική Εταιρεία',herp:'Atlas of Amphibians and Reptiles of Greece',mammals:'WWF Ελλάς – Θηλαστικά',newt:'Amphibian Species of the World',mouflon:'Γεωπονικό Πανεπιστήμιο Αθηνών'})[key]||key,url})),
     {label:'FishBase',url:'https://www.fishbase.se/'},
     {label:'World Checklist of Vascular Plants (WCVP), v16',url:'https://sftp.kew.org/pub/data-repositories/WCVP/',text:'Έλεγχος αυτοφυών πλατύφυλλων σε Ελλάδα, Κρήτη και ανατολικό Αιγαίο. Αμφίβολες και εισαγόμενες εγγραφές δεν περιλαμβάνονται στην κατηγορία πλατύφυλλων δέντρων.'},

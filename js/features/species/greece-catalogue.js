@@ -14,25 +14,27 @@ const label = item => item.commonName || item.name;
 const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
 
 export function indexGreekSpecies(rows) {
-  return reviewedFloraRows(rows).map(([key, name, commonName, sources, lineage, synonyms, forms, note]) => {
+  return reviewedFloraRows(rows).map(([key, name, commonName, sources, lineage, synonyms, forms, note, macrofungus]) => {
     const candidate = Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
       : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name]
       : Object.hasOwn(broadleafProfiles, name) ? broadleafProfiles[name] : null;
     const profile = candidate?.speciesKey === String(key) ? candidate : null;
     const greekName = commonName || profile?.commonName || null;
     return {
-      key, name, commonName: greekName, sources, lineage, synonyms, forms, note,
+      key, name, commonName: greekName, sources, lineage, synonyms, forms, note, macrofungus,
       terms: [name, greekName, ...synonyms, ...(profile?.aliases ?? [])].filter(Boolean).map(normalizeName),
       curated: sources.some(source => curated.has(source)),
     };
-  }).sort((a, b) => Number(b.curated) - Number(a.curated)
+  }).sort((a, b) => (a.macrofungus && b.macrofungus ? b.macrofungus.recordCount - a.macrofungus.recordCount : Number(b.curated) - Number(a.curated))
     || alphabetical.compare(label(a), label(b)) || alphabetical.compare(a.name, b.name));
 }
 
 export function loadGreekSpecies(group) {
   if (!catalogueGroups.includes(group)) throw new TypeError('Unknown Greek catalogue group');
   if (!loads.has(group)) {
-    const url = new URL(`../../../data/species/${catalogueVersion}/${group}.json`, import.meta.url);
+    // Keep the original country snapshot intact, but serve only the reviewed 150 macrofungi.
+    const file = group === 'fungi' ? 'macrofungi' : group;
+    const url = new URL(`../../../data/species/${catalogueVersion}/${file}.json`, import.meta.url);
     loads.set(group, fetch(url)
       .then(response => {
         if (!response.ok) throw new Error('Species catalogue HTTP ' + response.status);

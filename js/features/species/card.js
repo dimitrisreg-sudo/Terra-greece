@@ -1,4 +1,5 @@
 import { missingGreekName } from './greece-catalogue.js';
+import { fungalGroups } from './fungal-groups.js';
 import { readPersonalPhotos } from './personal-photos.js';
 import { fieldDescription } from './field-descriptions.js';
 import { photoTrigger } from './photo-viewer.js';
@@ -27,7 +28,31 @@ export function createSpeciesCard(item, onMap) {
   registerSpeciesReference(item);
   const description = fieldDescription(item.name);
   let profile = null;
-  if (description) {
+  const macro = item.macrofungus;
+  const form = macro && fungalGroups[macro.form];
+  if (form) {
+    profile = document.createElement('div');
+    profile.className = 'species-description';
+    const characteristics = document.createElement('dl');
+    characteristics.className = 'conifer-characteristics';
+    const entries = [
+      ['Μορφολογική ομάδα', form.label],
+      ['Χαρακτηριστικά ομάδας', form.text],
+      ['Καταγραφές στην Ελλάδα', String(macro.recordCount) + ' · 21/12/2026'],
+      ...(macro.habitat ? [['Βιότοπος', macro.habitat]] : []),
+    ];
+    for (const [label, value] of entries) {
+      const dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = label; dd.textContent = value; characteristics.append(dt,dd);
+    }
+    const caution = document.createElement('p');
+    caution.className = 'notice warning';
+    caution.textContent = macro.riskSource
+      ? 'Τεκμηριωμένος κίνδυνος δηλητηρίασης. Μην χρησιμοποιείς την εφαρμογή για αναγνώριση προς κατανάλωση.'
+      : 'Η καρτέλα δεν πιστοποιεί την ταυτότητα ή την καταλληλότητα για κατανάλωση.';
+    profile.append(characteristics,caution);
+    card.append(profile);
+  } else if (description) {
     profile = document.createElement('div');
     profile.className = 'species-description';
     if (description.sections && description.speciesKey === String(item.key)) {

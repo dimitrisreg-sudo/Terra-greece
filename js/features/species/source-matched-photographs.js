@@ -8,6 +8,8 @@ let coniferPhotos = {};
 let coniferLoad;
 let broadleafPhotos = {};
 let broadleafLoad;
+let fungiPhotos = {};
+let fungiLoad;
 
 function secureURL(value, hosts) {
   try {
@@ -28,7 +30,12 @@ export function sourceMatchedRecord(record, item) {
   const inat = evidence.provider === 'iNaturalist'
     && Number.isSafeInteger(evidence.taxonId) && evidence.taxonId > 0
     && Number.isSafeInteger(evidence.photoId) && evidence.photoId > 0
-    && evidence.matchMethod === 'exact active species taxon photo'
+    && (evidence.matchMethod === 'exact active species taxon photo'
+      || (evidence.matchMethod === 'research-grade observation exact species'
+        && evidence.qualityGrade === 'research'
+        && Number.isSafeInteger(evidence.observationId) && evidence.observationId > 0
+        && secureURL(evidence.observationUrl, ['www.inaturalist.org'])
+        && new URL(evidence.observationUrl).pathname === '/observations/' + evidence.observationId))
     && secureURL(record.thumbnailUrl, ['inaturalist-open-data.s3.amazonaws.com'])
     && secureURL(record.sourceUrl, ['www.inaturalist.org'])
     && new URL(record.thumbnailUrl).pathname.startsWith('/photos/' + evidence.photoId + '/')
@@ -67,12 +74,17 @@ export function loadSourceMatchedPhotographs() {
     if (!response.ok) throw new Error('Broadleaf photo catalogue HTTP ' + response.status);
     return response.json();
   }).then(data => { broadleafPhotos = data; }).catch(() => { broadleafLoad = undefined; });
-  return Promise.all([load, fishLoad, coniferLoad, broadleafLoad]);
+  const fungiURL = new URL(`../../../data/species/${catalogueVersion}/fungi-photos.json`, import.meta.url);
+  fungiLoad ??= fetch(fungiURL).then(response => {
+    if (!response.ok) throw new Error('Fungi photo catalogue HTTP ' + response.status);
+    return response.json();
+  }).then(data => { fungiPhotos = data; }).catch(() => { fungiLoad = undefined; });
+  return Promise.all([load, fishLoad, coniferLoad, broadleafLoad, fungiLoad]);
 }
 
 export function sourceMatchedPhotograph(item) {
   return sourceMatchedRecord(photos[item.key], item) ?? sourceMatchedRecord(fishPhotos[item.key], item)
-    ?? sourceMatchedRecord(coniferPhotos[item.key], item) ?? sourceMatchedRecord(broadleafPhotos[item.key], item);
+    ?? sourceMatchedRecord(coniferPhotos[item.key], item) ?? sourceMatchedRecord(broadleafPhotos[item.key], item) ?? sourceMatchedRecord(fungiPhotos[item.key], item);
 }
 
 

@@ -1,3 +1,5 @@
+import { fungalGroups } from './fungal-groups.js';
+
 // Names and keys are accepted GBIF Backbone taxa. The categories below are a separate classification.
 export const GBIF_TAXA = Object.freeze({
   Animalia: 1, Plantae: 6, Fungi: 5,
@@ -53,10 +55,6 @@ function kingdom(id, label, selectLabel, taxon, children, excludedTaxonKeys = []
     id, label, selectLabel, children, coverage: 'supported',
     query: { taxonKey: String(GBIF_TAXA[taxon]), ...(excludedTaxonKeys.length ? { excludedTaxonKeys } : {}) },
   };
-}
-
-function awaiting(id, label, note) {
-  return { id, label, note, coverage: 'awaiting' };
 }
 
 function growthForm(id, label) {
@@ -121,13 +119,11 @@ export const SPECIES_CATEGORIES = [
       exclude: ['Equisetales'], note: 'Χρησιμοποιείται η κλάση Polypodiopsida, με εξαίρεση τα ιππουριδοειδή (Equisetales).',
     }),
   ], excludedBryophyteTaxonKeys),
-  kingdom('fungi', 'Μύκητες', 'Όλοι οι μύκητες', 'Fungi', [
-    awaiting('gilled-fungi', 'Ελασματοφόροι', 'Απαιτείται τεκμηρίωση της μορφής του καρποσώματος ανά είδος.'),
-    awaiting('boletes', 'Βωλίτες', 'Η τάξη Boletales περιλαμβάνει διαφορετικές μορφές καρποσωμάτων.'),
-    awaiting('polypores', 'Πολύποροι', 'Η μορφή πολύπορου απαντά σε πολλούς ταξινομικούς κλάδους.'),
-    mapped('ascomycetes', 'Ασκομύκητες', ['Ascomycota']),
-    awaiting('other-fungi', 'Λοιποί μύκητες', 'Εκκρεμεί ο ορισμός των ομάδων που θα εξαιρεθούν.'),
-  ]),
+  kingdom('fungi', 'Μύκητες', 'Όλα τα 150 επιλεγμένα είδη', 'Fungi',
+    Object.entries(fungalGroups).map(([id, group]) => ({
+      id, label: group.label, coverage: 'supported',
+      query: {taxonKey: String(GBIF_TAXA.Fungi), form: id},
+    }))),
 ];
 
 export function kingdomCategory(taxonKey) {

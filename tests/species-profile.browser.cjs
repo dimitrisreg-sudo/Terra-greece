@@ -82,7 +82,7 @@ async function checkViewport(browser, width, height) {
     await find('#speciesList article').first().waitFor();
     assert.equal(await find('#speciesList article').count(), 24);
     assert.ok(catalogueFiles.some(file => file.endsWith('/fauna.json')));
-    assert.ok(catalogueFiles.every(file => !/flora|fungi/.test(file)));
+    assert.ok(catalogueFiles.every(file => !/\/(?:flora|fungi|macrofungi)\.json(?:\?|$)/.test(file)));
     await find('#loadMoreSpecies').click();
     assert.equal(await find('#speciesList article').count(), 48);
     const card = key => find('#speciesList [data-species-key="' + key + '"]');
@@ -186,6 +186,13 @@ async function checkViewport(browser, width, height) {
 
     await find('#speciesCategories summary').getByText('Μύκητες', { exact: true }).click();
     await find('#speciesCategories input[value=fungi]').check();
+    assert.equal(await find('#speciesCategories input[value=boletes]').count(), 1);
+    await find('#loadSpecies').click();
+    await find('#speciesStatus').getByText(/από 150 είδη/).waitFor();
+    assert.equal(await find('#speciesList article').count(),24);
+    await find('#speciesCategories input[value=boletes]').check();
+    await find('#loadSpecies').click();
+    await find('#speciesStatus').getByText(/από 12 είδη/).waitFor();
     await find('#taxonomyQuery').fill('ΒΑΣΙΛΟΜΑΝΙΤΑΡΟ');
     await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Boletus edulis').waitFor();
     await find('#taxonomyOptions [role=option]').first().click();
@@ -193,7 +200,9 @@ async function checkViewport(browser, width, height) {
     await fungi.locator('i').getByText('Boletus edulis').waitFor();
     await fungi.getByText('Βασιλομανίταρο', { exact: true }).waitFor();
     await fungi.locator('img').waitFor();
-    assert.equal(await fungi.locator('.species-description').count(), 0);
+    await fungi.getByText('Βωλίτες',{exact:true}).waitFor();
+    await fungi.getByText('Καταγραφές στην Ελλάδα',{exact:true}).waitFor();
+    assert.match(await fungi.locator('.species-description').innerText(),/κατανάλωση/);
     await find('#speciesAllGroups').check();
     await find('#taxonomyQuery').fill('Pica pica');
     await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Pica pica').waitFor();
