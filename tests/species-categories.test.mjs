@@ -16,7 +16,10 @@ test('Greek category catalog has three compatible roots, distinct ids and verifi
   const all = flatten(SPECIES_CATEGORIES);
   const keys = new Set(Object.values(GBIF_TAXA));
   assert.deepEqual(SPECIES_CATEGORIES.map(root => root.label), ['Πανίδα', 'Χλωρίδα', 'Μύκητες']);
-  assert.equal(all.length, 38);
+  assert.equal(all.length, 37);
+  assert.equal(categories.insects, undefined);
+  assert.deepEqual(categories.fauna.query.excludedTaxonKeys, [GBIF_TAXA.Insecta]);
+  assert.ok(categories['other-invertebrates'].query.excludedTaxonKeys.includes(GBIF_TAXA.Insecta));
   assert.equal(categories.bryophytes, undefined);
   const excluded = [GBIF_TAXA.Bryophyta, GBIF_TAXA.Marchantiophyta, GBIF_TAXA.Anthocerotophyta];
   for (const id of ['flora', 'broadleaf-trees', 'shrubs', 'herbs']) {

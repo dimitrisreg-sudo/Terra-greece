@@ -1,3 +1,4 @@
+import { excludedInsectTaxonKeys } from './category-catalog.js';
 import { invertebrateProfiles } from './invertebrate-profiles.js';
 import { broadleafProfiles } from './broadleaf-profiles.js';
 import { reviewedFloraRows } from './reviewed-flora.js';
@@ -15,7 +16,10 @@ const label = item => item.commonName || item.name;
 const curated = new Set(['eoe', 'wcvp', 'kew', 'griis']);
 
 export function indexGreekSpecies(rows) {
-  return reviewedFloraRows(rows).map(([key, name, commonName, sources, lineage, synonyms, forms, note, macrofungus]) => {
+  // Retain the immutable snapshot for future use, but exclude insects from every catalogue search.
+  return reviewedFloraRows(rows)
+    .filter(row => !row[4]?.some(key => excludedInsectTaxonKeys.includes(Number(key))))
+    .map(([key, name, commonName, sources, lineage, synonyms, forms, note, macrofungus]) => {
     const candidate = Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
       : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name]
       : Object.hasOwn(broadleafProfiles, name) ? broadleafProfiles[name] : null;

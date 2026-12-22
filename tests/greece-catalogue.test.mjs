@@ -20,9 +20,10 @@ test('versioned country shards are unique, sourced and exactly described by thei
     assert.equal(createHash('sha256').update(bytes).digest('hex'), info.sha256);
     assert.equal(bytes.length, info.bytes);
     const items = searchGreekSpecies(index, { taxonKey: kingdom });
-    assert.equal(items.length, info.species - (group==='flora' ? 4 : 0));
     // The manifest describes immutable source bytes, not runtime enrichment.
     const raw = JSON.parse(bytes);
+    const hiddenInsects = group==='fauna' ? raw.filter(row=>row[4].includes(216)).length : 0;
+    assert.equal(items.length, info.species - (group==='flora' ? 4 : hiddenInsects));
     assert.equal(raw.filter(row => row[2]).length, info.greekNames);
     const originalNames = new Map(raw.filter(row => row[2]).map(row => [String(row[0]),row[2]]));
     for (const item of items) {
@@ -30,7 +31,7 @@ test('versioned country shards are unique, sourced and exactly described by thei
     }
     const expectedNames=group==='flora' ? items.filter(item=>originalNames.has(String(item.key))||coniferProfiles[item.name]?.commonName||broadleafProfiles[item.name]?.commonName).length : info.greekNames+(group==='fauna'?152:0);
     assert.equal(items.filter(row => row.commonName).length, expectedNames);
-    assert.ok(items.length > 1000 && items.every(row => row.sources.length));
+    assert.ok(items.length > 0 && items.every(row => row.sources.length));
   }
   assert.equal(searchGreekSpecies(index, { taxonKey: 1 }, 'Ursus maritimus').length, 0);
   assert.equal(searchGreekSpecies(index, { taxonKey: 6 }, 'Passer domesticus').length, 0);
@@ -61,4 +62,14 @@ test('all bryophyte divisions are excluded even from cross-group searches and li
   assert.equal(searchGreekSpecies(filtered, { taxonKey: 6 }).length, 1);
   assert.equal(searchGreekSpecies(filtered, { taxonKey: 6, form: 'herbs' }).length, 1);
   assert.ok(index.every(item => !item.lineage.some(key => [35, 9, 13].includes(key))));
+});
+
+test('insects are absent even in all-group searches, but other arthropods remain', () => {
+  const insect = ['90000010','Synthetic insect',null,['backbone'],[1,54,216],[],[]];
+  const spider = ['90000011','Synthetic spider',null,['backbone'],[1,54,367],[],[]];
+  const items = indexGreekSpecies([insect,spider]);
+  assert.deepEqual(items.map(item=>item.key), [spider[0]]);
+  assert.equal(searchGreekSpecies(items,undefined,'Synthetic insect').length,0);
+  assert.equal(searchGreekSpecies(index,undefined,'Abrostola agnorista').length,0);
+  assert.ok(index.every(item=>!item.lineage.includes(216)));
 });

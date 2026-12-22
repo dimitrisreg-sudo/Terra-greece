@@ -43,18 +43,6 @@ const catalogueSources = [
     "version": "55.424"
   },
   {
-    "label": "Lepidoptera World (Luomus) (LEPW)",
-    "url": "https://doi.org/10.15468/mcarqb",
-    "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
-    "version": "20261204"
-  },
-  {
-    "label": "Coleoptera Palaearctic (Luomus) (PC)",
-    "url": "https://doi.org/10.15468/vvf3sv",
-    "license": "https://creativecommons.org/licenses/by/4.0/legalcode",
-    "version": "20261204"
-  },
-  {
     "label": "Royal Botanic Gardens, Kew - Fungarium Specimens",
     "url": "https://doi.org/10.15468/ngrz4b",
     "license": "https://creativecommons.org/licenses/by/4.0/legalcode",

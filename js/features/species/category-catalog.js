@@ -24,6 +24,8 @@ export const GBIF_TAXA = Object.freeze({
   Bryophyta: 35, Marchantiophyta: 9, Anthocerotophyta: 13, Ascomycota: 95,
 });
 
+// Defer insects while preserving the original fauna snapshot.
+export const excludedInsectTaxonKeys = Object.freeze([GBIF_TAXA.Insecta]);
 // Exclude all three non-vascular land-plant divisions from the flora catalogue.
 export const excludedBryophyteTaxonKeys = Object.freeze([GBIF_TAXA.Bryophyta, GBIF_TAXA.Marchantiophyta, GBIF_TAXA.Anthocerotophyta]);
 
@@ -101,7 +103,6 @@ export const SPECIES_CATEGORIES = [
         mapped('turtles', 'Χελώνες', ['Testudines']),
       ] }),
     mapped('amphibians', 'Αμφίβια', ['Amphibia']),
-    mapped('insects', 'Έντομα', ['Insecta']),
     mapped('fish', 'Ιχθύες', fish, {
       note: 'Επιλεγμένες κλάσεις και τάξεις ιχθύων. Ορισμένες ομάδες δεν έχουν κοινό αποδεκτό γονέα στο GBIF.',
     }),
@@ -109,7 +110,7 @@ export const SPECIES_CATEGORIES = [
       exclude: ['Insecta', 'Chordata'],
       note: 'Καλύπτονται ζώα εκτός εντόμων και Χορδωτών. Εξαιρούνται και τα ασπόνδυλα Χορδωτά.',
     }),
-  ]),
+  ], excludedInsectTaxonKeys),
   kingdom('flora', 'Χλωρίδα', 'Όλη η χλωρίδα', 'Plantae', [
     mapped('conifers', 'Κωνοφόρα', ['Pinopsida']),
     growthForm('broadleaf-trees', 'Πλατύφυλλα δέντρα'),

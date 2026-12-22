@@ -8,11 +8,11 @@ import { photoMatches, photoName } from '../js/features/species/personal-photos.
 const base = JSON.parse(readFileSync(new URL('../data/species/v2026-12-07/fauna.json',import.meta.url)));
 const rows = indexGreekSpecies(reviewedFauna(base));
 const find = name => rows.find(row=>row.name===name);
-test('reviewed fauna preserves baseline identities outside intentional snake checklist corrections',()=>{
-  assert.equal(rows.length,base.length+97);
+test('reviewed fauna preserves baseline identities outside intentional snake and insect catalogue exclusions',()=>{
+  assert.equal(rows.length,base.filter(row=>!row[4].includes(216)).length+97);
   assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
-  for(const [key,name] of base) {
-    if (['Coronella girondica','Hemorrhois ravergieri','Macrovipera lebetinus','Malpolon monspessulanus'].includes(name)) assert.equal(find(name),undefined);
+  for(const [key,name,, ,lineage] of base) {
+    if (lineage.includes(216) || ['Coronella girondica','Hemorrhois ravergieri','Macrovipera lebetinus','Malpolon monspessulanus'].includes(name)) assert.equal(find(name),undefined);
     else assert.equal(find(name).key,key);
   }
   assert.equal(find('Ursus arctos').commonName,'Καφέ αρκούδα');

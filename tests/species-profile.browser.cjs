@@ -78,6 +78,8 @@ async function checkViewport(browser, width, height) {
       assert.equal(await find('.map-stage').isVisible(), true);
       assert.ok((await find('#sheet').boundingBox()).width < width);
     }
+    assert.equal(await find('#speciesCategories input[value=insects]').count(),0);
+    assert.equal(await find('#speciesCategories').getByText('Έντομα', {exact:true}).count(),0);
     await find('#loadSpecies').click();
     await find('#speciesList article').first().waitFor();
     assert.equal(await find('#speciesList article').count(), 24);
@@ -224,6 +226,9 @@ async function checkViewport(browser, width, height) {
     await fungi.getByText('Καταγραφές στην Ελλάδα',{exact:true}).waitFor();
     assert.match(await fungi.locator('.species-description').innerText(),/κατανάλωση/);
     await find('#speciesAllGroups').check();
+    await find('#taxonomyQuery').fill('Abrostola agnorista');
+    await find('#taxonomyStatus').getByText(/Δεν βρέθηκε/).waitFor();
+    assert.equal(await find('#taxonomyOptions [role=option]').count(),0);
     await find('#taxonomyQuery').fill('Pica pica');
     await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Pica pica').waitFor();
     await find('#taxonomyOptions [role=option]').first().click();
