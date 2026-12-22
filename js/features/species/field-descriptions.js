@@ -1,3 +1,4 @@
+import { invertebrateProfiles } from './invertebrate-profiles.js';
 import { snakeProfiles } from './snake-profiles.js';
 import { broadleafProfiles } from './broadleaf-profiles.js';
 import { coniferProfiles } from './conifer-profiles.js';
@@ -839,7 +840,8 @@ export const fieldDescriptions = Object.freeze({
 });
 
 export function fieldDescription(name) {
-  return Object.hasOwn(snakeProfiles, name) ? snakeProfiles[name]
+  return Object.hasOwn(invertebrateProfiles, name) ? invertebrateProfiles[name]
+    : Object.hasOwn(snakeProfiles, name) ? snakeProfiles[name]
     : Object.hasOwn(fieldDescriptions, name) ? fieldDescriptions[name]
     : Object.hasOwn(fishProfiles, name) ? fishProfiles[name]
     : Object.hasOwn(coniferProfiles, name) ? coniferProfiles[name]

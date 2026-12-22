@@ -1,3 +1,4 @@
+import { invertebrateProfiles } from './invertebrate-profiles.js';
 import { broadleafProfiles } from './broadleaf-profiles.js';
 import { reviewedFloraRows } from './reviewed-flora.js';
 import { coniferProfiles } from './conifer-profiles.js';
@@ -54,8 +55,13 @@ export function inGreekCategory(item, category) {
 
 export function searchGreekSpecies(index, category, query = '') {
   const term = normalizeName(query);
-  return index.filter(item => (!category || inGreekCategory(item, category))
+  const matches = index.filter(item => (!category || inGreekCategory(item, category))
     && (!term || item.terms.some(name => name.includes(term))));
+  // Prioritize detailed profiles in the existing other-invertebrates category only.
+  if (category?.excludedTaxonKeys?.includes(216) && category.excludedTaxonKeys.includes(44)) {
+    matches.sort((a,b) => Number(Object.hasOwn(invertebrateProfiles,b.name)) - Number(Object.hasOwn(invertebrateProfiles,a.name)));
+  }
+  return matches;
 }
 
 

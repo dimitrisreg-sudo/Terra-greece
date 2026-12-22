@@ -9,7 +9,7 @@ const base = JSON.parse(readFileSync(new URL('../data/species/v2026-12-07/fauna.
 const rows = indexGreekSpecies(reviewedFauna(base));
 const find = name => rows.find(row=>row.name===name);
 test('reviewed fauna preserves baseline identities outside intentional snake checklist corrections',()=>{
-  assert.equal(rows.length,base.length+21);
+  assert.equal(rows.length,base.length+97);
   assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
   for(const [key,name] of base) {
     if (['Coronella girondica','Hemorrhois ravergieri','Macrovipera lebetinus','Malpolon monspessulanus'].includes(name)) assert.equal(find(name),undefined);

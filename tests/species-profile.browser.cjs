@@ -137,6 +137,16 @@ async function checkViewport(browser, width, height) {
     await find('dialog.species-photo-viewer[open]').getByRole('img').waitFor();
     await find('dialog.species-photo-viewer[open]').getByRole('button',{name:'Κλείσιμο φωτογραφίας'}).click();
 
+    await find('#taxonomyQuery').fill('Callinectes sapidus');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Callinectes sapidus').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Callinectes sapidus').waitFor();
+    assert.deepEqual(await find('#taxonomyResult .conifer-characteristics dt').allTextContents(),
+      ['Ομάδα','Μορφολογία','Βιότοπος','Διατροφή','Παρουσία στην Ελλάδα']);
+    await find('#taxonomyResult .species-photo-trigger').click();
+    await find('dialog.species-photo-viewer[open]').getByRole('img').waitFor();
+    await find('dialog.species-photo-viewer[open]').getByRole('button',{name:'Κλείσιμο φωτογραφίας'}).click();
+
     await find('#speciesCategories summary').getByText('Χλωρίδα', { exact: true }).click();
     assert.equal(await find('#speciesCategories input[value=bryophytes]').count(), 0);
     assert.equal(await find('#speciesCategories').getByText('Βρυόφυτα', {exact:true}).count(), 0);

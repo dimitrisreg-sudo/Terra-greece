@@ -1,3 +1,4 @@
+import { invertebrateProfiles } from '../features/species/invertebrate-profiles.js';
 import { snakeProfiles, excludedSnakeNames } from '../features/species/snake-profiles.js';
 import { ELEVATION_SOURCE, GEOLOGY_SOURCE, GBIF_SOURCE, FIELDS, SOIL_SOURCE, WRB_SOURCE, ERA5_SOURCE, KOPPEN_SOURCE, CORINE_SOURCE } from '../features/location/fields.js';
 import { fieldDescriptions } from '../features/species/field-descriptions.js';
@@ -10,6 +11,11 @@ import { ANKO_LINK, ANKO_LICENSE, ANKO_SOURCE } from '../features/trails/nationa
 
 const seenSpecies = new Map(), seenTrails = new Map();
 const catalogueSources = [
+  { label: 'Λοιπά ασπόνδυλα – 79 επιλεγμένα είδη με καταγραφές στην Ελλάδα', url: 'https://www.inaturalist.org/places/7094', text: 'Επιλογή αντιπροσωπευτικών ομάδων και ειδών με ερευνητικής βαθμίδας καταγραφές. Δεν είναι εξαντλητική απογραφή ή κατάταξη πραγματικής αφθονίας.' },
+  { label: 'SPIDOnet – αράχνες της Ελλάδας', url: 'https://araneae.nmbe.ch/spidonet/about' },
+  { label: 'Ελληνικές εμπορικές ονομασίες αλιευμάτων', url: 'https://alieia.hcg.gr/fishes/OSTRAKA/OSTRAKA_KAT.php' },
+  { label: 'World Register of Marine Species', url: 'https://www.marinespecies.org/' },
+
   { label: 'Ελληνική Ερπετοπανίδα – φίδια και ασφάλεια', url: 'https://www.herpetofauna.gr/how-to-tell-a-viper/' },
   { label: 'Άτλαντας Ερπετών και Αμφιβίων Ελλάδας – κατάλογος 23 ειδών φιδιών', url: 'https://herpatlas.gr/wp-content/uploads/2021/02/Atlas_Amphibians_and_Reptiles_of_Greece.pdf' },
   {
@@ -159,7 +165,7 @@ export function informationCredit(item, photo) {
 }
 let photoData;
 async function allPhotoReferences(){
-  photoData ??= Promise.all(['photos.json','source-matched-photos.json','fish-photos.json','conifer-photos.json','broadleaf-photos.json','fungi-photos.json','snake-photos.json'].map(async name=>{
+  photoData ??= Promise.all(['photos.json','source-matched-photos.json','fish-photos.json','conifer-photos.json','broadleaf-photos.json','fungi-photos.json','snake-photos.json','invertebrate-photos.json'].map(async name=>{
     const response=await fetch(new URL('../../data/species/'+catalogueVersion+'/'+name,import.meta.url));
     if(!response.ok)throw new Error('Photo catalogue unavailable');
     return response.json();
@@ -186,16 +192,17 @@ function speciesReferences(parent, initial=''){
   let photos=[], token=0;
   function paint(){
     const term=input.value.trim().toLocaleLowerCase('el');
-    const names=new Set([...Object.keys(snakeProfiles),...Object.keys(fieldDescriptions),...Object.keys(fishProfiles),...Object.keys(coniferProfiles),...Object.keys(broadleafProfiles),...seenSpecies.keys(),...photos.map(p=>p.scientificName)].filter(Boolean));
-    const matches=[...names].filter(name=>name.toLowerCase().includes(term)||(seenSpecies.get(name)?.commonName||snakeProfiles[name]?.commonName||fishProfiles[name]?.commonName||coniferProfiles[name]?.commonName||broadleafProfiles[name]?.commonName||'').toLocaleLowerCase('el').includes(term)).sort();
+    const names=new Set([...Object.keys(invertebrateProfiles),...Object.keys(snakeProfiles),...Object.keys(fieldDescriptions),...Object.keys(fishProfiles),...Object.keys(coniferProfiles),...Object.keys(broadleafProfiles),...seenSpecies.keys(),...photos.map(p=>p.scientificName)].filter(Boolean));
+    const matches=[...names].filter(name=>name.toLowerCase().includes(term)||(seenSpecies.get(name)?.commonName||invertebrateProfiles[name]?.commonName||snakeProfiles[name]?.commonName||fishProfiles[name]?.commonName||coniferProfiles[name]?.commonName||broadleafProfiles[name]?.commonName||'').toLocaleLowerCase('el').includes(term)).sort();
     const shown=term?matches.slice(0,40):[...seenSpecies.keys()].slice(-15).reverse();
     results.replaceChildren();
     for(const name of shown){
-      const seen=seenSpecies.get(name), data=snakeProfiles[name]||fieldDescriptions[name]||fishProfiles[name]||coniferProfiles[name]||broadleafProfiles[name];
-      const heading=node('h4',[seen?.commonName||snakeProfiles[name]?.commonName||fishProfiles[name]?.commonName||coniferProfiles[name]?.commonName||broadleafProfiles[name]?.commonName,name].filter(Boolean).join(' · '));
+      const seen=seenSpecies.get(name), data=invertebrateProfiles[name]||snakeProfiles[name]||fieldDescriptions[name]||fishProfiles[name]||coniferProfiles[name]||broadleafProfiles[name];
+      const heading=node('h4',[seen?.commonName||invertebrateProfiles[name]?.commonName||snakeProfiles[name]?.commonName||fishProfiles[name]?.commonName||coniferProfiles[name]?.commonName||broadleafProfiles[name]?.commonName,name].filter(Boolean).join(' · '));
       const list=node('ul','','sources');
       if(data?.source){const li=node('li');li.append(link('Χαρακτηριστικά',data.source));list.append(li);}
       if(data?.nameSource){const li=node('li');li.append(link('Ελληνική ονομασία',data.nameSource));list.append(li);}
+      if(data?.taxonomySource){const li=node('li');li.append(link('Ταξινομική αντιστοίχιση',data.taxonomySource));list.append(li);}
       if(data?.rangeSource){const li=node('li');li.append(link('Εξάπλωση και ταξινομία',data.rangeSource));list.append(li);}
       if(data?.regionalSource){const li=node('li');li.append(link('Εξάπλωση στην Ελλάδα',data.regionalSource));list.append(li);}
       if(seen?.note || data?.note) list.append(node('li',seen?.note || data?.note));
