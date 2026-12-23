@@ -1,10 +1,12 @@
 import { renderAbout } from './about.js';
 
-export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
+export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites, forestLayer) {
   const atlas = document.querySelector('.atlas');
   const navigation = document.querySelector('.navigation');
   const mapStatus = document.getElementById('speciesMapStatus');
   const mapSpecies = document.getElementById('mapSpeciesName');
+  const mapMessage = document.getElementById('speciesMapMessage');
+  const mapLegend = document.getElementById('forestReferenceLegend');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
   const sheet = document.getElementById('sheet');
@@ -116,16 +118,23 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   }
 
   function exitSpeciesMap() {
+    forestLayer?.clear();
     atlas.classList.remove('species-map-only');
     mapStatus.hidden = true;
   }
 
   function showSpeciesOnMap(item) {
-    // No reviewed aggregate release is available yet. Do not query or invent points.
     closePanel(false, true);
     atlas.classList.add('species-map-only');
     mapSpecies.textContent = item.commonName ? item.commonName + ' · ' + item.name : item.name;
     mapStatus.hidden = false;
+    const records = forestLayer?.show(item) ?? [];
+    const exact = records.filter(record => record.basis === 'species').length;
+    const generic = records.length - exact;
+    mapMessage.textContent = records.length
+      ? records.length + ' ενδεικτικές δασικές περιοχές · ' + exact + ' με συγκεκριμένο είδος, ' + generic + ' μόνο με γένος. Όχι ακριβή σημεία παρατήρησης.'
+      : 'Δεν υπάρχουν ακόμη εγκεκριμένες χωρικές καταγραφές προς προβολή.';
+    mapLegend.hidden = records.length === 0;
     mapStatus.focus();
   }
 

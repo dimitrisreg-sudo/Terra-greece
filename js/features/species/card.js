@@ -80,6 +80,14 @@ export function createSpeciesCard(item, onMap) {
     mapButton.textContent = 'Καταγραφές στον χάρτη';
     mapButton.addEventListener('click', () => onMap(item));
     card.append(mapButton);
+    if (/^Abies\s/i.test(item.name)) {
+      const allFir = document.createElement('button');
+      allFir.type = 'button';
+      allFir.className = 'action';
+      allFir.textContent = 'Όλες οι αναφορές ελάτης';
+      allFir.addEventListener('click', () => onMap({ name: 'Abies', commonName: 'Ελάτη – όλα τα είδη', forestGenus: true }));
+      card.append(allFir);
+    }
   }
   void readPersonalPhotos(item.key).then(photos => {
     if (!card.isConnected || !photos.length) return;

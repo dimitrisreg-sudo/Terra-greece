@@ -207,6 +207,21 @@ async function checkViewport(browser, width, height) {
     await find('#closeSheet').click();
 
     await find('#speciesCategories summary').getByText('Μύκητες', { exact: true }).click();
+    await find('#speciesCategories input[value=conifers]').check();
+    await find('#taxonomyQuery').fill('Abies cephalonica');
+    await find('#taxonomyOptions [role=option]').first().locator('i').getByText('Abies cephalonica').waitFor();
+    await find('#taxonomyOptions [role=option]').first().click();
+    await find('#taxonomyResult i').getByText('Abies cephalonica').waitFor();
+    await find('#taxonomyResult').getByRole('button',{name:'Καταγραφές στον χάρτη'}).click();
+    await find('#speciesMapStatus').getByText(/ενδεικτικές δασικές περιοχές/).waitFor();
+    assert.ok(await find('.forest-reference-exact').count() > 0);
+    assert.ok(await find('.forest-reference-genus').count() > 0);
+    await find('#backToSpecies').click();
+    assert.equal(await find('.forest-reference-marker').count(),0);
+    await find('#taxonomyResult').getByRole('button',{name:'Όλες οι αναφορές ελάτης'}).click();
+    await find('#speciesMapStatus').getByText(/Ελάτη – όλα τα είδη/).waitFor();
+    assert.ok(await find('.forest-reference-marker').count() > 5);
+    await find('#backToSpecies').click();
     await find('#speciesCategories input[value=fungi]').check();
     assert.equal(await find('#speciesCategories input[value=boletes]').count(), 1);
     await find('#loadSpecies').click();

@@ -1,3 +1,4 @@
+import { forestReferenceSources } from '../features/species/forest-references.js';
 import { invertebrateProfiles } from '../features/species/invertebrate-profiles.js';
 import { snakeProfiles, excludedSnakeNames } from '../features/species/snake-profiles.js';
 import { ELEVATION_SOURCE, GEOLOGY_SOURCE, GBIF_SOURCE, FIELDS, SOIL_SOURCE, WRB_SOURCE, ERA5_SOURCE, KOPPEN_SOURCE, CORINE_SOURCE } from '../features/location/fields.js';
@@ -259,6 +260,10 @@ export function renderAbout(content,{species}={}){
     {label:'iNaturalist',url:'https://www.inaturalist.org/'}
   ]);
   speciesReferences(panel,species);
+  group(panel,'Δασικά είδη – ενδεικτικές περιοχές',[
+    {label:'Μέθοδος',text:'Συγκεντρωτικές αναφορές από διαχειριστικές μελέτες, τεχνικές περιγραφές, δασοδιαχειριστικές έρευνες και φορείς διαχείρισης. Κάθε βούλα δείχνει στρογγυλοποιημένη αντιπροσωπευτική θέση ευρύτερης περιοχής, όχι συστάδα ή ατομικό δέντρο. Το πράσινο επιβεβαιώνει την ονομασία του είδους στο έγγραφο, όχι τη σημερινή παρουσία. Ο πορτοκαλί κύκλος δείχνει αναφορά μόνο στο γένος. Η κάλυψη είναι μερική και περιλαμβάνει ιστορικά στοιχεία. Η απουσία βούλας δεν δηλώνει απουσία του είδους.'},
+    ...forestReferenceSources
+  ]);
   group(panel,'Πρόσθετα επιστημονικά σύνολα',[
     SOIL_SOURCE,WRB_SOURCE,ERA5_SOURCE,KOPPEN_SOURCE,CORINE_SOURCE,FIELDS.accuracy.source
   ]);

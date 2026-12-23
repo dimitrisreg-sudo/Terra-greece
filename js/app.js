@@ -22,6 +22,7 @@ import { createRouteLayer } from './features/routes/route-layer.js';
 import { renderTrailsWorkspace } from './features/routes/trails-workspace.js';
 import { createGpsLayer } from './features/gps/gps-layer.js';
 import { renderGuidancePanel } from './features/gps/guidance-panel.js';
+import { createForestReferenceLayer } from './map/forest-reference-layer.js';
 import { createMap } from './map/create-map.js';
 import { createLayerController } from './map/layer-controller.js';
 import { bindNavigation } from './ui/navigation.js';
@@ -48,6 +49,7 @@ function boot() {
     }
 
     const map = createMap(leaflet);
+    const forestLayer = createForestReferenceLayer(leaflet, map);
     const registry = createLayerRegistry();
     const layers = createLayerController(leaflet, map, registry);
     const routeEditor = createRouteEditor();
@@ -92,7 +94,7 @@ function boot() {
     (panel, basemapsOnly) => renderLayerManager(panel, registry, {
       basemapsOnly, renderGis: basemapsOnly ? undefined : renderGis, privateView: () => layers.privateView,
     }), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive),
-    (panel, point) => renderPlacePanel(panel, places, placeLayer, map, point));
+    (panel, point) => renderPlacePanel(panel, places, placeLayer, map, point), forestLayer);
   } catch (error) {
     showFatalError(error);
   }
