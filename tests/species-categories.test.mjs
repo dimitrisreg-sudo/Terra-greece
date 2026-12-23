@@ -16,7 +16,15 @@ test('Greek category catalog has three compatible roots, distinct ids and verifi
   const all = flatten(SPECIES_CATEGORIES);
   const keys = new Set(Object.values(GBIF_TAXA));
   assert.deepEqual(SPECIES_CATEGORIES.map(root => root.label), ['Πανίδα', 'Χλωρίδα', 'Μύκητες']);
-  assert.equal(all.length, 34);
+  assert.equal(all.length, 37);
+  assert.equal(categories.insects, undefined);
+  assert.deepEqual(categories.fauna.query.excludedTaxonKeys, [GBIF_TAXA.Insecta]);
+  assert.ok(categories['other-invertebrates'].query.excludedTaxonKeys.includes(GBIF_TAXA.Insecta));
+  assert.equal(categories.bryophytes, undefined);
+  const excluded = [GBIF_TAXA.Bryophyta, GBIF_TAXA.Marchantiophyta, GBIF_TAXA.Anthocerotophyta];
+  for (const id of ['flora', 'broadleaf-trees', 'shrubs', 'herbs']) {
+    assert.deepEqual(categories[id].query.excludedTaxonKeys, excluded);
+  }
   assert.equal(new Set(all.map(category => category.id)).size, all.length);
   for (const category of all) {
     if (category.coverage === 'awaiting') {
@@ -31,8 +39,10 @@ test('Greek category catalog has three compatible roots, distinct ids and verifi
   assert.equal(kingdomCategory(6).id, 'flora');
   assert.equal(kingdomCategory('5').id, 'fungi');
   assert.equal(kingdomCategory().id, 'fauna');
-  assert.equal(categories.boletes.coverage, 'awaiting');
-  assert.equal(categories['broadleaf-trees'].coverage, 'awaiting');
+  assert.equal(categories.boletes.coverage, 'supported');
+  assert.equal(categories.boletes.query.form,'boletes');
+  assert.equal(SPECIES_CATEGORIES.find(c=>c.id==='fungi').children.length, 10);
+  assert.equal(categories['broadleaf-trees'].coverage, 'partial');
   assert.ok(categories['diurnal-raptors'].query.taxonKeys.includes(GBIF_TAXA.Accipitriformes));
   assert.ok(categories.waterbirds.query.taxonKeys.includes(GBIF_TAXA.Pandionidae));
   assert.ok(categories['other-birds'].query.excludedTaxonKeys.includes(GBIF_TAXA.Pandionidae));

@@ -1,19 +1,12 @@
-import { CORINE_SOURCE, ELEVATION_SOURCE, ERA5_SOURCE, GBIF_SOURCE,
-  GEOLOGY_SOURCE, KOPPEN_SOURCE, SOIL_SOURCE } from '../features/location/fields.js';
-function renderAbout(content) {
-  content.innerHTML = `
-    <p>Διαδραστικός επιστημονικός άτλαντας του φυσικού περιβάλλοντος της Ελλάδας.</p>
-    <h3>Πηγές δεδομένων</h3>
-    <ul class="sources">
-      ${[ELEVATION_SOURCE, GEOLOGY_SOURCE, SOIL_SOURCE, ERA5_SOURCE, KOPPEN_SOURCE,
-        CORINE_SOURCE, GBIF_SOURCE].map(({ url, label }) => `<li><a href="${url}">${label}</a></li>`).join('')}
-    </ul>
-    <p class="muted">Οι πηγές των υποβάθρων αναγράφονται στον χάρτη.</p>
-  `;
-}
+import { renderAbout } from './about.js';
 
-export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites) {
+export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLayers, renderMeasurements, renderFavorites, forestLayer) {
+  const atlas = document.querySelector('.atlas');
   const navigation = document.querySelector('.navigation');
+  const mapStatus = document.getElementById('speciesMapStatus');
+  const mapSpecies = document.getElementById('mapSpeciesName');
+  const mapMessage = document.getElementById('speciesMapMessage');
+  const mapLegend = document.getElementById('forestReferenceLegend');
   const menu = document.getElementById('menuToggle');
   const links = document.getElementById('atlasLinks');
   const sheet = document.getElementById('sheet');
@@ -26,8 +19,10 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
   let disposePanel;
   let panelTrigger;
   let retainedSpecies;
-  let retainedGps;
+  let returnToGps = false;
   let retainedFavorites;
+  const aboutButton = document.getElementById('btnAbout');
+  let aboutReturn = false;
   const speciesButton = document.getElementById('btnSpecies');
   const trailsButton = document.getElementById('btnTrails');
   const measurementsButton = document.getElementById('btnMeasurements');
@@ -36,6 +31,9 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
   const baseButton = document.getElementById('btnBase');
   const isLayerPanel = button => button === layerButton || button === baseButton;
   const gpsButton = document.getElementById('btnLocate');
+  const gpsContainer = document.createElement('div');
+  const gpsController = renderGps(gpsContainer);
+  const gpsBody = gpsContainer.firstElementChild;
 
   function syncNavigation() {
     navigation.classList.toggle('compact', desktop.matches && compact);
@@ -60,11 +58,12 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
   function closePanel(restoreFocus = false, keepSpecies = false) {
     if (keepSpecies && activeButton === speciesButton) {
       retainedSpecies = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
-    } else {
+    } else if (activeButton !== gpsButton) {
       disposePanel?.();
     }
     disposePanel = undefined;
     sheet.hidden = true;
+    atlas.classList.remove('species-reading');
     content.replaceChildren();
     activeButton?.setAttribute('aria-expanded', 'false');
     if (restoreFocus) {
@@ -76,14 +75,14 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
   }
 
   function openPanel(button, label, render, trigger) {
+    exitSpeciesMap();
     const managing = isLayerPanel(button);
-    if ((button === measurementsButton || managing) && activeButton === gpsButton && disposePanel?.isTracking?.()) {
-      retainedGps = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
-      retainedGps.dispose.pauseFollow();
-      disposePanel = undefined;
-    } else if (button !== measurementsButton && !managing) {
-      retainedGps?.dispose();
-      retainedGps = undefined;
+    if (button === measurementsButton || managing) {
+      returnToGps = gpsController.isTracking() && (activeButton === gpsButton || returnToGps);
+      gpsController.pauseFollow();
+    } else {
+      returnToGps = false;
+      if (button !== gpsButton) gpsController.pauseFollow(true);
     }
     if (managing && activeButton === favoritesButton) {
       retainedFavorites = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop, trigger: panelTrigger };
@@ -93,13 +92,14 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
       retainedFavorites?.dispose();
       retainedFavorites = undefined;
     }
-    closePanel(false, managing || button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton);
+    closePanel(false, managing || button === trailsButton || button === gpsButton || button === measurementsButton || button === favoritesButton || button === aboutButton);
     collapseMobileMenu();
     activeButton = button;
     panelTrigger = trigger;
     button.setAttribute('aria-expanded', 'true');
     title.textContent = label;
     disposePanel = render(content);
+    atlas.classList.toggle('species-reading', button === speciesButton);
     sheet.hidden = false;
     content.scrollTop = 0;
     title.focus();
@@ -112,10 +112,37 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
     openPanel(speciesButton, 'Εξερεύνηση ειδών', panel => {
       const body = !options && saved ? saved.body : document.createElement('div');
       panel.append(body);
-      return !options && saved ? saved.dispose : renderSpecies(body, options, content);
+      return !options && saved ? saved.dispose : renderSpecies(body, { ...options, onMap: showSpeciesOnMap });
     }, options?.trigger);
     if (!options && saved) content.scrollTop = saved.scrollTop;
   }
+
+  function exitSpeciesMap() {
+    forestLayer?.clear();
+    atlas.classList.remove('species-map-only');
+    mapStatus.hidden = true;
+  }
+
+  function showSpeciesOnMap(item) {
+    closePanel(false, true);
+    atlas.classList.add('species-map-only');
+    mapSpecies.textContent = item.commonName ? item.commonName + ' · ' + item.name : item.name;
+    mapStatus.hidden = false;
+    const records = forestLayer?.show(item) ?? [];
+    const exact = records.filter(record => record.basis === 'species').length;
+    const generic = records.length - exact;
+    mapMessage.textContent = records.length
+      ? records.length + ' ενδεικτικές δασικές περιοχές · ' + exact + ' με συγκεκριμένο είδος, ' + generic + ' μόνο με γένος. Όχι ακριβή σημεία παρατήρησης.'
+      : 'Δεν υπάρχουν ακόμη εγκεκριμένες χωρικές καταγραφές προς προβολή.';
+    mapLegend.hidden = records.length === 0;
+    mapStatus.focus();
+  }
+
+  document.getElementById('backToSpecies').addEventListener('click', () => openSpecies());
+  document.getElementById('closeSpeciesMap').addEventListener('click', () => {
+    exitSpeciesMap();
+    (desktop.matches ? speciesButton : menu).focus();
+  });
 
   function openFavorites(point, trigger) {
     const saved = retainedFavorites;
@@ -138,14 +165,19 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
   const panels = [
     ['btnBase', 'Υπόβαθρο χάρτη', panel => renderLayers(panel, true)],
     ['btnLayers', 'Θεματικές ενότητες', panel => renderLayers(panel, false)],
-    ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, Boolean(retainedGps))],
-    ['btnAbout', 'Πληροφορίες', renderAbout],
+    ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, returnToGps)],
   ];
   for (const [id, label, render] of panels) {
     const button = document.getElementById(id);
     button.addEventListener('click', () => openPanel(button, label, render));
   }
 
+  function openAbout(options) {
+    aboutReturn = activeButton === speciesButton;
+    openPanel(aboutButton, 'Πληροφορίες', panel => renderAbout(panel, options));
+  }
+  aboutButton.addEventListener('click', () => openAbout());
+  document.addEventListener('terra:information', event => openAbout(event.detail));
   speciesButton.addEventListener('click', () => openSpecies());
   trailsButton.addEventListener('click', openTrails);
 
@@ -164,42 +196,31 @@ export function bindNavigation(renderSpecies, resetView, renderTrails, renderGps
 
   function openGps() {
     if (activeButton === gpsButton) return;
-    const saved = retainedGps;
-    retainedGps = undefined;
     openPanel(gpsButton, 'Η θέση μου', panel => {
-      if (!saved) return renderGps(panel);
-      panel.append(saved.body);
-      return saved.dispose;
+      panel.append(gpsBody);
+      return gpsController;
     }, gpsButton);
-    if (saved) content.scrollTop = saved.scrollTop;
   }
 
   function exitPanel() {
+    if (activeButton === aboutButton && aboutReturn && retainedSpecies) {
+      aboutReturn = false; openSpecies(); return;
+    }
     if (isLayerPanel(activeButton) && retainedFavorites) openFavorites();
-    else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && retainedGps) openGps();
-    else closePanel(true);
+    else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && returnToGps) openGps();
+    else closePanel(true, !desktop.matches && activeButton === speciesButton);
   }
 
   document.getElementById('closeSheet').addEventListener('click', exitPanel);
-  document.getElementById('btnHome').addEventListener('click', () => {
-    retainedGps?.dispose();
-    retainedGps = undefined;
-    retainedFavorites?.dispose();
-    retainedFavorites = undefined;
-    closePanel();
-    collapseMobileMenu(true);
-    resetView();
-  });
-  document.getElementById('pin').addEventListener('click', () => {
-    if (!desktop.matches) exitPanel();
-    collapseMobileMenu();
-  }, { capture: true });
   gpsButton.addEventListener('click', openGps);
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if (menuOpen) collapseMobileMenu(true);
     else if (!sheet.hidden && (!desktop.matches || !document.getElementById('info').contains(document.activeElement))) exitPanel();
-    else return;
+    else if (!mapStatus.hidden) {
+      exitSpeciesMap();
+      (desktop.matches ? speciesButton : menu).focus();
+    } else return;
     event.preventDefault();
   });
   syncNavigation();

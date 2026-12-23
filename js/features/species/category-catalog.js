@@ -1,3 +1,5 @@
+import { fungalGroups } from './fungal-groups.js';
+
 // Names and keys are accepted GBIF Backbone taxa. The categories below are a separate classification.
 export const GBIF_TAXA = Object.freeze({
   Animalia: 1, Plantae: 6, Fungi: 5,
@@ -22,6 +24,11 @@ export const GBIF_TAXA = Object.freeze({
   Bryophyta: 35, Marchantiophyta: 9, Anthocerotophyta: 13, Ascomycota: 95,
 });
 
+// Defer insects while preserving the original fauna snapshot.
+export const excludedInsectTaxonKeys = Object.freeze([GBIF_TAXA.Insecta]);
+// Exclude all three non-vascular land-plant divisions from the flora catalogue.
+export const excludedBryophyteTaxonKeys = Object.freeze([GBIF_TAXA.Bryophyta, GBIF_TAXA.Marchantiophyta, GBIF_TAXA.Anthocerotophyta]);
+
 const diurnalRaptors = ['Accipitriformes', 'Falconiformes'];
 const waterBirds = ['Anseriformes', 'Gaviiformes', 'Podicipediformes', 'Pelecaniformes', 'Suliformes',
   'Ciconiiformes', 'Phoenicopteriformes', 'Procellariiformes', 'Scolopacidae', 'Charadriidae',
@@ -45,15 +52,19 @@ function mapped(id, label, include, { exclude = [], note, children, selectLabel 
   };
 }
 
-function kingdom(id, label, selectLabel, taxon, children) {
+function kingdom(id, label, selectLabel, taxon, children, excludedTaxonKeys = []) {
   return {
     id, label, selectLabel, children, coverage: 'supported',
-    query: { taxonKey: String(GBIF_TAXA[taxon]) },
+    query: { taxonKey: String(GBIF_TAXA[taxon]), ...(excludedTaxonKeys.length ? { excludedTaxonKeys } : {}) },
   };
 }
 
-function awaiting(id, label, note) {
-  return { id, label, note, coverage: 'awaiting' };
+function growthForm(id, label) {
+  return {
+    id, label, coverage: 'partial',
+    note: 'Μόνο είδη με καταγεγραμμένη μορφή ανάπτυξης στο WCVP.',
+    query: { taxonKey: '6', form: id, excludedTaxonKeys: excludedBryophyteTaxonKeys },
+  };
 }
 
 export const SPECIES_CATEGORIES = [
@@ -87,12 +98,11 @@ export const SPECIES_CATEGORIES = [
     ] }),
     mapped('reptiles', 'Ερπετά', ['Squamata', 'Testudines', 'Crocodylia', 'Sphenodontia', ...snakes],
       { selectLabel: 'Όλα τα ερπετά', note: 'Ένωση επαληθευμένων κλάδων. Ορισμένες οικογένειες φιδιών συνδέονται απευθείας με τα Χορδωτά στο GBIF.', children: [
-        mapped('snakes', 'Φίδια', snakes, { note: 'Επιλεγμένες επαληθευμένες οικογένειες φιδιών.' }),
+        mapped('snakes', 'Φίδια', snakes),
         mapped('lizards', 'Σαύρες', lizards, { note: 'Επιλεγμένες οικογένειες σαυρών. Οι αμφίσβαινες μένουν εκτός.' }),
         mapped('turtles', 'Χελώνες', ['Testudines']),
       ] }),
     mapped('amphibians', 'Αμφίβια', ['Amphibia']),
-    mapped('insects', 'Έντομα', ['Insecta']),
     mapped('fish', 'Ιχθύες', fish, {
       note: 'Επιλεγμένες κλάσεις και τάξεις ιχθύων. Ορισμένες ομάδες δεν έχουν κοινό αποδεκτό γονέα στο GBIF.',
     }),
@@ -100,26 +110,36 @@ export const SPECIES_CATEGORIES = [
       exclude: ['Insecta', 'Chordata'],
       note: 'Καλύπτονται ζώα εκτός εντόμων και Χορδωτών. Εξαιρούνται και τα ασπόνδυλα Χορδωτά.',
     }),
-  ]),
+  ], excludedInsectTaxonKeys),
   kingdom('flora', 'Χλωρίδα', 'Όλη η χλωρίδα', 'Plantae', [
     mapped('conifers', 'Κωνοφόρα', ['Pinopsida']),
-    awaiting('broadleaf-trees', 'Πλατύφυλλα δέντρα', 'Απαιτούνται στοιχεία μορφής ανάπτυξης ανά είδος.'),
-    awaiting('shrubs', 'Θάμνοι', 'Απαιτούνται στοιχεία μορφής ανάπτυξης ανά είδος.'),
-    awaiting('herbs', 'Ποώδη φυτά', 'Απαιτούνται στοιχεία μορφής ανάπτυξης ανά είδος.'),
+    growthForm('broadleaf-trees', 'Πλατύφυλλα δέντρα'),
+    growthForm('shrubs', 'Θάμνοι'),
+    growthForm('herbs', 'Ποώδη φυτά'),
     mapped('ferns', 'Φτέρες', ['Polypodiopsida'], {
       exclude: ['Equisetales'], note: 'Χρησιμοποιείται η κλάση Polypodiopsida, με εξαίρεση τα ιππουριδοειδή (Equisetales).',
     }),
-    mapped('bryophytes', 'Βρυόφυτα', ['Bryophyta', 'Marchantiophyta', 'Anthocerotophyta']),
-  ]),
-  kingdom('fungi', 'Μύκητες', 'Όλοι οι μύκητες', 'Fungi', [
-    awaiting('gilled-fungi', 'Ελασματοφόροι', 'Απαιτείται τεκμηρίωση της μορφής του καρποσώματος ανά είδος.'),
-    awaiting('boletes', 'Βωλίτες', 'Η τάξη Boletales περιλαμβάνει διαφορετικές μορφές καρποσωμάτων.'),
-    awaiting('polypores', 'Πολύποροι', 'Η μορφή πολύπορου απαντά σε πολλούς ταξινομικούς κλάδους.'),
-    mapped('ascomycetes', 'Ασκομύκητες', ['Ascomycota']),
-    awaiting('other-fungi', 'Λοιποί μύκητες', 'Εκκρεμεί ο ορισμός των ομάδων που θα εξαιρεθούν.'),
-  ]),
+  ], excludedBryophyteTaxonKeys),
+  kingdom('fungi', 'Μύκητες', 'Όλα τα 150 επιλεγμένα είδη', 'Fungi',
+    Object.entries(fungalGroups).map(([id, group]) => ({
+      id, label: group.label, coverage: 'supported',
+      query: {taxonKey: String(GBIF_TAXA.Fungi), form: id},
+    }))),
 ];
 
 export function kingdomCategory(taxonKey) {
   return SPECIES_CATEGORIES.find(category => category.query.taxonKey === String(taxonKey)) ?? SPECIES_CATEGORIES[0];
+}
+
+const groupsByCategory = new Map();
+for (const root of SPECIES_CATEGORIES) {
+  function collect(category) {
+    groupsByCategory.set(category.id, root.id);
+    category.children?.forEach(collect);
+  }
+  collect(root);
+}
+
+export function catalogueGroup(category) {
+  return groupsByCategory.get(category.id);
 }

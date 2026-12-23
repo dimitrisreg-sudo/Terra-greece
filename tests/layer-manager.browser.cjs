@@ -7,12 +7,6 @@ const vendor = path.join(__dirname, '../vendor/leaflet');
 const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
 const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
 const species = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
-const features = Array.from({ length: 1000 }, (_, i) => ({
-  type: 'Feature', properties: { name: 'Δοκιμή ' + i },
-  geometry: { type: 'LineString', coordinates: [[22.35, 40.09 + i / 100000], [22.36, 40.09 + i / 100000]] },
-}));
-const shape = (name, selected) => ({ name: name + '.geojson', mimeType: 'application/geo+json',
-  buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: selected })) });
 const viewports = [[1440, 900], [800, 600], [390, 844], [320, 568], [740, 390]];
 
 async function check(browser, width, height) {
@@ -41,11 +35,17 @@ async function check(browser, width, height) {
       if (target.origin === new URL(url).origin) return route.fallback();
       remote.push(target);
       if (target.hostname === 'api.gbif.org') return route.fulfill({ json: target.pathname.endsWith('/parents') ? [{ key: 1 }] : { results: [species], endOfRecords: true } });
+      if (target.hostname === 'www.geogreece.gr' && target.pathname === '/images/vlastisi0.jpg') {
+        return route.fulfill({ contentType:'image/svg+xml', headers:{'access-control-allow-origin':'*'}, body:'<svg xmlns="http://www.w3.org/2000/svg" width="1757" height="2208"><rect width="1757" height="2208" fill="#9dbf70"/></svg>' });
+      }
       if (target.hostname === 'tiles.macrostrat.org') return route.fulfill({ status: 503, body: '' });
       return route.fulfill({ body: tile, contentType: 'image/png' });
     });
     const el = id => page.locator('#' + id);
     const nav = async id => {
+      if (mobile && await page.locator('.atlas.species-reading').count()) {
+        await page.locator('#closeSheet').click();
+      }
       if (mobile) await el('menuToggle').click();
       await el(id).click();
     };
@@ -71,9 +71,33 @@ async function check(browser, width, height) {
     const saved = await view();
     await nav('btnLayers');
     assert.deepEqual(await manager.getByRole('group').all().then(groups => Promise.all(groups.map(group => group.locator('legend').textContent()))),
-      ['Υπόβαθρα', 'Φυσικό περιβάλλον', 'Μονοπάτια και διαδρομές', 'Προσωπικά και εισαγόμενα δεδομένα', 'Προσωρινά εργαλεία']);
-    assert.equal(await manager.locator('input[name=base]').count(), 4);
+      ['Υπόβαθρα', 'Φυσικό περιβάλλον', 'Μονοπάτια και διαδρομές', 'Προσωρινά εργαλεία']);
+    assert.equal(await manager.locator('input[name=base]').count(), 5);
+    await el('base-vegetation').check();
+    await sameView(saved);
+    await el('base-vegetation-layer-status').getByText('Διαθέσιμο',{exact:true}).waitFor();
+    await page.locator('.vegetation-map-tile.leaflet-tile-loaded').first().waitFor();
+    assert.ok(await page.locator('.vegetation-map-tile.leaflet-tile-loaded').evaluateAll(nodes=>nodes.some(c=>{
+      const sample=c.getContext('2d').getImageData(128,128,1,1).data;
+      return sample[3]===255;
+    })));
+    const legend = page.locator('#map .vegetation-map-legend');
+    await el('closeSheet').click();
+    await legend.waitFor({state:'visible'});
+    assert.equal(await legend.getAttribute('open'), '');
+    assert.equal(await legend.locator('li').count(), 10);
+    assert.ok(await legend.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight;
+    }), 'Legend fits inside viewport');
+    await legend.locator('summary').click();
+    assert.equal(await legend.getAttribute('open'), null);
+    await legend.locator('summary').click();
+    assert.equal(await legend.getAttribute('open'), '');
+    await sameView(saved);
+    await nav('btnLayers');
     await el('base-topo').check();
+    await legend.waitFor({state:'detached'});
     await sameView(saved);
     assert.deepEqual(await manager.locator('input[name=base]:checked').evaluateAll(nodes => nodes.map(node => node.value)), ['topo']);
     await el('geocheck').check();
@@ -83,37 +107,18 @@ async function check(browser, width, height) {
     assert.equal((await panes())[1], 0);
     assert.equal(await manager.getByText(/Κελιά καταγραφών/).count(), 0);
     assert.equal(await manager.evaluate(node => node.scrollWidth === node.clientWidth), true);
+    assert.equal(await el('manager-published-trails').count(), 0);
     await el('manager-trails').check();
     await el('manager-route').uncheck();
-    await el('manager-places').uncheck();
-
-    await el('gisFiles').setInputFiles(shape('regional', features));
-    await el('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
-    await el('gisFiles').setInputFiles(shape('other', features.slice(0, 1)));
-    await el('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
-    const rows = el('gisLayers').locator(':scope > section');
-    assert.equal(await rows.count(), 2);
-    const first = rows.first();
-    await first.getByText('Μεταδεδομένα και εμφάνιση', { exact: true }).click();
-    await first.getByLabel('Χρώμα επιπέδου').fill('#cc0000');
-    await first.getByLabel('Αδιαφάνεια γραμμής (%)').fill('45');
-    await first.getByRole('button', { name: 'Πιο μπροστά' }).click();
-    await rows.last().getByText(/regional\.geojson · EPSG/).waitFor();
+    assert.equal(await el('manager-places').count(), 0);
+    assert.equal(await el('gisFiles').count(), 0);
+    assert.equal(await manager.getByText('Προσωπικά και εισαγόμενα δεδομένα',{exact:true}).count(),0);
     const stacking = await page.evaluate(() => {
       const ids = ['atlas-basemap', 'atlas-geology', 'local-gis', 'hiking-trails', 'planned-route',
         'personal-places', 'measurements', 'gps-location'];
-      let count = 0;
-      let top;
-      testMap.eachLayer(layer => {
-        if (layer.options?.pane === 'local-gis' && layer.feature) {
-          count++;
-          top = layer._renderer._drawLast.layer.options;
-        }
-      });
-      return { values: ids.map(id => Number(testMap.getPane(id).style.zIndex)), count, color: top.color, opacity: top.opacity };
+      return ids.map(id => Number(testMap.getPane(id).style.zIndex));
     });
-    assert.deepEqual(stacking, { values: [200, 250, 410, 415, 425, 430, 445, 470], count: 1001, color: '#cc0000', opacity: .45 });
-    await rows.last().getByRole('checkbox').uncheck();
+    assert.deepEqual(stacking, [200, 250, 410, 415, 425, 430, 445, 470]);
     await nav('btnTrails');
     assert.equal(await el('trailVisibility').isChecked(), true);
     await el('trailVisibility').uncheck();
@@ -121,7 +126,8 @@ async function check(browser, width, height) {
     assert.equal(await el('routeVisible').isChecked(), false);
     await el('routeVisible').check();
     await nav('btnFavorites');
-    assert.equal(await el('placeVisibility').isChecked(), false);
+    assert.equal(await el('placeVisibility').isChecked(), true);
+    await el('placeVisibility').uncheck();
     await el('placeVisibility').check();
     await el('placeNew').click();
     await el('placeName').fill('Ιδιωτικό δοκιμαστικό');
@@ -136,9 +142,10 @@ async function check(browser, width, height) {
     await sameView(privatePosition);
     assert.equal(await el('manager-trails').isChecked(), false);
     assert.equal(await el('manager-route').isChecked(), true);
-    assert.equal(await el('manager-places').isChecked(), true);
-    assert.equal(await rows.last().getByRole('checkbox').isChecked(), false);
-    assert.equal(await rows.last().getByRole('button', { name: 'Μετάβαση: regional.geojson' }).isDisabled(), true);
+    assert.equal(await el('manager-places').count(), 0);
+    assert.equal(await el('gisFiles').count(), 0);
+    await el('base-vegetation').check();
+    assert.equal(await legend.count(), 0);
     await el('base-osm').check();
     await el('geocheck').check();
     await el('geocheck-layer-status').getByText(/Αναστολή/).waitFor();
@@ -179,7 +186,7 @@ async function check(browser, width, height) {
     await el('measureResult').getByText(/1 κορυφές/).waitFor();
     await nav('btnSpecies');
     assert.equal(await el('speciesSearch').inputValue(), 'Passer');
-    assert.ok(remote.every(target => !/\/occurrence(?:\/|$)/.test(target.pathname) && target.hostname !== 'overpass-api.de'));
+    assert.ok(remote.every(target => !/\/occurrence(?:\/|$)/.test(target.pathname) && target.hostname !== 'ovp.dresel.systems'));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally { await context.close(); }
@@ -190,3 +197,5 @@ async function check(browser, width, height) {
   try { for (const [width, height] of viewports) await check(browser, width, height); }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+

@@ -12,11 +12,11 @@ export function renderLayerManager(content, registry, { renderGis, privateView, 
   content.append(panel);
   const privacy = document.createElement('p');
   privacy.className = 'muted';
-  privacy.textContent = 'Ιδιωτική προβολή. Οι επιλογές υποβάθρου και γεωλογίας θα εφαρμοστούν όταν επιστρέψεις στον δημόσιο χάρτη.';
+  privacy.textContent = 'Ιδιωτική προβολή · τα υπόβαθρα έχουν ανασταλεί.';
   panel.append(privacy);
   const groups = new Map();
   for (const [key, title] of Object.entries(layerGroups)) {
-    if (basemapsOnly && key !== 'basemaps') continue;
+    if (key === 'personal' || (basemapsOnly && key !== 'basemaps')) continue;
     const field = document.createElement('fieldset');
     const legend = document.createElement('legend');
     legend.textContent = title;
@@ -67,6 +67,8 @@ export function renderLayerManager(content, registry, { renderGis, privateView, 
     }
   }
   const unsubscribe = registry.subscribe(update);
-  const disposeGis = renderGis?.(groups.get('personal'));
+  const personal = groups.get('personal');
+  const disposeGis = personal ? renderGis?.(personal) : undefined;
   return () => { unsubscribe(); disposeGis?.(); };
 }
+

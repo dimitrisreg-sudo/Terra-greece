@@ -1,21 +1,14 @@
-import { searchTaxonomy } from '../../services/gbif-taxonomy.js';
+import { missingGreekName } from './greece-catalogue.js';
 
 export const GBIF_RATE_LIMIT = 'Το GBIF έθεσε προσωρινό όριο αιτημάτων. Δοκίμασε ξανά αργότερα.';
 
-export function bindTaxonomySearch(container, onSelect) {
+export function bindTaxonomySearch(container, onSelect, lookup) {
   const input = container.querySelector('#taxonomyQuery');
   const list = container.querySelector('#taxonomyOptions');
   const status = container.querySelector('#taxonomyStatus');
   let results = [];
   let active = -1;
-  let timer;
-  let request;
-
-  function cancel() {
-    clearTimeout(timer);
-    request?.abort();
-    request = undefined;
-  }
+  let sequence = 0;
 
   function setActive(index) {
     active = index;
@@ -37,8 +30,8 @@ export function bindTaxonomySearch(container, onSelect) {
   function choose(index) {
     const item = results[index];
     if (!item) return;
+    sequence++;
     input.value = item.commonName ?? item.name;
-    cancel();
     results = [];
     toggle(false);
     status.textContent = '';
@@ -52,8 +45,10 @@ export function bindTaxonomySearch(container, onSelect) {
       const option = document.createElement('li');
       option.id = 'taxonomy-option-' + index;
       option.setAttribute('role', 'option');
-      option.textContent = [item.commonName, item.name, item.synonym ? `συνώνυμο ${item.synonym}` : null]
-        .filter(Boolean).join(' · ');
+      const scientific = document.createElement('i');
+      scientific.lang = 'la';
+      scientific.textContent = item.name;
+      option.append(item.commonName || missingGreekName, ' · ', scientific);
       option.onpointerdown = event => event.preventDefault();
       option.onclick = () => choose(index);
       list.append(option);
@@ -62,28 +57,21 @@ export function bindTaxonomySearch(container, onSelect) {
     toggle(document.activeElement === input);
   }
 
-  function schedule() {
-    cancel();
+  async function schedule() {
+    const token = ++sequence;
+    const value = input.value.trim();
     render([]);
     status.textContent = '';
-    const value = input.value.trim();
     if (value.length < 3) return;
-    timer = setTimeout(async () => {
-      const controller = new AbortController();
-      request = controller;
-      status.textContent = 'Αναζήτηση ονομάτων στο GBIF…';
-      try {
-        const items = await searchTaxonomy(value, controller.signal);
-        if (controller !== request) return;
-        render(items);
-        status.textContent = items.length ? `${items.length} προτάσεις ονομάτων.` : 'Δεν βρέθηκαν προτάσεις ονομάτων.';
-      } catch (error) {
-        if (controller === request) status.textContent = error.retryAfter
-          ? GBIF_RATE_LIMIT : 'Η αναζήτηση ονομάτων απέτυχε. Δοκίμασε ξανά.';
-      } finally {
-        if (controller === request) request = undefined;
-      }
-    }, 350);
+    status.textContent = 'Φόρτωση καταλόγου…';
+    try {
+      const items = await lookup(value);
+      if (token !== sequence) return;
+      render(items);
+      status.textContent = items.length ? `${items.length} προτάσεις.` : 'Δεν βρέθηκε είδος στον τεκμηριωμένο κατάλογο Ελλάδας.';
+    } catch {
+      if (token === sequence) status.textContent = 'Ο κατάλογος δεν φορτώθηκε. Δοκίμασε ξανά.';
+    }
   }
 
   input.oninput = event => { if (!event.isComposing) schedule(); };
@@ -91,10 +79,10 @@ export function bindTaxonomySearch(container, onSelect) {
   input.onblur = () => toggle(false);
   input.onfocus = () => toggle(true);
   input.onkeydown = event => {
-    if (event.key === 'Escape' && (!list.hidden || request)) {
+    if (event.key === 'Escape' && (!list.hidden || status.textContent === 'Φόρτωση καταλόγου…')) {
+      sequence++;
       event.preventDefault();
       event.stopPropagation();
-      cancel();
       toggle(false);
       status.textContent = '';
     } else if (results.length && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
@@ -111,7 +99,7 @@ export function bindTaxonomySearch(container, onSelect) {
   };
 
   return function reset() {
-    cancel();
+    sequence++;
     input.value = '';
     render([]);
     status.textContent = '';

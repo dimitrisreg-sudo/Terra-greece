@@ -6,13 +6,12 @@ export function renderPlacePanel(content, controller, layer, map, initialPoint) 
   const panel = document.createElement('section');
   panel.className = 'personal-places-panel';
   panel.innerHTML = `
-    <p class="muted">Τα σημεία αποθηκεύονται σε αυτόν τον browser. Ο browser ή ο χρήστης μπορεί να διαγράψει τα δεδομένα. Οι κατηγορίες είναι προσωπικές ετικέτες χωρίς επαλήθευση πρόσβασης ή ασφάλειας.</p>
     <p id="placeStorage" role="status"></p>
     <div class="measurement-actions">
       <button id="placeNew" type="button" class="action">Νέο σημείο</button>
       <button id="placeReturn" type="button" class="action" hidden>Επιστροφή στον δημόσιο χάρτη</button>
     </div>
-    <p id="placePrivate" class="muted" hidden>Ιδιωτική προβολή. Τα απομακρυσμένα υπόβαθρα έχουν ανασταλεί μέχρι να επιστρέψεις.</p>
+    <p id="placePrivate" class="muted" hidden>Ιδιωτική προβολή · χωρίς απομακρυσμένα υπόβαθρα.</p>
     <form id="placeForm" novalidate hidden>
       <label>Όνομα <input id="placeName" maxlength="100" required></label>
       <label>Κατηγορία <select id="placeCategory"></select></label>
@@ -36,7 +35,7 @@ export function renderPlacePanel(content, controller, layer, map, initialPoint) 
     </div>
     <details>
       <summary>Αντίγραφα ασφαλείας</summary>
-      <p class="muted">Το αρχείο JSON περιέχει τις ιδιωτικές συντεταγμένες και σημειώσεις σου. Φύλαξέ το σε ασφαλές μέρος.</p>
+      <p class="muted">Το JSON περιέχει ιδιωτικά δεδομένα.</p>
       <button id="placeExport" class="action" type="button">Λήψη αντιγράφου JSON</button>
       <label>Αρχείο αντιγράφου <input id="placeImport" type="file" accept=".json,application/json"></label>
       <label>Τρόπος εισαγωγής <select id="placeImportMode"><option value="merge">Συγχώνευση</option><option value="replace">Αντικατάσταση</option></select></label>

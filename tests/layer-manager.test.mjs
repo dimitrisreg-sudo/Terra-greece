@@ -80,3 +80,4 @@ test('the base map is exclusive, tile instances are reused, and overlapping priv
   layers.setOverlay('geology', false);
   assert.deepEqual(rendered(), ['atlas-basemap']);
 });
+

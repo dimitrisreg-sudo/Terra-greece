@@ -34,7 +34,7 @@ async function checkViewport(browser, width, height) {
     }));
     await page.route(/^https:\/\//, route => {
       const target = new URL(route.request().url());
-      if (target.hostname === 'overpass-api.de') return route.fulfill({ json: payload });
+      if (target.hostname === 'ovp.dresel.systems') return route.fulfill({ json: payload });
       if (target.hostname === 'api.gbif.org') gbif.push(target.pathname);
       if (target.hostname === 'api.open-meteo.com' && target.pathname === '/v1/elevation') {
         const points = target.searchParams.get('latitude').split(',');
@@ -59,9 +59,12 @@ async function checkViewport(browser, width, height) {
     if (mobile) await find('#menuToggle').click();
     await find('#btnTrails').click();
     await find('#trailVisibility').check();
+    await find('#trailScopeLocal').check();
     await page.evaluate(() => testMap.setView([40.09, 22.36], 15, { animate: false }));
     const currentView = await view();
     await find('#exploreTrails').click();
+    await find('#trailStatus').getByText(/χαρτογραφημένα στοιχεία/).waitFor();
+    await find('#trailResultsSummary').click();
     await way.click();
     assert.match(await panel.innerText(), /Οριζόντιο μήκος χαρτογραφημένης γεωμετρίας: \d+ m/);
     assert.deepEqual(requests, []);
@@ -121,3 +124,4 @@ async function checkViewport(browser, width, height) {
   console.error(error);
   process.exitCode = 1;
 });
+

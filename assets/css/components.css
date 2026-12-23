@@ -42,7 +42,6 @@
 .nav-icon { flex: 0 0 24px; text-align: center; font-size: 1.25rem; line-height: 1; }
 .nav-future { color: var(--muted); }
 .nav-future small { display: block; font-weight: 500; }
-.nav-map-actions { display: grid; gap: 4px; padding-top: 7px; border-top: 1px solid var(--line); }
 .nav-button:hover, .close:hover, .entry:hover { background: var(--paper); border-color: var(--olive); }
 .nav-button[aria-expanded="true"]:not(#menuToggle) { background: var(--forest); color: var(--white); }
 .rail .nav-button {
@@ -518,9 +517,11 @@
 .trail-panel { overflow-wrap: anywhere; }
 .trail-panel #exploreTrails, .trail-panel .entry { min-height: 44px; }
 .trail-panel .entry[aria-pressed="true"] { border-color: #77502a; background: #f5ebd9; }
-.trail-panel dl { margin-block: .5rem; }
-.trail-panel dt { font-weight: 650; }
-.trail-panel dd { margin: .15rem 0 .45rem; }
+.trail-panel fieldset { min-width: 0; margin: .55rem 0; padding: .5rem; border: 1px solid var(--border, #b9c3b4); }
+.trail-panel legend { font-weight: 650; padding-inline: .25rem; }
+.trail-panel .option { min-height: 36px; margin: .15rem 0; }
+.trail-panel #trailResultsSummary { cursor: pointer; min-height: 44px; align-content: center; }
+.trail-panel #trailDetails h3 { margin-bottom: .3rem; }
 
 .trail-elevation { margin-block: 1rem; overflow-wrap: anywhere; }
 .trail-elevation button, .trail-elevation summary { min-height: 44px; }
@@ -602,3 +603,142 @@
 .layer-manager p { margin: .25rem 0; }
 .layer-manager .option { min-height: 44px; margin: 0; }
 .layer-manager .muted { overflow-wrap: anywhere; }
+
+.compact-location { margin: 0; }
+.compact-location dt { font-weight: 700; }
+.compact-location dd { margin: .15rem 0 .65rem; overflow-wrap: anywhere; }
+.compact-sources { font-size: .88rem; }
+.species-card { display: grid; gap: .2rem; min-width: 0; padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; overflow-wrap: anywhere; }
+.species-card img { width: 100%; height: auto; max-height: 12rem; object-fit: contain; }
+.species-card details { font-size: .85rem; }
+#speciesList { display: grid; gap: .45rem; }
+
+.species-description p { margin: .25rem 0; line-height: 1.45; }
+.conifer-characteristics { margin: .25rem 0; }
+.conifer-characteristics dt { font-weight: 650; margin: .6rem 0 .1rem; }
+.conifer-characteristics dt:first-child { margin-top: 0; }
+.conifer-characteristics dd { margin: 0; line-height: 1.5; }
+.species-description-source { font-size: .8rem; }
+
+.species-map-action { min-height: 44px; margin-top: .5rem; }
+.species-map-status {
+  position: absolute;
+  z-index: 500;
+  bottom: calc(38px + env(safe-area-inset-bottom));
+  left: calc(10px + env(safe-area-inset-left));
+  right: calc(10px + env(safe-area-inset-right));
+  max-width: 29rem;
+  padding: .65rem .8rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  box-shadow: 0 2px 8px #0002;
+  overflow-wrap: anywhere;
+}
+.species-map-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.species-map-status p { margin: .25rem 0 .55rem; }
+.species-map-status .action { min-height: 44px; }
+
+@media (max-width: 799.98px) {
+  .species-reading .panel-header { padding-block: .6rem; }
+  .species-reading .species-card { padding: .75rem; font-size: 1rem; gap: .5rem; }
+  .species-reading .species-card img { max-height: min(52dvh, 30rem); }
+  .species-reading .species-description p { line-height: 1.65; }
+}
+
+/* Central information panel */
+.about-panel h3 { margin: .9rem 0 .45rem; }
+.about-group { border: 1px solid var(--border, #b9c3b4); border-radius: 6px; margin: .5rem 0; padding: .5rem .65rem; overflow-wrap: anywhere; min-width: 0; }
+.about-group > summary { cursor: pointer; min-height: 36px; align-content: center; font-weight: 650; }
+.about-group .sources { padding-inline-start: 1.15rem; }
+.about-group .sources li { margin-block: .6rem; }
+.about-group .sources p { margin: .2rem 0; }
+.about-group h4 { margin: .65rem 0 .2rem; }
+.photo-credit { align-self: flex-start; font: inherit; font-size: .73rem; border: 0; padding: .15rem 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+
+/* Accessible full-window photo viewer, independent of the map and sidebar. */
+.species-photo-trigger {
+  position: relative; display: block; width: 100%; min-width: 0; border: 0; padding: 0;
+  background: transparent; cursor: zoom-in !important; border-radius: .25rem;
+}
+.species-photo-trigger img { display: block; cursor: zoom-in; }
+.species-photo-trigger::after {
+  content: '⤢'; position: absolute; right: .3rem; bottom: .3rem;
+  display: grid; place-items: center; width: 1.65rem; height: 1.65rem;
+  background: #101512c9; color: #fff; border-radius: .3rem;
+  font-size: 1.1rem; pointer-events: none;
+}
+.species-photo-viewer {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0;
+  width: min(94vw, 1440px); height: min(94vh, 1050px); height: min(94dvh, 1050px);
+  max-width: none; max-height: none; background: #101512; color: #fff;
+  border-radius: .65rem; overflow: hidden; box-shadow: 0 12px 50px #0008;
+}
+.species-photo-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.species-photo-viewer::backdrop { background: #000c; }
+.species-photo-viewer-header {
+  min-width: 0; display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; padding: .3rem .6rem .3rem 1rem; background: #1d2722;
+}
+.species-photo-viewer-header span { font-weight: 600; overflow-wrap: anywhere; }
+.species-photo-viewer-close {
+  border: 0; background: transparent; color: white; font-size: 2rem;
+  width: 44px; height: 44px; flex: 0 0 44px; line-height: 1;
+  border-radius: .35rem;
+}
+.species-photo-viewer-close:focus-visible { outline-color: #fff; }
+.species-photo-viewer-media {
+  position: relative; min-width: 0; min-height: 0;
+}
+.species-photo-viewer-media img {
+  position: absolute; inset: .4rem; display: block;
+  width: calc(100% - .8rem); height: calc(100% - .8rem); object-fit: contain;
+}
+@media (max-width: 799px) {
+  .species-photo-viewer {
+    width: 100vw; height: 100vh; height: 100dvh; border-radius: 0;
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .species-photo-viewer-header { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(.6rem, env(safe-area-inset-right)); }
+}
+
+
+/* Historical vegetation legend travels with the active map layer. */
+.map-stage { container-type: inline-size; }
+.vegetation-map-legend {
+  box-sizing: border-box;
+  width: min(17rem, calc(100cqw - 20px));
+  max-width: calc(100cqw - 20px);
+  background: var(--white, #fff);
+  color: var(--forest, #263728);
+  border: 1px solid var(--line, #bcc5bd);
+  border-radius: .5rem;
+  box-shadow: 0 2px 8px #0003;
+  font: .82rem/1.35 system-ui, sans-serif;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.leaflet-top .vegetation-map-legend { margin-top: 10px; }
+.leaflet-right .vegetation-map-legend { margin-right: calc(10px + env(safe-area-inset-right)); }
+.vegetation-map-legend summary {
+  cursor: pointer; font-weight: 700; padding: .65rem .7rem;
+  min-height: 36px; box-sizing: border-box;
+}
+.vegetation-map-legend:not([open]) { width: auto; }
+.vegetation-legend-content {
+  padding: .2rem .7rem .65rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(48vh, 360px);
+  max-height: min(48dvh, 360px);
+}
+.vegetation-legend-content small { display: block; opacity: .8; font-size: .73rem; }
+.vegetation-legend-content ul { list-style: none; margin: .45rem 0 0; padding: 0; }
+.vegetation-legend-content li { display: flex; align-items: flex-start; gap: .45rem; margin: .38rem 0; overflow-wrap: anywhere; }
+.vegetation-swatch { display: inline-block; flex: 0 0 1.15rem; width: 1.15rem; height: .9rem; border: 1px solid #718071; margin-top: .13rem; }
+@media (max-width: 799px) {
+  .vegetation-map-legend { width: min(14.5rem, calc(100vw - 86px)); max-width: calc(100cqw - 86px); }
+  .leaflet-top .vegetation-map-legend { margin-top: calc(54px + env(safe-area-inset-top)); }
+  .leaflet-right .vegetation-map-legend { margin-right: calc(66px + env(safe-area-inset-right)); }
+  .vegetation-legend-content { max-height: min(28vh, 250px); max-height: min(28dvh, 250px); }
+}

@@ -2,7 +2,7 @@ name: Terra Greece regression
 
 on:
   push:
-    branches: [feature/phase-5-species-profiles, feature/phase-6-trails, feature/phase-6-elevation, feature/phase-6-route-planner, feature/phase-6-gps, feature/phase-6-gis-import, feature/phase-6-gis-stabilization, feature/phase-7-measurements, feature/phase-7-favorites, feature/phase-7-layer-manager]
+    branches: [feature/phase-5-species-profiles, feature/phase-6-trails, feature/phase-6-elevation, feature/phase-6-route-planner, feature/phase-6-gps, feature/phase-6-gis-import, feature/phase-6-gis-stabilization, feature/phase-7-measurements, feature/phase-7-favorites, feature/phase-7-layer-manager, feature/phase-7-personal-simplification]
   pull_request:
 
 permissions:

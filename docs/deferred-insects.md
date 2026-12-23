@@ -1,0 +1,3 @@
+# Deferred insect catalogue (22 December 2026)
+
+The Insecta category is temporarily hidden at the user's request. The runtime index excludes any record with GBIF Insecta class key 216, including all-group search. The fauna root and the existing other-invertebrate category also exclude that class. Raw country snapshot bytes and their manifest are unchanged so this section can be restored in the future. The original source catalogue currently contains 960 insect records. Other invertebrates (including arachnids, myriapods, marine and terrestrial molluscs and crustaceans) remain visible. Insect-only source references have been removed from the live information panel but preserved in the versioned source data and repository history.

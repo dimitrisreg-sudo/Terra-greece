@@ -8,8 +8,6 @@ const vendor = path.join(__dirname, '../vendor/leaflet');
 const leaf = fs.readFileSync(path.join(vendor, 'leaflet.js'), 'utf8');
 const tile = fs.readFileSync(path.join(vendor, 'images/layers.png'));
 const line = [[22.3575, 40.09], [22.3625, 40.09]];
-const feature = { type: 'Feature', properties: { name: 'Συνθετική γραμμή' },
-  geometry: { type: 'LineString', coordinates: line } };
 const trail = { elements: [{ type: 'way', id: 21, tags: { highway: 'path', name: 'Συνθετικό μονοπάτι' },
   geometry: line.map(([lon, lat]) => ({ lat, lon })) }] };
 const species = { key: 5231190, rank: 'SPECIES', taxonomicStatus: 'ACCEPTED', canonicalName: 'Passer domesticus', kingdom: 'Animalia' };
@@ -40,7 +38,7 @@ async function check(browser, width, height) {
       const target = new URL(request.url());
       if (target.origin === new URL(url).origin) return route.fallback();
       remote.push({ target, type: request.resourceType() });
-      if (target.hostname === 'overpass-api.de') return route.fulfill({ json: trail });
+      if (target.hostname === 'ovp.dresel.systems') return route.fulfill({ json: trail });
       if (target.hostname === 'api.gbif.org') {
         return route.fulfill({ json: target.pathname.endsWith('/parents') ? [{ key: 1 }] : { results: [species], endOfRecords: true } });
       }
@@ -48,6 +46,9 @@ async function check(browser, width, height) {
     });
     const find = id => page.locator('#' + id);
     const nav = async id => {
+      if (mobile && await page.locator('.atlas.species-reading').count()) {
+        await page.locator('#closeSheet').click();
+      }
       if (mobile) await find('menuToggle').click();
       await find(id).click();
     };
@@ -96,11 +97,13 @@ async function check(browser, width, height) {
     await page.locator('[data-species-key="5231190"]').waitFor();
 
     await nav('btnLayers');
-    await find('gisFiles').setInputFiles({ name: 'synthetic.geojson', mimeType: 'application/geo+json', buffer: Buffer.from(JSON.stringify(feature)) });
-    await find('gisStatus').getByText(/Εισήχθησαν 1/).waitFor();
+    assert.equal(await find('gisFiles').count(), 0);
     await nav('btnTrails');
     await find('trailVisibility').check();
+    await find('trailScopeLocal').check();
     await find('exploreTrails').click();
+    await find('trailStatus').getByText(/χαρτογραφημένα στοιχεία/).waitFor();
+    await find('trailResultsSummary').click();
     await page.locator('[data-trail-key="way/21"]').click();
     const planner = page.getByRole('button', { name: 'Σχεδιασμός διαδρομής', exact: true });
     const mapped = page.getByRole('button', { name: 'Χαρτογραφημένα μονοπάτια', exact: true });
@@ -173,7 +176,7 @@ async function check(browser, width, height) {
     await planner.click();
     await find('routeSummary').getByText(/2 σημεία · 1 τμήμα/).waitFor();
     await nav('btnLayers');
-    assert.equal(await page.locator('#gisLayers input[type=checkbox]').isChecked(), true);
+    assert.equal(await find('gisFiles').count(), 0);
     await find('btnLocate').click();
     await find('startGps').click();
     await page.evaluate(() => testGps.fix({ coords: { latitude: 40.09, longitude: 22.36, accuracy: 5 }, timestamp: Date.now() }));
@@ -190,7 +193,7 @@ async function check(browser, width, height) {
     assert.deepEqual(await gps(), [1, 0]);
     await find('stopGps').click();
     assert.deepEqual(await gps(), [1, 1]);
-    assert.equal(remote.filter(({ target }) => target.hostname === 'overpass-api.de').length, 1);
+    assert.equal(remote.filter(({ target }) => target.hostname === 'ovp.dresel.systems').length, 1);
     assert.ok(remote.every(({ target }) => !/\/occurrence(?:\/|$)/.test(target.pathname)));
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
@@ -205,3 +208,4 @@ async function check(browser, width, height) {
     }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

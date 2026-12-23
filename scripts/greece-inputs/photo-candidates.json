@@ -1,0 +1,132 @@
+{
+  "5229490": {
+    "scientificName": "Pica pica",
+    "candidate": {
+      "speciesKey": "5229490",
+      "scientificName": "Pica pica",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Eurasian_magpie_2024_03_03_02.jpg",
+      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Eurasian_magpie_2024_03_03_02.jpg/500px-Eurasian_magpie_2024_03_03_02.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eurasian_magpie_2024_03_03_02.jpg",
+      "creator": "Alexis Lours",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "matchingEvidence": {
+        "provider": "Wikimedia Commons",
+        "wikidata": "Q25307",
+        "scientificName": "Pica pica",
+        "wikidataProperties": [
+          "P225",
+          "P18"
+        ],
+        "gbifIdMatches": true,
+        "commonsFile": "File:Eurasian magpie 2024 03 03 02.jpg"
+      },
+      "reviewStatus": "pending",
+      "fungalReviewRequired": false
+    }
+  },
+  "2487879": {
+    "scientificName": "Cyanistes caeruleus",
+    "candidate": {
+      "speciesKey": "2487879",
+      "scientificName": "Cyanistes caeruleus",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/88/Parus_caeruleus1.jpg",
+      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Parus_caeruleus1.jpg/500px-Parus_caeruleus1.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parus_caeruleus1.jpg",
+      "creator": "Sławek Staszczuk",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "matchingEvidence": {
+        "provider": "Wikimedia Commons",
+        "wikidata": "Q25404",
+        "scientificName": "Cyanistes caeruleus",
+        "wikidataProperties": [
+          "P225",
+          "P18"
+        ],
+        "gbifIdMatches": true,
+        "commonsFile": "File:Parus caeruleus1.jpg"
+      },
+      "reviewStatus": "pending",
+      "fungalReviewRequired": false
+    }
+  },
+  "5285604": {
+    "scientificName": "Pinus halepensis",
+    "candidate": {
+      "speciesKey": "5285604",
+      "scientificName": "Pinus halepensis",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg",
+      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg/500px-Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg",
+      "creator": "spacebirdy (also known as geimfyglið (:> )=| made with Sternenlaus -spirit)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "matchingEvidence": {
+        "provider": "Wikimedia Commons",
+        "wikidata": "Q211457",
+        "scientificName": "Pinus halepensis",
+        "wikidataProperties": [
+          "P225",
+          "P18"
+        ],
+        "gbifIdMatches": true,
+        "commonsFile": "File:Calanques -- Calanque de Port Pin - Pinus halepensis.jpg"
+      },
+      "reviewStatus": "pending",
+      "fungalReviewRequired": false
+    }
+  },
+  "8168319": {
+    "scientificName": "Amanita muscaria",
+    "candidate": {
+      "speciesKey": "8168319",
+      "scientificName": "Amanita muscaria",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Amanita_muscaria%2C_Kyiv_Region%2C_Pushcha-Vodytsia_Forestry.jpg",
+      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Amanita_muscaria%2C_Kyiv_Region%2C_Pushcha-Vodytsia_Forestry.jpg/500px-Amanita_muscaria%2C_Kyiv_Region%2C_Pushcha-Vodytsia_Forestry.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amanita_muscaria,_Kyiv_Region,_Pushcha-Vodytsia_Forestry.jpg",
+      "creator": "K. Chaikovska (Kate Chkv)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "matchingEvidence": {
+        "provider": "Wikimedia Commons",
+        "wikidata": "Q131227",
+        "scientificName": "Amanita muscaria",
+        "wikidataProperties": [
+          "P225",
+          "P18"
+        ],
+        "gbifIdMatches": true,
+        "commonsFile": "File:Amanita muscaria, Kyiv Region, Pushcha-Vodytsia Forestry.jpg"
+      },
+      "reviewStatus": "pending",
+      "fungalReviewRequired": true
+    }
+  },
+  "2548311": {
+    "scientificName": "Trametes versicolor",
+    "candidate": {
+      "speciesKey": "2548311",
+      "scientificName": "Trametes versicolor",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Velvet_Revolver.jpg",
+      "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Velvet_Revolver.jpg/500px-Velvet_Revolver.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Velvet_Revolver.jpg",
+      "creator": "Steve Jurvetson from Menlo Park, USA",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "matchingEvidence": {
+        "provider": "Wikimedia Commons",
+        "wikidata": "Q753833",
+        "scientificName": "Trametes versicolor",
+        "wikidataProperties": [
+          "P225",
+          "P18"
+        ],
+        "gbifIdMatches": true,
+        "commonsFile": "File:Velvet Revolver.jpg"
+      },
+      "reviewStatus": "pending",
+      "fungalReviewRequired": true
+    }
+  }
+}

@@ -49,6 +49,9 @@ async function checkViewport(browser, width, height) {
     const planner = page.getByRole('region', { name: 'Σχεδιασμός διαδρομής' });
     const status = find('routeStatus');
     const nav = async id => {
+      if (mobile && await page.locator('.atlas.species-reading').count()) {
+        await page.locator('#closeSheet').click();
+      }
       if (mobile) await find('menuToggle').click();
       await find(id).click();
     };
@@ -160,7 +163,7 @@ async function checkViewport(browser, width, height) {
     await mode();
     await find('routeSummary').getByText(/4 σημεία/).waitFor();
     assert.deepEqual(await view(), currentView);
-    assert.ok(gbif.length > 0 && gbif.every(endpoint => endpoint.startsWith('/v1/species/')));
+    assert.deepEqual(gbif, []);
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {

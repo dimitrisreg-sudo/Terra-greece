@@ -1,18 +1,20 @@
 import { positionError } from './browser-geolocation.js';
 import { fixLifetime, readPosition } from './position.js';
 
-export function createGpsSession({ geolocation, visible, publish, now = Date.now, schedule = setTimeout, unschedule = clearTimeout }) {
+export function createGpsSession({ geolocation, visible, publish, now = Date.now, schedule = setTimeout, unschedule = clearTimeout, remember = () => {} }) {
   let watch;
   let timer;
   let lastTimestamp;
   let token;
+  let enabled = false;
+  let pageInactive = false;
 
   function forget() {
     if (timer !== undefined) unschedule(timer);
     timer = undefined;
   }
 
-  function stop(status = 'stopped') {
+  function pause(status = 'hidden') {
     token = undefined;
     if (watch !== undefined) geolocation.clear(watch);
     watch = undefined;
@@ -21,9 +23,19 @@ export function createGpsSession({ geolocation, visible, publish, now = Date.now
     publish({ status, tracking: false });
   }
 
-  function start() {
-    if (token) return;
-    if (!visible()) return stop('hidden');
+  function setEnabled(value) {
+    enabled = value;
+    remember(value);
+  }
+
+  function stop(status = 'stopped') {
+    setEnabled(false);
+    pause(status);
+  }
+
+  function resume() {
+    if (!enabled || token || pageInactive) return;
+    if (!visible()) return pause();
     if (!geolocation) return stop('unsupported');
     const active = {};
     token = active;
@@ -59,5 +71,26 @@ export function createGpsSession({ geolocation, visible, publish, now = Date.now
     }
   }
 
-  return { start, stop, visibilityChanged() { if (token && !visible()) stop('hidden'); } };
+  function start() {
+    setEnabled(true);
+    resume();
+  }
+
+  return {
+    start, stop,
+    get enabled() { return enabled; },
+    visibilityChanged() {
+      if (!visible()) {
+        if (token) pause();
+      } else resume();
+    },
+    pageHidden() {
+      pageInactive = true;
+      if (enabled) pause();
+    },
+    pageShown() {
+      pageInactive = false;
+      resume();
+    },
+  };
 }

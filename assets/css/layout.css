@@ -103,3 +103,17 @@
   .sheet:not([hidden]) + .info:not([hidden]) { display: flex; }
   .map-stage .map-brand { display: none; }
 }
+
+/* Species reading is a separate mobile screen, not a bottom sheet. */
+@media (max-width: 799.98px) {
+  .atlas.species-reading { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .atlas.species-reading :is(.map-stage, .navigation) { visibility: hidden; }
+  .atlas.species-reading .sheet {
+    grid-area: 1 / 1;
+    max-height: none;
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* The explicit map action leaves the selected card behind, not over the map. */
+.atlas.species-map-only .info { display: none; }

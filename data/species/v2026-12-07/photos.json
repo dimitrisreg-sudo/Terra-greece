@@ -1,0 +1,56 @@
+{
+  "5229490": {
+    "speciesKey": "5229490",
+    "scientificName": "Pica pica",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Eurasian_magpie_2024_03_03_02.jpg",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Eurasian_magpie_2024_03_03_02.jpg/500px-Eurasian_magpie_2024_03_03_02.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eurasian_magpie_2024_03_03_02.jpg",
+    "creator": "Alexis Lours",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q25307",
+      "scientificName": "Pica pica",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Eurasian magpie 2024 03 03 02.jpg"
+    },
+    "reviewStatus": "approved",
+    "fungalReviewRequired": false,
+    "review": {
+      "reviewer": "Terra Greece Phase 7.4.3 documented visual review",
+      "date": "2026-12-07"
+    }
+  },
+  "2487879": {
+    "speciesKey": "2487879",
+    "scientificName": "Cyanistes caeruleus",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/88/Parus_caeruleus1.jpg",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Parus_caeruleus1.jpg/500px-Parus_caeruleus1.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parus_caeruleus1.jpg",
+    "creator": "Sławek Staszczuk",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q25404",
+      "scientificName": "Cyanistes caeruleus",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Parus caeruleus1.jpg"
+    },
+    "reviewStatus": "approved",
+    "fungalReviewRequired": false,
+    "review": {
+      "reviewer": "Terra Greece Phase 7.4.3 documented visual review",
+      "date": "2026-12-07"
+    }
+  }
+}

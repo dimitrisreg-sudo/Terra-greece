@@ -1,0 +1,443 @@
+{
+  "9595248": {
+    "speciesKey": "9595248",
+    "scientificName": "Eryx jaculus",
+    "reviewStatus": "source-matched",
+    "creator": "Mourad Harzallah",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/97737587/large.jpeg",
+    "sourceUrl": "https://www.inaturalist.org/photos/97737587",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Eryx jaculus",
+      "sourceScientificName": "Eryx jaculus",
+      "taxonId": 100411,
+      "photoId": 97737587,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "9624852": {
+    "speciesKey": "9624852",
+    "scientificName": "Xerotyphlops vermicularis",
+    "reviewStatus": "source-matched",
+    "creator": "Bart",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/18391247/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/18391247",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Xerotyphlops vermicularis",
+      "sourceScientificName": "Xerotyphlops vermicularis",
+      "taxonId": 514727,
+      "photoId": 18391247,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "5959617": {
+    "speciesKey": "5959617",
+    "scientificName": "Coronella austriaca",
+    "reviewStatus": "source-matched",
+    "creator": "Johannes S.",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/606844480/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/606844480",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Coronella austriaca",
+      "sourceScientificName": "Coronella austriaca",
+      "taxonId": 26904,
+      "photoId": 606844480,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2457224": {
+    "speciesKey": "2457224",
+    "scientificName": "Dolichophis caspius",
+    "reviewStatus": "source-matched",
+    "creator": "Bart",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/2683460/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/2683460",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Dolichophis caspius",
+      "sourceScientificName": "Dolichophis caspius",
+      "taxonId": 99496,
+      "photoId": 2683460,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2457232": {
+    "speciesKey": "2457232",
+    "scientificName": "Dolichophis jugularis",
+    "reviewStatus": "source-matched",
+    "creator": "Eleftherios Katsillis",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/421647370/large.jpeg",
+    "sourceUrl": "https://www.inaturalist.org/photos/421647370",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Dolichophis jugularis",
+      "sourceScientificName": "Dolichophis jugularis",
+      "taxonId": 73759,
+      "photoId": 421647370,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 236961834,
+      "observationUrl": "https://www.inaturalist.org/observations/236961834"
+    }
+  },
+  "2455751": {
+    "speciesKey": "2455751",
+    "scientificName": "Eirenis modestus",
+    "reviewStatus": "source-matched",
+    "creator": "Elliot Greiner",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/515191899/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/515191899",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Eirenis modestus",
+      "sourceScientificName": "Eirenis modestus",
+      "taxonId": 30293,
+      "photoId": 515191899,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 286570145,
+      "observationUrl": "https://www.inaturalist.org/observations/286570145"
+    }
+  },
+  "9099408": {
+    "speciesKey": "9099408",
+    "scientificName": "Elaphe quatuorlineata",
+    "reviewStatus": "source-matched",
+    "creator": "Chris Taklis",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/766755299/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/766755299",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Elaphe quatuorlineata",
+      "sourceScientificName": "Elaphe quatuorlineata",
+      "taxonId": 30237,
+      "photoId": 766755299,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 416346275,
+      "observationUrl": "https://www.inaturalist.org/observations/416346275"
+    }
+  },
+  "2458386": {
+    "speciesKey": "2458386",
+    "scientificName": "Elaphe sauromates",
+    "reviewStatus": "source-matched",
+    "creator": "Roman",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/26683380/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/26683380",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Elaphe sauromates",
+      "sourceScientificName": "Elaphe sauromates",
+      "taxonId": 30285,
+      "photoId": 26683380,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2458928": {
+    "speciesKey": "2458928",
+    "scientificName": "Hierophis gemonensis",
+    "reviewStatus": "source-matched",
+    "creator": "Benny Trapp",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/218240/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/218240",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Hierophis gemonensis",
+      "sourceScientificName": "Hierophis gemonensis",
+      "taxonId": 29917,
+      "photoId": 218240,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2458916": {
+    "speciesKey": "2458916",
+    "scientificName": "Hierophis viridiflavus",
+    "reviewStatus": "source-matched",
+    "creator": "Marco Bertolini",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/313046/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/313046",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Hierophis viridiflavus",
+      "sourceScientificName": "Hierophis viridiflavus",
+      "taxonId": 73823,
+      "photoId": 313046,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2459015": {
+    "speciesKey": "2459015",
+    "scientificName": "Hemorrhois nummifer",
+    "reviewStatus": "source-matched",
+    "creator": "Elliot Greiner",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/519152183/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/519152183",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Hemorrhois nummifer",
+      "sourceScientificName": "Hemorrhois nummifer",
+      "taxonId": 27038,
+      "photoId": 519152183,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 288666778,
+      "observationUrl": "https://www.inaturalist.org/observations/288666778"
+    }
+  },
+  "5223135": {
+    "speciesKey": "5223135",
+    "scientificName": "Platyceps najadum",
+    "reviewStatus": "source-matched",
+    "creator": "Bart",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/2683447/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/2683447",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Platyceps najadum",
+      "sourceScientificName": "Platyceps najadum",
+      "taxonId": 73910,
+      "photoId": 2683447,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2457466": {
+    "speciesKey": "2457466",
+    "scientificName": "Telescopus fallax",
+    "reviewStatus": "source-matched",
+    "creator": "Marina_Giann",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/725167315/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/725167315",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Telescopus fallax",
+      "sourceScientificName": "Telescopus fallax",
+      "taxonId": 64078,
+      "photoId": 725167315,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 395483539,
+      "observationUrl": "https://www.inaturalist.org/observations/395483539"
+    }
+  },
+  "2458538": {
+    "speciesKey": "2458538",
+    "scientificName": "Zamenis longissimus",
+    "reviewStatus": "source-matched",
+    "creator": "Легкий Сергій Валерійович",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/8062656/large.jpeg",
+    "sourceUrl": "https://www.inaturalist.org/photos/8062656",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Zamenis longissimus",
+      "sourceScientificName": "Zamenis longissimus",
+      "taxonId": 74009,
+      "photoId": 8062656,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2458374": {
+    "speciesKey": "2458374",
+    "scientificName": "Zamenis situla",
+    "reviewStatus": "source-matched",
+    "creator": "Δεν δηλώνεται (CC0)",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/735158382/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/735158382",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Zamenis situla",
+      "sourceScientificName": "Zamenis situla",
+      "taxonId": 74011,
+      "photoId": 735158382,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 400597600,
+      "observationUrl": "https://www.inaturalist.org/observations/400597600"
+    }
+  },
+  "6161347": {
+    "speciesKey": "6161347",
+    "scientificName": "Natrix natrix",
+    "reviewStatus": "source-matched",
+    "creator": "Andreas Eichler",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/422665152/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/422665152",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Natrix natrix",
+      "sourceScientificName": "Natrix natrix",
+      "taxonId": 966787,
+      "photoId": 422665152,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "6161327": {
+    "speciesKey": "6161327",
+    "scientificName": "Natrix tessellata",
+    "reviewStatus": "source-matched",
+    "creator": "carnifex",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/9512591/large.jpeg",
+    "sourceUrl": "https://www.inaturalist.org/photos/9512591",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Natrix tessellata",
+      "sourceScientificName": "Natrix tessellata",
+      "taxonId": 64346,
+      "photoId": 9512591,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "5959662": {
+    "speciesKey": "5959662",
+    "scientificName": "Malpolon insignitus",
+    "reviewStatus": "source-matched",
+    "creator": "Katya",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/4754023/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/4754023",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Malpolon insignitus",
+      "sourceScientificName": "Malpolon insignitus",
+      "taxonId": 29450,
+      "photoId": 4754023,
+      "matchMethod": "exact active species taxon photo"
+    }
+  },
+  "2444698": {
+    "speciesKey": "2444698",
+    "scientificName": "Macrovipera schweizeri",
+    "reviewStatus": "source-matched",
+    "creator": "Benny Trapp",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Benny_Trapp_Macrovipera_schweizeri.jpg/1280px-Benny_Trapp_Macrovipera_schweizeri.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Benny_Trapp_Macrovipera_schweizeri.jpg",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "scientificName": "Macrovipera schweizeri",
+      "sourceScientificName": "Macrovipera schweizeri",
+      "wikidata": "Q536300",
+      "matchMethod": "species specific Commons file in matching taxon category",
+      "commonsFile": "File:Benny Trapp Macrovipera schweizeri.jpg"
+    }
+  },
+  "4820419": {
+    "speciesKey": "4820419",
+    "scientificName": "Montivipera xanthina",
+    "reviewStatus": "source-matched",
+    "creator": "Meister Bichler",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/740906129/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/740906129",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Montivipera xanthina",
+      "sourceScientificName": "Montivipera xanthina",
+      "taxonId": 73874,
+      "photoId": 740906129,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 403521454,
+      "observationUrl": "https://www.inaturalist.org/observations/403521454"
+    }
+  },
+  "2444308": {
+    "speciesKey": "2444308",
+    "scientificName": "Vipera ammodytes",
+    "reviewStatus": "source-matched",
+    "creator": "mycoroco",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/740245900/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/740245900",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Vipera ammodytes",
+      "sourceScientificName": "Vipera ammodytes",
+      "taxonId": 1701177,
+      "photoId": 740245900,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 403186977,
+      "observationUrl": "https://www.inaturalist.org/observations/403186977"
+    }
+  },
+  "5960862": {
+    "speciesKey": "5960862",
+    "scientificName": "Vipera berus",
+    "reviewStatus": "source-matched",
+    "creator": "Rex Leung",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "thumbnailUrl": "https://inaturalist-open-data.s3.amazonaws.com/photos/775995795/large.jpg",
+    "sourceUrl": "https://www.inaturalist.org/photos/775995795",
+    "matchingEvidence": {
+      "provider": "iNaturalist",
+      "scientificName": "Vipera berus",
+      "sourceScientificName": "Vipera berus",
+      "taxonId": 966698,
+      "photoId": 775995795,
+      "matchMethod": "research-grade observation exact species",
+      "qualityGrade": "research",
+      "observationId": 420918084,
+      "observationUrl": "https://www.inaturalist.org/observations/420918084"
+    }
+  },
+  "9012191": {
+    "speciesKey": "9012191",
+    "scientificName": "Vipera graeca",
+    "reviewStatus": "source-matched",
+    "creator": "Konstantinos Kalaentzis",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Konstantinos_Kalaentzis_Vipera_graeca.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Konstantinos_Kalaentzis_Vipera_graeca.jpg",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "scientificName": "Vipera graeca",
+      "sourceScientificName": "Vipera graeca",
+      "wikidata": "Q28608740",
+      "matchMethod": "species specific Commons file in matching taxon category",
+      "commonsFile": "File:Konstantinos Kalaentzis Vipera graeca.jpg"
+    }
+  }
+}

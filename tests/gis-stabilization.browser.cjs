@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
+const { enableGisFixture } = require('./gis-ui-fixture.cjs');
 const url = process.env.TERRA_TEST_URL || 'http://127.0.0.1:8798/Terra-greece/';
 const features = Array.from({ length: 1000 }, (_, i) => ({
   type: 'Feature',
@@ -41,6 +42,7 @@ const payload = { name: 'regional.geojson', mimeType: 'application/geo+json',
           remote.push(route.request().url());
           return route.abort();
         });
+        await enableGisFixture(page);
         await page.goto(url);
         if (width < 800) await page.locator('#menuToggle').click();
         await page.locator('#btnLayers').click();

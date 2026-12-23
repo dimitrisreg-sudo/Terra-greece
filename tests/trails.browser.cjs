@@ -30,7 +30,7 @@ async function checkViewport(browser, width, height) {
     }));
     await page.route(/^https:\/\//, route => {
       const target = new URL(route.request().url());
-      if (target.hostname === 'overpass-api.de') {
+      if (target.hostname === 'ovp.dresel.systems') {
         overpass.push(target.searchParams.get('data'));
         return route.fulfill({ json: trailResponse });
       }
@@ -43,6 +43,9 @@ async function checkViewport(browser, width, height) {
     });
     const find = selector => page.locator(selector);
     const nav = async id => {
+      if (mobile && await page.locator('.atlas.species-reading').count()) {
+        await page.locator('#closeSheet').click();
+      }
       if (mobile) await find('#menuToggle').click();
       await find(id).click();
     };
@@ -60,20 +63,31 @@ async function checkViewport(browser, width, height) {
     await find('#speciesSearch').fill('Passer');
     await nav('#btnTrails');
     await find('#trailVisibility').check();
+    await find('#trailStatus').getByText(/καταχωρισμένα στοιχεία|στοιχεία στην προβολή/).waitFor({timeout:30000});
+    assert.equal(await find('#trailScopeNational').isChecked(), true);
+    await find('#trailPaths').uncheck();
+    assert.equal(await find('#trailRoutes').isChecked(), true);
+    await find('#trailPaths').check();
+    await find('#trailRoutes').uncheck();
+    assert.equal(await find('#trailPaths').isChecked(), true);
+    await find('#trailRoutes').check();
+    await find('#trailScopeLocal').check();
     assert.equal(await find('#exploreTrails').isDisabled(), true);
     assert.equal(overpass.length, 0);
     await page.evaluate(() => testMap.setView([40.09, 22.36], 15, { animate: false }));
     const currentView = await view();
     await find('#exploreTrails').click();
+    await find('#trailStatus').getByText(/χαρτογραφημένα στοιχεία/).waitFor();
+    await find('#trailResultsSummary').click();
     await find('[data-trail-key="relation/55"]').waitFor();
     assert.equal(overpass.length, 1);
-    assert.match(overpass[0], /out geom\([\d.,-]+\) 161/);
+    assert.match(overpass[0], /out geom 161/);
     const relation = find('[data-trail-key="relation/55"]');
     await relation.focus();
     await page.keyboard.press('Enter');
     assert.equal(await relation.getAttribute('aria-pressed'), 'true');
-    await find('#trailDetails').getByText('route=hiking', { exact: true }).waitFor();
-    assert.equal(await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
+    await find('#trailDetails').getByText('Καταχωρισμένη πεζοπορική διαδρομή', { exact: true }).waitFor();
+    assert.equal(await find('#trailDetails a').count(),0);
     assert.equal(await selectedCount(), 1);
     assert.deepEqual(await view(), currentView);
     await find('#trailVisibility').uncheck();
@@ -82,9 +96,9 @@ async function checkViewport(browser, width, height) {
     await find('#trailVisibility').check();
     assert.equal(await selectedCount(), 1);
     await find('[data-trail-key="way/21"]').click();
-    await find('#trailDetails').getByText('highway=path', { exact: true }).waitFor();
-    await find('#trailDetails').getByText('ground', { exact: true }).waitFor();
-    assert.ok(await find('#trailDetails').getByText('Μη διαθέσιμο στο OpenStreetMap').count() > 0);
+    await find('#trailDetails').getByText('Μεμονωμένο μονοπάτι', { exact: true }).waitFor();
+    assert.equal(await find('#trailDetails').getByText('Στοιχείο OpenStreetMap', {exact:true}).count(),0);
+    assert.equal(await find('#trailDetails').getByText('Μη διαθέσιμο στο OpenStreetMap').count(),0);
     assert.equal(await find('.atlas').evaluate(element => element.clientWidth === element.scrollWidth), true);
 
     await nav('#btnSpecies');
@@ -100,10 +114,14 @@ async function checkViewport(browser, width, height) {
     });
     if (mobile) await page.touchscreen.tap(...clickPoint);
     else await page.mouse.click(...clickPoint);
-    await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).waitFor();
-    assert.equal(await find('#trailDetails').getByRole('link', { name: 'Πρωτότυπη εγγραφή στο OpenStreetMap' }).getAttribute('href'), 'https://www.openstreetmap.org/relation/55');
+    await find('#trailDetails').getByText('Καταχωρισμένη πεζοπορική διαδρομή',{exact:true}).waitFor();
+    assert.equal(await find('#trailDetails a').count(),0);
+    await nav('#btnAbout');
+    await find('.about-group').getByText('Πηγές επιλεγμένων μονοπατιών',{exact:true}).click();
+    assert.equal(await find('#sheetContent a[href="https://www.openstreetmap.org/relation/55"]').count(),1);
+    await find('#closeSheet').click();
     assert.equal(overpass.length, 1);
-    assert.ok(gbif.length > 0 && gbif.every(endpoint => endpoint.startsWith('/v1/species/')));
+    assert.deepEqual(gbif, []);
     assert.deepEqual(errors, []);
     console.log(`${width}×${height} PASS`);
   } finally {
@@ -125,3 +143,4 @@ async function checkViewport(browser, width, height) {
   console.error(error);
   process.exitCode = 1;
 });
+

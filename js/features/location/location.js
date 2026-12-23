@@ -1,70 +1,40 @@
-import { createLandCoverData } from './land-cover-data.js';
-import { createClimateData } from './climate-data.js';
-import { createLocationData } from './location-data.js';
-import { createLocationPanel } from './location-panel.js';
-import { createSoilData } from './soil-data.js';
+import { createCompactLocationData } from './compact-location-data.js';
 
-export function bindLocation(leaflet, map, openSpecies, canSelectOnMap = () => true, openFavorites) {
+const metres = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
+
+export function bindLocation(leaflet, map, canSelectOnMap = () => true, openFavorites) {
   const panel = document.getElementById('info');
-  let locationValues = {};
-  let soilValues = {};
-  let climateValues = {};
-  let landCoverValues = {};
-  const render = () => view.update({ ...locationValues, ...soilValues, ...climateValues, ...landCoverValues });
-  const soil = createSoilData(values => {
-    soilValues = values;
-    render();
+  const content = document.getElementById('infoContent');
+  content.innerHTML = `
+    <dl class="compact-location">
+      <dt>Υψόμετρο</dt><dd id="compactElevation" aria-live="polite"></dd>
+      <dt>Λιθολογία</dt><dd id="compactLithology" aria-live="polite"></dd>
+      <dt>Βλαστητικός σχηματισμός</dt>
+      <dd>Μη διαθέσιμος</dd>
+    </dl>`;
+  const outputs = { elevation: content.querySelector('#compactElevation'), lithology: content.querySelector('#compactLithology') };
+  const data = createCompactLocationData((field, { status, value }) => {
+    outputs[field].textContent = status === 'ready'
+      ? (field === 'elevation' ? metres.format(value) + ' m' : value)
+      : { loading: 'Φόρτωση…', missing: 'Μη διαθέσιμο', error: 'Αδυναμία φόρτωσης' }[status];
   });
-  const climate = createClimateData(values => {
-    climateValues = values;
-    render();
-  });
-  const landCover = createLandCoverData(values => {
-    landCoverValues = values;
-    render();
-  });
-  const view = createLocationPanel(document.getElementById('locationTabs'), document.getElementById('infoContent'), {
-    onTabChange(tab) {
-      soil.setVisible(tab === 'soil');
-      climate.setVisible(tab === 'climate');
-      landCover.setVisible(tab === 'vegetation');
-    },
-    onSoilDepthChange: soil.setDepth,
-    exploreBiodiversity(taxonKey, trigger) {
-      if (!selectedPoint) return;
-      openSpecies({ taxonKey, trigger });
-    },
-  });
-  const selectData = createLocationData(values => {
-    locationValues = values;
-    render();
-  });
-  const title = document.getElementById('infoTitle');
   let marker;
   let focusReturn;
   let selectedPoint = null;
 
-  function showInfo(point, { trigger } = {}) {
+  function showInfo(point) {
     selectedPoint = point;
-    if (trigger) focusReturn = trigger;
-    else focusReturn = map.getContainer();
+    focusReturn = map.getContainer();
     if (marker) marker.remove();
     marker = leaflet.marker(point).addTo(map);
     panel.hidden = false;
-    view.overview();
-    soil.selectPoint(point);
-    climate.selectPoint(point);
-    landCover.selectPoint(point);
-    selectData(point);
-    if (trigger) title.focus({ preventScroll: true });
+    data.select(point.wrap());
     return point;
   }
 
   function closeInfo() {
     panel.hidden = true;
-    soil.setVisible(false);
-    climate.setVisible(false);
-    landCover.setVisible(false);
+    data.cancel();
     if (focusReturn?.getClientRects().length && !focusReturn.disabled) focusReturn.focus();
     else document.getElementById('menuToggle').focus();
   }
@@ -84,9 +54,4 @@ export function bindLocation(leaflet, map, openSpecies, canSelectOnMap = () => t
     event.preventDefault();
     closeInfo();
   });
-  const pin = document.getElementById('pin');
-  pin.onclick = () => {
-    if (canSelectOnMap()) showInfo(map.getCenter(), { trigger: pin });
-  };
-
 }

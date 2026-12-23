@@ -16,7 +16,7 @@ export function createCategorySelector(container, initial, onSelect) {
   function option(category) {
     if (!category.query) {
       const row = element('div', category.label, 'category-unavailable');
-      row.append(element('small', 'Εκκρεμεί επιστημονική τεκμηρίωση. ' + category.note));
+      row.append(element('small', 'Μη διαθέσιμο'));
       return row;
     }
     const label = element('label', '', 'category-choice');
@@ -47,7 +47,7 @@ export function createCategorySelector(container, initial, onSelect) {
   }
 
   function update(category) {
-    selection.textContent = 'Επιλογή: ' + category.label + (category.note ? '. ' + category.note : '');
+    selection.textContent = 'Επιλογή: ' + category.label;
   }
 
   fieldset.append(...SPECIES_CATEGORIES.map(branch));

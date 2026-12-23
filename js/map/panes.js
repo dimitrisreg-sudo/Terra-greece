@@ -10,3 +10,5 @@ export function atlasPane(map, name, interactive = false) {
   if (!interactive) pane.style.pointerEvents = 'none';
   return pane;
 }
+
+

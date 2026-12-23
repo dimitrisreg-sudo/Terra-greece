@@ -1,11 +1,11 @@
 export function registerWorkspaceLayers(registry, { trails, routeEditor, routeLayer, gpsLayer, measurements, places }) {
   registry.register({
-    id: 'manager-trails', group: 'routes', kind: 'toggle', label: 'Μονοπάτια OpenStreetMap',
+    id: 'manager-trails', group: 'routes', kind: 'toggle', label: 'Μονοπάτια',
     read: () => {
       const { enabled, status, limited, previousArea } = trails.state();
-      const messages = { idle: 'Αναζήτηση από την ενότητα Μονοπάτια', loading: 'loading',
+      const messages = { idle: 'Επίλεξε περιοχή από τη καρτέλα Μονοπάτια', loading: 'loading',
         ready: limited ? 'Μερικά αποτελέσματα' : previousArea ? 'Προβολή προηγούμενης περιοχής' : 'ready',
-        limited: 'Προσωρινός περιορισμός του Overpass', error: 'Το Overpass δεν είναι διαθέσιμο' };
+        limited: 'Προσωρινός περιορισμός του Overpass', error: 'Αποτυχία φόρτωσης μονοπατιών' };
       return { checked: enabled, status: enabled ? messages[status] : '' };
     },
     set: visible => trails.setEnabled(visible),
@@ -24,7 +24,7 @@ export function registerWorkspaceLayers(registry, { trails, routeEditor, routeLa
   registry.register({
     id: 'manager-gps', group: 'tools', label: 'Καθοδήγηση GPS',
     read: () => ({ status: { stopped: 'Ανενεργή', active: 'Ενεργή συνεδρία προσκηνίου',
-      waiting: 'Αναμονή θέσης', hidden: 'Η συνεδρία τερματίστηκε στο παρασκήνιο',
+      waiting: 'Αναμονή θέσης', hidden: 'GPS σε αναμονή μέχρι την επιστροφή στην εφαρμογή',
       stale: 'Αναμονή νεότερης θέσης', timeout: 'Έληξε ο χρόνος λήψης θέσης',
     }[gpsLayer.status] ?? 'Η θέση δεν είναι διαθέσιμη' }),
   });
@@ -35,3 +35,4 @@ export function registerWorkspaceLayers(registry, { trails, routeEditor, routeLa
   });
   for (const owner of [trails, routeEditor, places, measurements]) owner.subscribe(registry.refresh);
 }
+

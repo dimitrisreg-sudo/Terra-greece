@@ -1,0 +1,464 @@
+{
+  "2685484": {
+    "speciesKey": "2685484",
+    "scientificName": "Abies alba",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Abies_alba_Pyrenees-Orientales.jpg/500px-Abies_alba_Pyrenees-Orientales.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Abies_alba_Pyrenees-Orientales.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abies_alba_Pyrenees-Orientales.jpg",
+    "creator": "Steve & Jemma Copley on Flickr",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q146992",
+      "scientificName": "Abies alba",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Abies alba Pyrenees-Orientales.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2685326": {
+    "speciesKey": "2685326",
+    "scientificName": "Abies cephalonica",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Abies_ceph_Enos.JPG/500px-Abies_ceph_Enos.JPG",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Abies_ceph_Enos.JPG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abies_ceph_Enos.JPG",
+    "creator": "Albtalkourtaki",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q854892",
+      "scientificName": "Abies cephalonica",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Abies ceph Enos.JPG"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684030": {
+    "speciesKey": "2684030",
+    "scientificName": "Cupressus sempervirens",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Cypress_Halefka.JPG/500px-Cypress_Halefka.JPG",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Cypress_Halefka.JPG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cypress_Halefka.JPG",
+    "creator": "Chneophytou",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q147513",
+      "scientificName": "Cupressus sempervirens",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Cypress Halefka.JPG"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684709": {
+    "speciesKey": "2684709",
+    "scientificName": "Juniperus communis",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/JuniperusCommunisAlpina.jpg/500px-JuniperusCommunisAlpina.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d6/JuniperusCommunisAlpina.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:JuniperusCommunisAlpina.jpg",
+    "creator": "Neva Micheva",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q26325",
+      "scientificName": "Juniperus communis",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:JuniperusCommunisAlpina.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684584": {
+    "speciesKey": "2684584",
+    "scientificName": "Juniperus drupacea",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Juniperus_drupacea_1.JPG/500px-Juniperus_drupacea_1.JPG",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Juniperus_drupacea_1.JPG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juniperus_drupacea_1.JPG",
+    "creator": "Gideon Pisanty ( Gidip ) גדעון פיזנטי",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q1585952",
+      "scientificName": "Juniperus drupacea",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Juniperus drupacea 1.JPG"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684626": {
+    "speciesKey": "2684626",
+    "scientificName": "Juniperus excelsa",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Juniperus_excelsa_-_Boylu_Ardic_-_Greek_Juniper_07.JPG/500px-Juniperus_excelsa_-_Boylu_Ardic_-_Greek_Juniper_07.JPG",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Juniperus_excelsa_-_Boylu_Ardic_-_Greek_Juniper_07.JPG",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juniperus_excelsa_-_Boylu_Ardic_-_Greek_Juniper_07.JPG",
+    "creator": "Zeynel Cebeci",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q773892",
+      "scientificName": "Juniperus excelsa",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Juniperus excelsa - Boylu Ardic - Greek Juniper 07.JPG"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684648": {
+    "speciesKey": "2684648",
+    "scientificName": "Juniperus foetidissima",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Juniperus_foetidissima%2C_Alada%C4%9Flar_Mountains_1.jpg/500px-Juniperus_foetidissima%2C_Alada%C4%9Flar_Mountains_1.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Juniperus_foetidissima%2C_Alada%C4%9Flar_Mountains_1.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juniperus_foetidissima,_Alada%C4%9Flar_Mountains_1.jpg",
+    "creator": "Vince Smith from London, United Kingdom",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q1669527",
+      "scientificName": "Juniperus foetidissima",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Juniperus foetidissima, Aladağlar Mountains 1.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684451": {
+    "speciesKey": "2684451",
+    "scientificName": "Juniperus oxycedrus",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Cade1.jpg/500px-Cade1.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/be/Cade1.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cade1.jpg",
+    "creator": "Jean Tosti",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q184300",
+      "scientificName": "Juniperus oxycedrus",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Cade1.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2684640": {
+    "speciesKey": "2684640",
+    "scientificName": "Juniperus phoenicea",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Juniperus_phoenicea%2C_Tav%C3%A8rnoles.jpg/500px-Juniperus_phoenicea%2C_Tav%C3%A8rnoles.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Juniperus_phoenicea%2C_Tav%C3%A8rnoles.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juniperus_phoenicea,_Tav%C3%A8rnoles.jpg",
+    "creator": "Josepgesti",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q183497",
+      "scientificName": "Juniperus phoenicea",
+      "commonsFile": "File:Juniperus phoenicea, Tavèrnoles.jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Juniperus phoenicea, Tavèrnoles"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5284884": {
+    "speciesKey": "5284884",
+    "scientificName": "Picea abies",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Picea_abies_IMG_6858.jpg/500px-Picea_abies_IMG_6858.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/00/Picea_abies_IMG_6858.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Picea_abies_IMG_6858.jpg",
+    "creator": "Sdjurovic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q145992",
+      "scientificName": "Picea abies",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Picea abies IMG 6858.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285710": {
+    "speciesKey": "5285710",
+    "scientificName": "Pinus brutia",
+    "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Pinus_brutia%2803%29.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Pinus_brutia%2803%29.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinus_brutia(03).jpg",
+    "creator": "Georges Jansoone",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q628329",
+      "scientificName": "Pinus brutia",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Pinus brutia(03).jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285604": {
+    "speciesKey": "5285604",
+    "scientificName": "Pinus halepensis",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg/500px-Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Calanques_--_Calanque_de_Port_Pin_-_Pinus_halepensis.jpg",
+    "creator": "spacebirdy (also known as geimfyglið (:> )=| made with Sternenlaus -spirit)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q211457",
+      "scientificName": "Pinus halepensis",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Calanques -- Calanque de Port Pin - Pinus halepensis.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5284809": {
+    "speciesKey": "5284809",
+    "scientificName": "Pinus nigra",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Schwarzkiefer.jpg/500px-Schwarzkiefer.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/Schwarzkiefer.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schwarzkiefer.jpg",
+    "creator": "Karl Gruber",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q145954",
+      "scientificName": "Pinus nigra",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Schwarzkiefer.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285565": {
+    "speciesKey": "5285565",
+    "scientificName": "Pinus pinaster",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Maritime_Pine%2C_Sierra_de_las_Nieves_DSC_0300.jpg/500px-Maritime_Pine%2C_Sierra_de_las_Nieves_DSC_0300.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Maritime_Pine%2C_Sierra_de_las_Nieves_DSC_0300.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maritime_Pine,_Sierra_de_las_Nieves_DSC_0300.jpg",
+    "creator": "Michael Gaylard from Horsham, UK",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q271582",
+      "scientificName": "Pinus pinaster",
+      "commonsFile": "File:Maritime Pine, Sierra de las Nieves DSC 0300.jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Maritime Pine Pinus pinaster , Sierra de las Nieves Natural Park"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285165": {
+    "speciesKey": "5285165",
+    "scientificName": "Pinus pinea",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Pinus_pinea_Costa_Sancti_Petri.jpg/500px-Pinus_pinea_Costa_Sancti_Petri.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Pinus_pinea_Costa_Sancti_Petri.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinus_pinea_Costa_Sancti_Petri.jpg",
+    "creator": "Matt Westgate from everywhere",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q106094",
+      "scientificName": "Pinus pinea",
+      "commonsFile": "File:Pinus pinea Costa Sancti Petri.jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Pinus pinea , Costa Sancti Petri, Andalucía, Spain"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285637": {
+    "speciesKey": "5285637",
+    "scientificName": "Pinus sylvestris",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Pinus_sylvestris_Glenmuick.jpg/500px-Pinus_sylvestris_Glenmuick.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Pinus_sylvestris_Glenmuick.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinus_sylvestris_Glenmuick.jpg",
+    "creator": "Hello, I am Bruce on Flickr",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q133128",
+      "scientificName": "Pinus sylvestris",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Pinus sylvestris Glenmuick.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5284517": {
+    "speciesKey": "5284517",
+    "scientificName": "Taxus baccata",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Taxus_baccata_tree.jpg/500px-Taxus_baccata_tree.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Taxus_baccata_tree.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taxus_baccata_tree.jpg",
+    "creator": "Sitomon",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q179729",
+      "scientificName": "Taxus baccata",
+      "wikidataProperties": [
+        "P225",
+        "P18"
+      ],
+      "gbifIdMatches": true,
+      "commonsFile": "File:Taxus baccata tree.jpg"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "2685519": {
+    "speciesKey": "2685519",
+    "scientificName": "Abies borisii-regis",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Abies_borisii-regis_crown.jpg/500px-Abies_borisii-regis_crown.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Abies_borisii-regis_crown.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abies_borisii-regis_crown.jpg",
+    "creator": "NachoMC on Flickr",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q149327",
+      "scientificName": "Abies borisii-regis",
+      "commonsFile": "File:Abies borisii-regis crown.jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Abies borisii-regis central part of a tree. Pirin Mountains near Bansko, Bulgaria, 41°48'32\"N 23°28'12\"E, 1190 m altitude."
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "7963890": {
+    "speciesKey": "7963890",
+    "scientificName": "Juniperus sabina",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Juniperus_sabina%2C_Lillaz%2C_Valle_d%27Aosta%2C_Italy.jpg/500px-Juniperus_sabina%2C_Lillaz%2C_Valle_d%27Aosta%2C_Italy.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Juniperus_sabina%2C_Lillaz%2C_Valle_d%27Aosta%2C_Italy.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Juniperus_sabina,_Lillaz,_Valle_d%27Aosta,_Italy.jpg",
+    "creator": "Tiia Monto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q148630",
+      "scientificName": "Juniperus sabina",
+      "commonsFile": "File:Juniperus sabina, Lillaz, Valle d'Aosta, Italy.jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Juniperus sabina with cones, in Lillaz, Valle d'Aosta, Italy."
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285247": {
+    "speciesKey": "5285247",
+    "scientificName": "Pinus heldreichii",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Pinus_heldreichii_tree_%2815%29.jpg/500px-Pinus_heldreichii_tree_%2815%29.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Pinus_heldreichii_tree_%2815%29.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinus_heldreichii_tree_(15).jpg",
+    "creator": "Hubert",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q460531",
+      "scientificName": "Pinus heldreichii",
+      "commonsFile": "File:Pinus heldreichii tree (15).jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Pinus heldreichii tree at Mount Olympus Loop from Litochoro, Litochoro, Central Macedonia, GR"
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  },
+  "5285079": {
+    "speciesKey": "5285079",
+    "scientificName": "Pinus peuce",
+    "thumbnailUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Pinus_peuce_Sosna_rumelijska_2006-05-03_01.jpg/500px-Pinus_peuce_Sosna_rumelijska_2006-05-03_01.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/11/Pinus_peuce_Sosna_rumelijska_2006-05-03_01.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pinus_peuce_Sosna_rumelijska_2006-05-03_01.jpg",
+    "creator": "Agnieszka Kwiecień ( Nova )",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "matchingEvidence": {
+      "provider": "Wikimedia Commons",
+      "wikidata": "Q146021",
+      "scientificName": "Pinus peuce",
+      "commonsFile": "File:Pinus peuce Sosna rumelijska 2006-05-03 01.jpg",
+      "matchMethod": "explicit file description and taxon entity",
+      "fileDescription": "Macedonian Pine ( Pinus peuce ) twigs and mature seed cones, tree cultivated in Wrocław University Botanical Garden, Wrocław, Poland."
+    },
+    "reviewStatus": "source-matched",
+    "fungalReviewRequired": false
+  }
+}

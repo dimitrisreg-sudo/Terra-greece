@@ -16,12 +16,14 @@ import { createTrailController } from './features/trails/trail-controller.js';
 import { createTrailElevationProvider } from './features/trails/trail-elevation.js';
 import { createTrailLayer } from './features/trails/trail-layer.js';
 import { renderTrailPanel } from './features/trails/trail-panel.js';
+import { createNationalProvider } from './features/trails/national-provider.js';
 import { createRouteEditor } from './features/routes/route-editor.js';
 import { createRouteLayer } from './features/routes/route-layer.js';
 import { renderTrailsWorkspace } from './features/routes/trails-workspace.js';
 import { createGpsLayer } from './features/gps/gps-layer.js';
 import { renderGuidancePanel } from './features/gps/guidance-panel.js';
-import { createMap, resetMapView } from './map/create-map.js';
+import { createForestReferenceLayer } from './map/forest-reference-layer.js';
+import { createMap } from './map/create-map.js';
 import { createLayerController } from './map/layer-controller.js';
 import { bindNavigation } from './ui/navigation.js';
 
@@ -47,6 +49,7 @@ function boot() {
     }
 
     const map = createMap(leaflet);
+    const forestLayer = createForestReferenceLayer(leaflet, map);
     const registry = createLayerRegistry();
     const layers = createLayerController(leaflet, map, registry);
     const routeEditor = createRouteEditor();
@@ -58,7 +61,7 @@ function boot() {
     const placeLayer = createPlaceLayer(leaflet, map, places, layers);
     const ownsMapClick = () => isMeasuring() || places.state().picking || placeLayer.privateView;
     let trailWorkspace;
-    bindLocation(leaflet, map, options => navigation.openSpecies(options),
+    bindLocation(leaflet, map,
       () => !ownsMapClick() && routeEditor.state().mode === 'off' && !gpsLayer.privateView && !gpsLayer.hasPosition,
       (point, trigger) => navigation.openFavorites(point, trigger));
     const routeLayer = createRouteLayer(leaflet, map, routeEditor, (message, mode) => trailWorkspace?.notify(message, mode), ownsMapClick, registry.refresh);
@@ -69,7 +72,7 @@ function boot() {
       trailWorkspace?.showMapped();
       trails.select(key);
     });
-    const trails = createTrailController({ map, layer: trailLayer, loadTrails: createOverpassProvider() });
+    const trails = createTrailController({ map, layer: trailLayer, loadTrails: createOverpassProvider(), national: createNationalProvider() });
     const loadTrailElevation = createTrailElevationProvider();
     registerWorkspaceLayers(registry, { trails, routeEditor, routeLayer, gpsLayer, measurements, places });
     const renderGis = createGisPanel(leaflet, map, async model => {
@@ -80,7 +83,7 @@ function boot() {
         trailWorkspace.showPlanner();
       }
     }, ownsMapClick, registry, () => layers.privateView);
-    const navigation = bindNavigation(species, () => resetMapView(map), panel => {
+    const navigation = bindNavigation(species, panel => {
       trailWorkspace = renderTrailsWorkspace(panel, body => renderTrailPanel(body, trails, loadTrailElevation),
         routeEditor, routeLayer, loadTrailElevation);
       return () => {
@@ -91,10 +94,12 @@ function boot() {
     (panel, basemapsOnly) => renderLayerManager(panel, registry, {
       basemapsOnly, renderGis: basemapsOnly ? undefined : renderGis, privateView: () => layers.privateView,
     }), (panel, exit, gpsActive) => renderMeasurementPanel(panel, measurements, exit, gpsActive),
-    (panel, point) => renderPlacePanel(panel, places, placeLayer, map, point));
+    (panel, point) => renderPlacePanel(panel, places, placeLayer, map, point), forestLayer);
   } catch (error) {
     showFatalError(error);
   }
 }
 
 boot();
+
+

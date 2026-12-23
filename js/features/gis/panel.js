@@ -60,9 +60,9 @@ export function createGisPanel(leaflet, map, copyRoute, isMeasuring, registry, p
     panel.className = 'gis-panel';
     panel.innerHTML = `
       <h3>Τοπικά επίπεδα GIS</h3>
-      <p>Εισαγωγή KML, KMZ, GeoJSON, GPX, ZIP ή SHP, SHX, DBF και PRJ (προαιρετικό CPG).</p>
-      <p class="muted">Τα αρχεία μένουν στον browser μέχρι την ανανέωση. Η μετάβαση μπορεί να φορτώσει πλακίδια της αντίστοιχης περιοχής.</p>
-      <label class="field">Αρχεία GIS<input id="gisFiles" type="file" multiple accept=".kml,.kmz,.geojson,.json,.gpx,.zip,.shp,.shx,.dbf,.prj,.cpg"></label>
+      
+      
+      <label class="field">Αρχεία GIS (KML, KMZ, GeoJSON, GPX, ZIP, SHP)<input id="gisFiles" type="file" multiple accept=".kml,.kmz,.geojson,.json,.gpx,.zip,.shp,.shx,.dbf,.prj,.cpg"></label>
       <label class="field">Κωδικοποίηση DBF<select id="gisEncoding"><option value="auto">Αυτόματη αναγνώριση</option><option value="windows-1253">Windows-1253</option><option value="utf-8">UTF-8</option></select></label>
       <div id="gisImportActions" class="gis-actions"></div><div id="gisPreview"></div>
       <p id="gisStatus" role="status"></p><div id="gisLayers"></div>

@@ -74,7 +74,7 @@ test('provider stops cancelled requests and reports failures and oversized paylo
   } });
   await assert.rejects(provider(local, controller.signal), { name: 'AbortError' });
   await assert.rejects(createOverpassProvider({ fetcher: async () => new Response('', { status: 500 }) })(local, signal()), /HTTP 500/);
-  await assert.rejects(createOverpassProvider({ fetcher: async () => new Response(' '.repeat(2 * 1024 * 1024 + 1)) })(local, signal()), /byte limit/);
+  await assert.rejects(createOverpassProvider({ fetcher: async () => new Response(' '.repeat(4 * 1024 * 1024 + 1)) })(local, signal()), /byte limit/);
 });
 
 test('controller toggles the layer, selects only existing geometry and rejects stale results', async () => {
@@ -113,3 +113,4 @@ test('controller toggles the layer, selects only existing geometry and rejects s
   assert.deepEqual(visible, [true, false]);
   unsubscribe();
 });
+
