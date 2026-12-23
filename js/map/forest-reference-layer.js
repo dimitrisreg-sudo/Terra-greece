@@ -2,7 +2,15 @@ import { forestReferences } from '../features/species/forest-references.js';
 
 export function createForestReferenceLayer(leaflet, map) {
   const group = leaflet.layerGroup().addTo(map);
-  function clear() { group.clearLayers(); }
+  let previousView;
+  function clear() {
+    group.clearLayers();
+    if (!previousView) return;
+    const { center, zoom } = previousView;
+    previousView = undefined;
+    map.invalidateSize({ pan: false });
+    map.setView(center, zoom, { animate: false });
+  }
   function show(item) {
     clear();
     const records = forestReferences(item);
@@ -29,6 +37,7 @@ export function createForestReferenceLayer(leaflet, map) {
       marker.addTo(group);
     }
     if (records.length) {
+      previousView = { center: map.getCenter(), zoom: map.getZoom() };
       const bounds = leaflet.latLngBounds(records.map(record => record.position));
       map.invalidateSize({ pan: false });
       const bottom = Math.min(220, Math.round(map.getSize().y * .42));
