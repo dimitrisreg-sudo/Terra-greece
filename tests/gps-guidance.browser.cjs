@@ -144,9 +144,9 @@ async function checkViewport(browser, width, height) {
     assert.deepEqual(await page.evaluate(() => mockGps.cleared()), [0, 1, 2]);
     assert.equal(await find('btnLocate').evaluate(el => el === document.activeElement), true);
     assert.deepEqual(await positionLayers(), [7, 8]);
-    await fix(38.00006, 23.71, 9);
+    await fix(38.02006, 23.71, 9);
     assert.deepEqual(await positionLayers(), [8, 9]);
-    assert.ok(Math.abs((await view())[0] - 38.00006) < .001);
+    assert.ok(Math.abs((await view())[0] - 38.02006) < .001);
     await find('btnLocate').click();
     assert.equal(await find('gpsFollow').isChecked(), true);
     await find('gpsAccuracy').getByText('±9 m').waitFor();

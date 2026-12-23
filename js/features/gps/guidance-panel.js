@@ -1,6 +1,7 @@
 import { browserGeolocation } from './browser-geolocation.js';
 import { routeEdges, routeProximity } from './proximity.js';
 import { createGpsSession } from './session.js';
+import { isLayoutResize } from '../../map/create-map.js';
 
 const messages = {
   stopped: 'Η παρακολούθηση είναι ανενεργή.',
@@ -125,7 +126,7 @@ export function renderGuidancePanel(content, map, layer, editor) {
   };
   follow.onchange = () => { if (follow.checked && current.fix) layer.center(current.fix); find('gpsPrivacy').hidden = !layer.privateView; };
 
-  const manual = () => { if (!layer.isAutomatic()) follow.checked = false; };
+  const manual = () => { if (!layer.isAutomatic() && !isLayoutResize(map)) follow.checked = false; };
   map.on('movestart zoomstart dragstart', manual);
   const visibility = () => session.visibilityChanged();
   const hide = () => session.pageHidden();

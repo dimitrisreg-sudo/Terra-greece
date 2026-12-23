@@ -1,5 +1,10 @@
 const OLYMPUS = [40.09, 22.36];
 const HOME_ZOOM = 10;
+const resizingMaps = new WeakSet();
+
+export function isLayoutResize(map) {
+  return resizingMaps.has(map);
+}
 
 function resetMapView(map) {
   map.setView(OLYMPUS, HOME_ZOOM);
@@ -15,9 +20,14 @@ export function createMap(leaflet) {
       // geographical centre when the panel changes the map dimensions.
       const centre = map.getCenter();
       const zoom = map.getZoom();
-      map.invalidateSize({ debounceMoveend: true });
-      if (!map.getCenter().equals(centre, 0)) {
-        map.setView(centre, zoom, { animate: false, reset: true });
+      resizingMaps.add(map);
+      try {
+        map.invalidateSize({ debounceMoveend: true });
+        if (!map.getCenter().equals(centre, 0)) {
+          map.setView(centre, zoom, { animate: false, reset: true });
+        }
+      } finally {
+        resizingMaps.delete(map);
       }
     });
     observer.observe(map.getContainer());
