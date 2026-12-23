@@ -24,7 +24,7 @@ export function registerWorkspaceLayers(registry, { trails, routeEditor, routeLa
   registry.register({
     id: 'manager-gps', group: 'tools', label: 'Καθοδήγηση GPS',
     read: () => ({ status: { stopped: 'Ανενεργή', active: 'Ενεργή συνεδρία προσκηνίου',
-      waiting: 'Αναμονή θέσης', hidden: 'Η συνεδρία τερματίστηκε στο παρασκήνιο',
+      waiting: 'Αναμονή θέσης', hidden: 'GPS σε αναμονή μέχρι την επιστροφή στην εφαρμογή',
       stale: 'Αναμονή νεότερης θέσης', timeout: 'Έληξε ο χρόνος λήψης θέσης',
     }[gpsLayer.status] ?? 'Η θέση δεν είναι διαθέσιμη' }),
   });

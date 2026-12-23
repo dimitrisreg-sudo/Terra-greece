@@ -12,8 +12,22 @@ const messages = {
   timeout: 'Έληξε ο χρόνος λήψης θέσης. Αναμονή για νεότερη θέση.',
   invalid: 'Η συσκευή επέστρεψε άκυρη θέση ή ακρίβεια.',
   stale: 'Η τελευταία θέση είναι παλιά. Αναμονή για νεότερη θέση.',
-  hidden: 'Η παρακολούθηση σταμάτησε όταν η σελίδα έφυγε από το προσκήνιο.',
+  hidden: 'Το GPS είναι σε αναμονή. Συνεχίζει όταν επιστρέψεις στην εφαρμογή.',
 };
+const preferenceKey = 'terra-greece:gps-enabled';
+
+function rememberGps(enabled) {
+  try {
+    if (enabled) window.localStorage.setItem(preferenceKey, '1');
+    else window.localStorage.removeItem(preferenceKey);
+  } catch { /* Tracking still works if browser storage is unavailable. */ }
+}
+
+function wasGpsEnabled() {
+  try { return window.localStorage.getItem(preferenceKey) === '1'; }
+  catch { return false; }
+}
+
 const guidance = {
   near: 'Κοντά στη χαραγμένη γραμμή.',
   off: 'Πιθανή απόκλιση από τη χαραγμένη γραμμή.',
@@ -65,9 +79,9 @@ export function renderGuidancePanel(content, map, layer, editor) {
   function publish(state) {
     current = state;
     layer.setStatus(state.status);
-    const returnFocus = !state.tracking && document.activeElement === stop;
-    start.disabled = state.tracking;
-    stop.disabled = !state.tracking;
+    const returnFocus = !session.enabled && document.activeElement === stop;
+    start.disabled = session.enabled;
+    stop.disabled = !session.enabled;
     follow.disabled = !state.tracking;
     if (!state.tracking) {
       follow.checked = false;
@@ -85,7 +99,7 @@ export function renderGuidancePanel(content, map, layer, editor) {
   }
 
   const session = createGpsSession({ geolocation: browserGeolocation(window),
-    visible: () => document.visibilityState === 'visible', publish });
+    visible: () => document.visibilityState === 'visible', publish, remember: rememberGps });
   const unsubscribe = editor.subscribe(({ model, group }) => {
     if (groups !== model.groups) {
       groups = model.groups;
@@ -114,18 +128,26 @@ export function renderGuidancePanel(content, map, layer, editor) {
   const manual = () => { if (!layer.isAutomatic()) follow.checked = false; };
   map.on('movestart zoomstart dragstart', manual);
   const visibility = () => session.visibilityChanged();
-  const hide = () => session.stop('hidden');
+  const hide = () => session.pageHidden();
+  const show = () => session.pageShown();
   document.addEventListener('visibilitychange', visibility);
   window.addEventListener('pagehide', hide);
+  window.addEventListener('pageshow', show);
   publish(current);
+  if (wasGpsEnabled()) session.start();
   function dispose() {
     unsubscribe();
     map.off('movestart zoomstart dragstart', manual);
     document.removeEventListener('visibilitychange', visibility);
     window.removeEventListener('pagehide', hide);
+    window.removeEventListener('pageshow', show);
     session.stop();
   }
-  dispose.isTracking = () => current.tracking;
-  dispose.pauseFollow = () => { follow.checked = false; };
+  dispose.isTracking = () => session.enabled;
+  dispose.pauseFollow = (restoreView = false) => {
+    follow.checked = false;
+    if (restoreView) layer.restore();
+    find('gpsPrivacy').hidden = !layer.privateView;
+  };
   return dispose;
 }

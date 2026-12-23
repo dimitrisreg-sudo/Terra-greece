@@ -50,13 +50,14 @@ function fixture() {
   const calls = [];
   const cleared = [];
   const states = [];
+  const preferences = [];
   const geolocation = {
     watch(success, failure) { calls.push({ success, failure }); return calls.length - 1; },
     clear(id) { cleared.push(id); },
   };
   const session = createGpsSession({ geolocation, visible: () => visible, publish: state => states.push(state),
-    now: () => now, schedule: callback => { refresh = callback; return 0; }, unschedule: () => { refresh = undefined; } });
-  return { session, calls, cleared, final: () => states.at(-1), hide() { visible = false; session.visibilityChanged(); },
+    now: () => now, remember: value => preferences.push(value), schedule: callback => { refresh = callback; return 0; }, unschedule: () => { refresh = undefined; } });
+  return { session, calls, cleared, preferences, final: () => states.at(-1), hide() { visible = false; session.visibilityChanged(); },
     show() { visible = true; session.visibilityChanged(); }, expire() { now += fixLifetime; refresh(); } };
 }
 
@@ -92,17 +93,49 @@ test('denial closes the watch, timeout removes the fix, and expiry cannot keep s
   assert.deepEqual(h.cleared, [0]);
 });
 
-test('visibility closes the watch and returning requires a new explicit activation', () => {
+test('visibility suspends the watch and returns automatically while GPS remains enabled', () => {
   const h = fixture();
   h.session.start();
   h.hide();
   assert.deepEqual(h.final(), { status: 'hidden', tracking: false });
+  assert.equal(h.session.enabled, true);
+  assert.deepEqual(h.preferences, [true]);
   h.show();
-  assert.equal(h.calls.length, 1);
-  h.session.start();
+  h.show();
   assert.equal(h.calls.length, 2);
   h.calls[0].success(position(0, 0, 10));
   assert.equal(h.final().status, 'waiting');
   h.calls[1].success(position(0, 0, 10));
   assert.equal(h.final().status, 'active');
+});
+
+test('pagehide preserves preference, pageshow resumes, and explicit stop cancels future restoration', () => {
+  const h = fixture();
+  h.session.start();
+  h.session.pageHidden();
+  assert.deepEqual(h.cleared, [0]);
+  assert.equal(h.session.enabled, true);
+  h.show();
+  assert.equal(h.calls.length, 1);
+  h.session.pageShown();
+  assert.equal(h.calls.length, 2);
+  h.session.stop();
+  assert.equal(h.session.enabled, false);
+  assert.deepEqual(h.preferences, [true, false]);
+  h.hide();
+  h.show();
+  h.session.pageHidden();
+  h.session.pageShown();
+  assert.equal(h.calls.length, 2);
+});
+
+test('denied permission clears the saved activation instead of automatically retrying', () => {
+  const h = fixture();
+  h.session.start();
+  h.calls[0].failure({ code: 1 });
+  assert.equal(h.session.enabled, false);
+  assert.deepEqual(h.preferences, [true, false]);
+  h.hide();
+  h.show();
+  assert.equal(h.calls.length, 1);
 });

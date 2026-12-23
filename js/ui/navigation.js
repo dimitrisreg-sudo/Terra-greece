@@ -17,7 +17,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   let disposePanel;
   let panelTrigger;
   let retainedSpecies;
-  let retainedGps;
+  let returnToGps = false;
   let retainedFavorites;
   const aboutButton = document.getElementById('btnAbout');
   let aboutReturn = false;
@@ -29,6 +29,9 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   const baseButton = document.getElementById('btnBase');
   const isLayerPanel = button => button === layerButton || button === baseButton;
   const gpsButton = document.getElementById('btnLocate');
+  const gpsContainer = document.createElement('div');
+  const gpsController = renderGps(gpsContainer);
+  const gpsBody = gpsContainer.firstElementChild;
 
   function syncNavigation() {
     navigation.classList.toggle('compact', desktop.matches && compact);
@@ -53,7 +56,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   function closePanel(restoreFocus = false, keepSpecies = false) {
     if (keepSpecies && activeButton === speciesButton) {
       retainedSpecies = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
-    } else {
+    } else if (activeButton !== gpsButton) {
       disposePanel?.();
     }
     disposePanel = undefined;
@@ -72,13 +75,12 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   function openPanel(button, label, render, trigger) {
     exitSpeciesMap();
     const managing = isLayerPanel(button);
-    if ((button === measurementsButton || managing) && activeButton === gpsButton && disposePanel?.isTracking?.()) {
-      retainedGps = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop };
-      retainedGps.dispose.pauseFollow();
-      disposePanel = undefined;
-    } else if (button !== measurementsButton && !managing) {
-      retainedGps?.dispose();
-      retainedGps = undefined;
+    if (button === measurementsButton || managing) {
+      returnToGps = gpsController.isTracking() && (activeButton === gpsButton || returnToGps);
+      gpsController.pauseFollow();
+    } else {
+      returnToGps = false;
+      if (button !== gpsButton) gpsController.pauseFollow(true);
     }
     if (managing && activeButton === favoritesButton) {
       retainedFavorites = { body: content.firstElementChild, dispose: disposePanel, scrollTop: content.scrollTop, trigger: panelTrigger };
@@ -154,7 +156,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
   const panels = [
     ['btnBase', 'Υπόβαθρο χάρτη', panel => renderLayers(panel, true)],
     ['btnLayers', 'Θεματικές ενότητες', panel => renderLayers(panel, false)],
-    ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, Boolean(retainedGps))],
+    ['btnMeasurements', 'Εργαλεία μέτρησης', panel => renderMeasurements(panel, exitPanel, returnToGps)],
   ];
   for (const [id, label, render] of panels) {
     const button = document.getElementById(id);
@@ -185,14 +187,10 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
 
   function openGps() {
     if (activeButton === gpsButton) return;
-    const saved = retainedGps;
-    retainedGps = undefined;
     openPanel(gpsButton, 'Η θέση μου', panel => {
-      if (!saved) return renderGps(panel);
-      panel.append(saved.body);
-      return saved.dispose;
+      panel.append(gpsBody);
+      return gpsController;
     }, gpsButton);
-    if (saved) content.scrollTop = saved.scrollTop;
   }
 
   function exitPanel() {
@@ -200,7 +198,7 @@ export function bindNavigation(renderSpecies, renderTrails, renderGps, renderLay
       aboutReturn = false; openSpecies(); return;
     }
     if (isLayerPanel(activeButton) && retainedFavorites) openFavorites();
-    else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && retainedGps) openGps();
+    else if ((activeButton === measurementsButton || isLayerPanel(activeButton)) && returnToGps) openGps();
     else closePanel(true, !desktop.matches && activeButton === speciesButton);
   }
 
